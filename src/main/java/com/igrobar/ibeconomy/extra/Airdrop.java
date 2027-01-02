@@ -60,6 +60,7 @@ public class Airdrop extends MapEvent {
         final Material box;
         BlockData before;
         TextDisplay label;
+        org.bukkit.entity.Interaction click;
         BlockDisplay falling;
         com.igrobar.ibeconomy.platform.Tasks.Handle timer;
         Pointer pointer;
@@ -442,6 +443,8 @@ public class Airdrop extends MapEvent {
 
     private void sign(Crate crate) {
         remove(crate.label);
+        remove(crate.click);
+        crate.click = DisplayUtil.clickBox(crate.at, this.key, "airdrop-click");
         crate.last = "";
         crate.label = label(crate.at.clone().add(0.5, 1.5, 0.5), " ", this.key, "airdrop");
         if (crate.label != null) {
@@ -498,6 +501,7 @@ public class Airdrop extends MapEvent {
             crate.pointer.stop();
         }
         remove(crate.label);
+        remove(crate.click);
         remove(crate.falling);
         this.hold(crate, false);
         if (crate.landed && crate.before != null) {
@@ -589,6 +593,19 @@ public class Airdrop extends MapEvent {
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.OFF_HAND) {
             this.open(event.getPlayer(), crate);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onUseArea(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        for (Crate crate : this.crates.values()) {
+            if (crate.click != null && crate.click.equals(event.getRightClicked())) {
+                event.setCancelled(true);
+                if (event.getHand() != EquipmentSlot.OFF_HAND) {
+                    this.open(event.getPlayer(), crate);
+                }
+                return;
+            }
         }
     }
 

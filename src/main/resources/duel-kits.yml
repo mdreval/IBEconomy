@@ -1,0 +1,126 @@
+# ============================================================================
+#  IB Economy 1.6.2 — киты для дуэлей / duel kits                                                  (pvp/duel-kits.yml)
+# ============================================================================
+#  Дуэль на китах сервера: свои вещи убираются, оба получают одинаковый кит, после боя киты исчезают, а свои вещи возвращаются.
+#  Проще мышкой: /ibe editor → страница 2 → «Дуэли» → «Киты для дуэлей». Соберите вещи в своём инвентаре и нажмите «Сохранить мой инвентарь как кит».
+#  A duel with the server's kits: own things are put away, both get the same kit, after the fight the kits vanish and own things come back.
+#  Easier with the mouse: /ibe editor → page 2 → "Duels" → "Duel kits". Put the things into your inventory and press "Save my inventory as the kit".
+#
+#  name — название ({t:ключ} — перевод), icon — значок, enabled — вкл/выкл, permission — право на выбор, "" — всем, effects — эффекты на весь бой "speed:1:600"
+#  (эффект, уровень, секунды). items — вещи: слева место: 0–8 нижний ряд, 9–35 остальные, 9-20 — одна и та же вещь в нескольких местах, helmet, chestplate,
+#  leggings, boots, offhand. Справа: item — предмет, amount — сколько, enchants ["sharpness:5"], potion — зелье (STRONG_HEALING), effects — свои эффекты зелья,
+#  max-stack — сколько таких в одной ячейке, до 99 (зелья обычно по одному).
+#  name — the name ({t:key} — a translation), icon, enabled, permission — who may choose it, "" — everyone, effects — for the whole fight "speed:1:600"
+#  (the effect, level, seconds). items: on the left the place: 0–8 the hotbar, 9–35 the rest, 9-20 — the same item in several places, helmet, chestplate,
+#  leggings, boots, offhand. On the right: item, amount, enchants, potion (STRONG_HEALING), effects — the potion's own effects,
+#  max-stack — how many of them fit into one slot, up to 99 (potions are usually one by one).
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+kits:
+  sword:
+    name: "{t:dkn-sword}"
+    icon: DIAMOND_SWORD
+    enabled: true
+    permission: ""
+    effects: []
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2", "unbreaking:3"]}
+      "chestplate": {item: DIAMOND_CHESTPLATE, enchants: ["protection:2", "unbreaking:3"]}
+      "leggings": {item: DIAMOND_LEGGINGS, enchants: ["protection:2", "unbreaking:3"]}
+      "boots": {item: DIAMOND_BOOTS, enchants: ["protection:2", "unbreaking:3"]}
+      "0": {item: DIAMOND_SWORD, enchants: ["sharpness:3", "unbreaking:3"]}
+      "1": {item: GOLDEN_APPLE, amount: 8}
+      "2": {item: COOKED_BEEF, amount: 32}
+      "3": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}
+      "4": {item: SPLASH_POTION, potion: STRONG_SWIFTNESS, amount: 99, max-stack: 99}
+      "5": {item: SPLASH_POTION, potion: LONG_FIRE_RESISTANCE, amount: 99, max-stack: 99}
+      "6-8": {item: ENDER_PEARL, amount: 16}
+  axe:
+    name: "{t:dkn-axe}"
+    icon: DIAMOND_AXE
+    enabled: true
+    permission: ""
+    effects: []
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2", "unbreaking:3"]}
+      "chestplate": {item: DIAMOND_CHESTPLATE, enchants: ["protection:2", "unbreaking:3"]}
+      "leggings": {item: DIAMOND_LEGGINGS, enchants: ["protection:2", "unbreaking:3"]}
+      "boots": {item: DIAMOND_BOOTS, enchants: ["protection:2", "unbreaking:3"]}
+      "offhand": {item: SHIELD, enchants: ["unbreaking:3"]}
+      "0": {item: DIAMOND_AXE, enchants: ["sharpness:3", "unbreaking:3"]}
+      "1": {item: DIAMOND_SWORD, enchants: ["sharpness:2", "unbreaking:3"]}
+      "2": {item: CROSSBOW, enchants: ["quick_charge:2"]}
+      "3": {item: GOLDEN_APPLE, amount: 6}
+      "4": {item: COOKED_BEEF, amount: 32}
+      "5": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}
+      "6": {item: SPLASH_POTION, potion: STRONG_SWIFTNESS, amount: 99, max-stack: 99}
+      "7": {item: SPLASH_POTION, potion: LONG_FIRE_RESISTANCE, amount: 99, max-stack: 99}
+      "8": {item: ENDER_PEARL, amount: 16}
+      "9": {item: ARROW, amount: 16}
+      "10-11": {item: ENDER_PEARL, amount: 16}
+  archer:
+    name: "{t:dkn-archer}"
+    icon: BOW
+    enabled: true
+    permission: ""
+    effects: []
+    items:
+      "helmet": {item: CHAINMAIL_HELMET, enchants: ["protection:2", "projectile_protection:2", "unbreaking:3"]}
+      "chestplate": {item: CHAINMAIL_CHESTPLATE, enchants: ["protection:2", "projectile_protection:2", "unbreaking:3"]}
+      "leggings": {item: CHAINMAIL_LEGGINGS, enchants: ["protection:2", "projectile_protection:2", "unbreaking:3"]}
+      "boots": {item: CHAINMAIL_BOOTS, enchants: ["protection:2", "projectile_protection:2", "unbreaking:3"]}
+      "0": {item: BOW, enchants: ["power:3", "punch:1", "unbreaking:3"]}
+      "1": {item: IRON_SWORD, enchants: ["sharpness:2", "unbreaking:3"]}
+      "2": {item: GOLDEN_APPLE, amount: 6}
+      "3": {item: COOKED_BEEF, amount: 32}
+      "4": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}
+      "5": {item: SPLASH_POTION, potion: STRONG_SWIFTNESS, amount: 99, max-stack: 99}
+      "6": {item: SPLASH_POTION, potion: LONG_FIRE_RESISTANCE, amount: 99, max-stack: 99}
+      "7-8": {item: ENDER_PEARL, amount: 16}
+      "9-10": {item: ARROW, amount: 64}
+      "11": {item: ENDER_PEARL, amount: 16}
+  potions:
+    name: "{t:dkn-potions}"
+    icon: SPLASH_POTION
+    enabled: true
+    permission: ""
+    effects: []
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2", "unbreaking:3"]}
+      "chestplate": {item: DIAMOND_CHESTPLATE, enchants: ["protection:2", "unbreaking:3"]}
+      "leggings": {item: DIAMOND_LEGGINGS, enchants: ["protection:2", "unbreaking:3"]}
+      "boots": {item: DIAMOND_BOOTS, enchants: ["protection:2", "unbreaking:3"]}
+      "0": {item: DIAMOND_SWORD, enchants: ["sharpness:3", "fire_aspect:1", "unbreaking:3"]}
+      "1": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}
+      "2": {item: SPLASH_POTION, potion: STRONG_SWIFTNESS, amount: 99, max-stack: 99}
+      "3": {item: SPLASH_POTION, potion: LONG_FIRE_RESISTANCE, amount: 99, max-stack: 99}
+      "4": {item: COOKED_BEEF, amount: 32}
+      "5": {item: ENDER_PEARL, amount: 16}
+      "6-21": {item: SPLASH_POTION, potion: STRONG_HEALING}
+      "22-23": {item: ENDER_PEARL, amount: 16}
+  netherite:
+    name: "{t:dkn-netherite}"
+    icon: NETHERITE_CHESTPLATE
+    enabled: true
+    permission: ""
+    effects: []
+    items:
+      "helmet": {item: NETHERITE_HELMET, enchants: ["protection:4", "unbreaking:3"]}
+      "chestplate": {item: NETHERITE_CHESTPLATE, enchants: ["protection:4", "unbreaking:3"]}
+      "leggings": {item: NETHERITE_LEGGINGS, enchants: ["protection:4", "unbreaking:3"]}
+      "boots": {item: NETHERITE_BOOTS, enchants: ["protection:4", "unbreaking:3"]}
+      "offhand": {item: TOTEM_OF_UNDYING}
+      "0": {item: NETHERITE_SWORD, enchants: ["sharpness:5", "fire_aspect:2", "unbreaking:3"]}
+      "1": {item: NETHERITE_AXE, enchants: ["sharpness:5", "unbreaking:3"]}
+      "2": {item: GOLDEN_APPLE, amount: 32}
+      "3": {item: ENCHANTED_GOLDEN_APPLE, amount: 3}
+      "4": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}
+      "5": {item: SPLASH_POTION, potion: STRONG_SWIFTNESS, amount: 99, max-stack: 99}
+      "6": {item: SPLASH_POTION, potion: STRONG_HEALING}
+      "7": {item: SPLASH_POTION, potion: LONG_FIRE_RESISTANCE, amount: 99, max-stack: 99}
+      "8": {item: ENDER_PEARL, amount: 16}
+      "9-10": {item: TOTEM_OF_UNDYING}
+      "11-16": {item: SPLASH_POTION, potion: STRONG_HEALING}
+      "17-18": {item: ENDER_PEARL, amount: 16}
+      "19": {item: COOKED_BEEF, amount: 64}

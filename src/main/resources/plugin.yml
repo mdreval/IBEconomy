@@ -39,6 +39,7 @@ permissions:
       ibeconomy.pay.all: true
       ibeconomy.protection.alerts: true
       ibeconomy.eco.undo: true
+      ibeconomy.eco.audit: true
       ibeconomy.eco.stats: true
       ibeconomy.treasury: true
       ibeconomy.treasury.manage: true
@@ -227,10 +228,10 @@ permissions:
     description: /duel — duels for a stake (1.6.0)
     default: true
   ibeconomy.pvp:
-    description: /pvp — the combat mode and the newbie protection (1.6.0)
+    description: /pvpmode — the combat mode and the newbie protection (1.6.0)
     default: true
   ibeconomy.pvp.toggle:
-    description: /pvp on|off — turn PvP off for oneself, needs toggle.enabled in pvp/combat.yml (1.6.0)
+    description: /pvpmode on|off — turn PvP off for oneself, needs toggle.enabled in pvp/combat.yml (1.6.0)
     default: false
   ibeconomy.combat.bypass:
     description: commands work during a fight (1.6.0)
@@ -307,6 +308,9 @@ permissions:
   # Администраторы (OP) / Admins (OP)
   ibeconomy.eco.undo:
     description: /eco undo <id> — reverse a transaction
+    default: op
+  ibeconomy.eco.audit:
+    description: /eco audit [24h] [pay|bank|shop|earn|game|admin|other] — operations of every player (1.6.2)
     default: op
   ibeconomy.eco.stats:
     description: /eco stats [days] — economy statistics

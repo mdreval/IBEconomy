@@ -58,7 +58,7 @@ Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluştur
 | **Belirme noktaları** | Tıkla — haritadaki yerler | `[]` | `points` |
 | **Girişte koruma, saniye** | 0 ile 600 arası | `5` | `protect-seconds` |
 | **Çıkış için bekleme, saniye**<br>0 — hemen çıkış. Dövüşte asla | 0 ile 600 arası | `0` | `leave-seconds` |
-| **Ölünce eşyalar kalır**<br>Kapalı — eşyalar öldürenindir. Boss, moblar veya düşme öldürürse yine sende kalır | açık ya da kapalı | `false` | `keep-items` |
+| **Ölünce eşyalar kalır**<br>Kapalı — eşyalar her ölümde düşer: oyuncu, boss, moblar veya düşme | açık ya da kapalı | `false` | `keep-items` |
 | **Ölünce seviyeler kalır** | açık ya da kapalı | `true` | `keep-levels` |
 | **Öldürmek iyileştirir** | açık ya da kapalı | `false` | `heal-on-kill` |
 | **En çok oyuncu** | 0 ile 1000 arası | `0` | `max-players` |
@@ -100,9 +100,9 @@ Dosya: `plugins/IBEconomy/pvp/duels.yml`
 | **Çalışıyor** | açık ya da kapalı | `true` | `enabled` |
 | **Nerede çalışır**<br>Harita yoksa çalışmaz | Tıkla: haritaları seç | `[]` | `maps` |
 | **Para birimi** | listeden para birimi seçin | `""` | `currency` |
-| **En az bahis** | sayı | `0` | `min-stake` |
+| **En az bahis**<br>Parasına düellolar için. 0 (bahissiz) her zaman seçilebilir | sayı | `0` | `min-stake` |
 | **En çok bahis** | sayı | `100000` | `max-stake` |
-| **Başlangıç bahsi**<br>/duel penceresinde başta görünen | sayı | `1000` | `default-stake` |
+| **Başlangıç bahsi**<br>/duel penceresinde başta görünen | sayı | `0` | `default-stake` |
 | **Düğme adımı**<br>«Daha çok» ya da «daha az» tıklaması bahsi ne kadar değiştirir | sayı | `500` | `step` |
 | **Hazineye, %** | 0 ile 100 arası | `5` | `tax-percent` |
 | **Yanıt süresi, saniye** | 10 ile 3600 arası | `60` | `accept-seconds` |
@@ -114,6 +114,20 @@ Dosya: `plugins/IBEconomy/pvp/duels.yml`
 | **Düello arenası yoksa normalde**<br>Boş düello arenası yoksa dövüş PvP arenasında olur | açık ya da kapalı | `true` | `on-common-arena` |
 | **Yabancılar karışamaz**<br>PvP arenasında iki düellocu yalnızca birbirini yaralar. Başkaları onları, onlar da başkalarını yaralayamaz | açık ya da kapalı | `true` | `protect` |
 | **Aynı adrese izin ver**<br>Kapalı — aynı adresten iki hesap düelloyla para aktaramaz | açık ya da kapalı | `false` | `allow-same-ip` |
+| **Sunucu kitli düellolar**<br>Kendi eşyalar saklanır ve geri gelir | açık ya da kapalı | `true` | `modes.kit` |
+| **Parasına düellolar**<br>Kendi eşyaları, envanter ikisinde de kalır | açık ya da kapalı | `true` | `modes.money` |
+| **Her şeyine düellolar**<br>Kaybedenin tüm envanteri düşer | açık ya da kapalı | `true` | `modes.all` |
+| **Kitle zafer ödülü**<br>Sunucu öder, 0 — yok | sayı | `0` | `kit-reward` |
+| **Günde en çok ödül** | 0 ile 10000 arası | `10` | `kit-reward-per-day` |
+| **Kitle izinli komutlar** | Tıkla — satır satır | `[duel, duels, arena, arenas, msg, m, tell, w, r, reply]` | `kit-commands` |
+
+**Düello kitleri** (`plugins/IBEconomy/pvp/duel-kits.yml`): Eşyaları giy ve yerlerine koy: zırh, ikinci el, iksir, yemek. Düello aynen böyle verir, eşyaların sende kalır. [GUIDE](GUIDE.tr.md#duel-kits)
+
+**Miktarlar ve eşyalar fareyle.** Kitin kartını açın ve içeriği gösteren kitaba tıklayın. Pencere kiti yuvalara göre gösterir: üstte zırh ve ikinci el, altta hızlı erişim çubuğu.
+
+- Eşyaya tık: bir fazla. Sağ tık: bir eksik. Shift ile: 16'şar. 0 olunca kitten çıkar.
+- Bir yuvaya 99'a kadar sığar, iksirler de. Zırh ve silahlar her zaman tek tek.
+- Aşağıda kendi envanterinizdeki bir eşyaya tık: kopyası kite eklenir, sizinki sizde kalır.
 
 <a id="combat"></a>
 ## Savaş modu
@@ -130,17 +144,43 @@ Dosya: `plugins/IBEconomy/pvp/combat.yml`
 | **Savaşta uçmak yok** | açık ya da kapalı | `true` | `no-flight` |
 | **Savaşta elitra yok** | açık ya da kapalı | `false` | `no-elytra` |
 | **Çubuğun üstünde süre** | açık ya da kapalı | `true` | `action-bar` |
-| **Üstte rakibin canı** | açık ya da kapalı | `true` | `health-bar` |
+| **Vuruştan sonra rakibin canı** | açık ya da kapalı | `true` | `health-bar` |
+| **Kaç saniye gösterilsin** | 1 ile 30 arası | `2` | `hit-seconds` |
+| **Üstte rakibin can çubuğu** | açık ya da kapalı | `false` | `top-bar` |
 | **Oyundan çıkmak ölümdür** | açık ya da kapalı | `true` | `quit-is-death` |
+| **Oyuncu öldürürse eşyalar hep düşer**<br>Dünya envanteri korusa bile (keepInventory). Arena ve düelloları etkilemez: kendi kuralları var | açık ya da kapalı | `false` | `always-drop` |
 | **Kendi öldürme mesajları** | açık ya da kapalı | `true` | `kill-messages` |
 | **Öldürme yazıları**<br>%killer%, %victim%, %weapon%, %health% | Tıkla — satır satır | `[{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | `messages` |
 | **Yeni oyuncu koruması, dakika** | 0 ile 100000 arası | `30` | `newbie-minutes` |
 | **Büyülü elma arası, saniye** | 0 ile 3600 arası | `20` | `cooldowns.enchanted-apple` |
 | **Altın elma arası, saniye** | 0 ile 3600 arası | `0` | `cooldowns.golden-apple` |
 | **Ara yalnızca savaşta ve arenada** | açık ya da kapalı | `true` | `cooldowns.only-in-combat` |
+| **Ara boss savaşında da geçerli** | açık ya da kapalı | `false` | `cooldowns.at-boss` |
 | **Büyülü elma tarifi**<br>Bir elma ve çevresinde 8 altın blok | açık ya da kapalı | `false` | `enchanted-apple-recipe` |
-| **Oyuncular PvP kapatır: /pvp**<br>Ayrıca ibeconomy.pvp.toggle izni gerekir | açık ya da kapalı | `false` | `toggle.enabled` |
+| **Oyuncular PvP kapatır: /pvpmode**<br>Ayrıca ibeconomy.pvp.toggle izni gerekir | açık ya da kapalı | `false` | `toggle.enabled` |
 | **Yeniden değiştirme, dakika** | 0 ile 100000 arası | `30` | `toggle.cooldown-minutes` |
+
+<a id="powerblocks"></a>
+## Geliştirilmiş bloklar
+
+Dosya: `plugins/IBEconomy/game/power-blocks.yml` → `blocks`
+
+Bu bir listedir: kayda tıklayınca kartı açılır, «Ekle» yenisini oluşturur.
+
+| Düğme | Nasıl değişir | Başta | Dosyada |
+|---|---|---|---|
+| **Ad** | sohbete yazın | `{t:pb-super-furnace}` | `name` |
+| **Blok** | alttaki envanterinizde bir eşyaya tıklayın | `FURNACE` | `item` |
+| **Kaç kat hızlı** | 1 ile 100 arası | `3` | `speed` |
+| **Kaç kat fazla** | 1 ile 16 arası | `2` | `luck` |
+| **Yakıt kaç kat uzun sürer** | 1 ile 100 arası | `3` | `fuel` |
+| **Yarıçap, chunk** | 0 ile 8 arası | `4` | `radius` |
+| **Tıklamadan sonra çalışır, saat** | 1 ile 100000 arası | `24` | `hours` |
+| **Oyuncu başına yükleyici** | 0 ile 1000 arası | `2` | `loaders.per-player` |
+| **Sunucudaki yükleyiciler** | 0 ile 10000 arası | `20` | `loaders.per-server` |
+| **Şansın çoğaltmadığı şeyler** | Tıkla — satır satır | `[WET_SPONGE]` | `no-luck` |
+
+[GUIDE](GUIDE.tr.md#power-blocks)
 
 <a id="battle"></a>
 ## Savaş eşyaları
@@ -330,7 +370,7 @@ Dosyadaki kayıtta, örneğin `fishing`:
 | **Başlangıç**<br>Sunucu saati: 18:00 | sohbete yazın | `00:00` | `from` |
 | **Bitiş**<br>Sunucu saati: 22:00 | sohbete yazın | `23:59` | `to` |
 | **Hangi dünyada (isteğe bağlı)**<br>Hiçbiri — haritanın tüm dünyalarında | Tıkla: haritaları seç | `[]` | `worlds` |
-| **Üstte çubuk**<br>Ekranın üstünde can ya da puan | açık ya da kapalı | `true` | `boss-bar` |
+| **Üstte çubuk**<br>Ekranın üstünde can ya da puan | açık ya da kapalı | `false` | `boss-bar` |
 | **Çubuk rengi** | tık — listeden seçin: `PINK` — Pembe; `BLUE` — Mavi; `RED` — Kırmızı; `GREEN` — Yeşil; `YELLOW` — Sarı; `PURPLE` — Mor; `WHITE` — Beyaz | `YELLOW` | `bar-color` |
 | **Ödül için en az puan**<br>Daha az puanı olan birinci bile olsa ödül almaz | 1 ile 100000 arası | `1` | `min-score` |
 
@@ -348,21 +388,26 @@ Dosyadaki kayıtta, örneğin `wither-king`:
 | Düğme | Nasıl değişir | Başta | Dosyada |
 |---|---|---|---|
 | **Ad** | sohbete yazın | `{t:bon-wither-king}` | `name` |
+| **İsim rengi**<br>Seçilmediyse adın kendisindeki gibi | tık — listeden seçin | — | `color` |
 | **Simge** | alttaki envanterinizde bir eşyaya tıklayın | `WITHER_SKELETON_SKULL` | `icon` |
 | **Çalışıyor** | açık ya da kapalı | `true` | `enabled` |
+| **Seviye**<br>İsimde ve çubuk renginde görünür. Güç ayrıca ayarlanır | tık — listeden seçin: `common` — Sıradan; `rare` — Nadir; `epic` — Destansı; `legendary` — Efsanevi; `mythic` — Mitik | `mythic` | `tier` |
+| **Çıkma şansı**<br>Her seferinde rastgele bir boss çıkar. İki kat sayı — iki kat sık, 0 — yalnızca şimdi başlat düğmesiyle | 0 ile 1000 arası | `10` | `chance` |
 | **Hangi yaratık** | tık — listeden seçin: `ZOMBIE` — Zombi; `HUSK` — Kuru zombi; `SKELETON` — İskelet; `STRAY` — Buzul iskeleti; `WITHER_SKELETON` — Wither iskeleti; `PIGLIN_BRUTE` — Piglin yabanisi; `VINDICATOR` — Savunucu; `IRON_GOLEM` — Demir golem; `RAVAGER` — Yağmacı canavar; `BLAZE` — Alaz; `SPIDER` — Örümcek; `ZOGLIN`; `WARDEN` — Muhafız | `WITHER_SKELETON` | `mob` |
-| **Can** | 1 ile 1000000 arası | `600` | `health` |
-| **Vuruş hasarı** | 0 ile 1000 arası | `9` | `damage` |
+| **Can** | 1 ile 1000000 arası | `2000` | `health` |
+| **Vuruş hasarı** | 0 ile 1000 arası | `40` | `damage` |
 | **Hız, zombi: 0.23** | 0.05 ile 1 arası | `0.28` | `speed` |
 | **Boyut, 1 — normal** | 0.3 ile 8 arası | `2` | `size` |
 | **Parlar** | açık ya da kapalı | `true` | `glow` |
-| **Dakika** | 1 ile 10000 arası | `10` | `minutes` |
-| **Herkese para, hasara göre**<br>Ortak havuz. Hasarın yarısı — paranın yarısı. Sıra ödülleri ayrıca verilir | sayı | `20000` | `money` |
+| **Dakika** | 1 ile 10000 arası | `12` | `minutes` |
+| **Herkese para, hasara göre**<br>Ortak havuz. Hasarın yarısı — paranın yarısı. Sıra ödülleri ayrıca verilir | sayı | `40000` | `money` |
 | **Para birimi** | listeden para birimi seçin | `""` | `currency` |
-| **Yetenekler** | açın, tık her birini açıp kapatır: `lightning` — Yıldırım; `shockwave` — Geri savurur; `pull` — Kendine çeker; `fire` — Ateşe verir; `poison` — Zehir; `minions` — Yardımcı çağırır; `rage` — Sonda öfke | `[lightning, shockwave, minions, rage]` | `abilities` |
-| **Yetenek aralığı, saniye**<br>Sayı küçüldükçe numaralar sıklaşır | 3 ile 600 arası | `10` | `ability-seconds` |
+| **Yetenekler** | açın, tık her birini açıp kapatır: `lightning` — Yıldırım; `shockwave` — Geri savurur; `pull` — Kendine çeker; `fire` — Ateşe verir; `poison` — Zehir; `minions` — Yardımcı çağırır; `rage` — Sonda öfke; `leap` — Zıplayıp yere vurur; `dash` — Oyuncuya atılır; `freeze` — Dondurur, 3 sn; `blind` — Kör eder, 4 sn; `heal` — Kendini %5 iyileştirir; `shield` — Kalkan, 4 sn; `fireballs` — Ateş topları; `blink` — Arkanda belirir | `[lightning, shockwave, fireballs, blink, shield, heal, minions, rage]` | `abilities` |
+| **Yetenek aralığı, saniye**<br>Sayı küçüldükçe numaralar sıklaşır | 3 ile 600 arası | `8` | `ability-seconds` |
 | **Yardımcılar: hangi yaratık** | tık — listeden seçin: `ZOMBIE` — Zombi; `HUSK` — Kuru zombi; `SKELETON` — İskelet; `STRAY` — Buzul iskeleti; `WITHER_SKELETON` — Wither iskeleti; `PIGLIN_BRUTE` — Piglin yabanisi; `VINDICATOR` — Savunucu; `IRON_GOLEM` — Demir golem; `RAVAGER` — Yağmacı canavar; `BLAZE` — Alaz; `SPIDER` — Örümcek; `ZOGLIN`; `WARDEN` — Muhafız | `SKELETON` | `minions.mob` |
 | **Yardımcılar: kaç tane** | 0 ile 20 arası | `3` | `minions.count` |
+| **Elinde ne var**<br>Yalnızca görünüm, hasar değişmez | tık — listeden seçin: `AIR`, `IRON_SWORD`, `IRON_AXE`, `MACE`… | `AIR` | `weapon` |
+| **İlk üç ödülü**<br>[GUIDE](GUIDE.tr.md#boss-prizes) | açın | — | `prizes` |
 
 **Genel ayarlar**
 
@@ -378,7 +423,7 @@ Dosyadaki kayıtta, örneğin `wither-king`:
 | **Günler**<br>Hiçbiri seçilmedi — her gün | açın, tık her birini açıp kapatır: `MON` — pazartesi; `TUE` — salı; `WED` — çarşamba; `THU` — perşembe; `FRI` — cuma; `SAT` — cumartesi; `SUN` — pazar | `[]` | `days` |
 | **Başlangıç**<br>Sunucu saati: 18:00 | sohbete yazın | `00:00` | `from` |
 | **Bitiş**<br>Sunucu saati: 22:00 | sohbete yazın | `23:59` | `to` |
-| **Bu sırada oyuncular vuruşmaz** | açık ya da kapalı | `true` | `no-pvp` |
+| **Bu sırada oyuncular vuruşmaz** | açık ya da kapalı | `false` | `no-pvp` |
 | **Üstte çubuk**<br>Ekranın üstünde can ya da puan | açık ya da kapalı | `true` | `boss-bar` |
 | **Çubuk rengi** | tık — listeden seçin: `PINK` — Pembe; `BLUE` — Mavi; `RED` — Kırmızı; `GREEN` — Yeşil; `YELLOW` — Sarı; `PURPLE` — Mor; `WHITE` — Beyaz | `PURPLE` | `bar-color` |
 | **Ödül için en az hasar, %**<br>Daha az hasar veren ne pay ne ödül alır | 0 ile 100 arası | `1` | `min-damage-percent` |
@@ -388,7 +433,7 @@ Dosyadaki kayıtta, örneğin `wither-king`:
 
 Dosya: `plugins/IBEconomy/events/contests.yml` → `prizes`
 
-Boss için aynı düğmeler, dosya `plugins/IBEconomy/events/boss.yml` → `prizes`. [Nasıl çalışır, örnekler](GUIDE.tr.md#boss-prizes), [komut sözcükleri](GUIDE.tr.md#command-words).
+Boss için aynı düğmeler, dosya `plugins/IBEconomy/events/boss.yml` → `list.<id>.prizes`. [Nasıl çalışır, örnekler](GUIDE.tr.md#boss-prizes), [komut sözcükleri](GUIDE.tr.md#command-words).
 
 Dosyadaki kayıtta, örneğin `1`:
 

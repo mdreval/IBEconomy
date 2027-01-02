@@ -42,6 +42,20 @@ public final class Look {
         return "\u27e6" + item.getType().name() + "\u27e7" + (item.getAmount() > 1 ? " §7×" + item.getAmount() : "");
     }
 
+    /** 1.6.2: зелье — по ключу игры, с действием: «Взрывное зелье силы» / a potion goes by the game's key, with its effect: "Splash Potion of Strength". */
+    static String mark(ItemStack item, String potion) {
+        return "\u27e6item.minecraft." + item.getType().getKey().getKey() + ".effect." + potion + "\u27e7";
+    }
+
+    private static String key(String mark) {
+        return mark.indexOf('.') >= 0 ? mark : Material.valueOf(mark).getTranslationKey();
+    }
+
+    private static String plain(String mark) {
+        String[] parts = mark.split("\\.");
+        return parts.length < 5 ? CustomMenus.nice(Material.valueOf(mark)) : CustomMenus.nice(Material.valueOf(parts[2].toUpperCase(java.util.Locale.ROOT))) + " (" + parts[4].replace('_', ' ') + ")";
+    }
+
     /** 1.5.4: метки предметов в описании → названия на языке игрока (Paper); на Spigot — английские. / Item marks → names in the player's language. */
     static ItemStack named(ItemStack item) {
         ItemMeta meta = item == null || !item.hasItemMeta() ? null : item.getItemMeta();
@@ -57,7 +71,7 @@ public final class Look {
                 int from = line.indexOf('\u27e6');
                 int to = line.indexOf('\u27e7');
                 net.kyori.adventure.text.Component text = from < 0 || to < from ? legacy.deserialize(line) : net.kyori.adventure.text.Component.text().append(legacy.deserialize(line.substring(0, from)))
-                        .append(net.kyori.adventure.text.Component.translatable(Material.valueOf(line.substring(from + 1, to)).getTranslationKey()).color(net.kyori.adventure.text.format.NamedTextColor.WHITE))
+                        .append(net.kyori.adventure.text.Component.translatable(key(line.substring(from + 1, to))).color(net.kyori.adventure.text.format.NamedTextColor.WHITE))
                         .append(legacy.deserialize(line.substring(to + 1))).build();
                 out.add(text.decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC, net.kyori.adventure.text.format.TextDecoration.State.FALSE));
             }
@@ -66,7 +80,7 @@ public final class Look {
             meta.setLore(lore.stream().map(line -> {
                 int from = line.indexOf('\u27e6');
                 int to = line.indexOf('\u27e7');
-                return from < 0 || to < from ? line : line.substring(0, from) + "§f" + CustomMenus.nice(Material.valueOf(line.substring(from + 1, to))) + line.substring(to + 1);
+                return from < 0 || to < from ? line : line.substring(0, from) + "§f" + plain(line.substring(from + 1, to)) + line.substring(to + 1);
             }).toList());
         }
         copy.setItemMeta(meta);

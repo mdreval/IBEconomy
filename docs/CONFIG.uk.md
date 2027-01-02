@@ -254,7 +254,7 @@
 | `backups.full-keep` | `5` | скільки таких зберігати |
 | `backups.history-days` | `30` | за скільки днів брати історію операцій, 0 — усю |
 | `backups.files-in-mysql` | `true` | тримати копію файлів плагіна в самій базі MySQL (1.6.0). [→](GUIDE.uk.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: сума одного кліку; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: сума одного кліку; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — рахунок клану, міста або команди; учасники кладуть і знімають. |
 | `shared-accounts.max-per-player` | `3` | Скільки рахунків може створити один гравець. |
 | `protection.enabled` | `true` | Стежить за гравцями, які надто швидко отримують багато грошей, і попереджає адмінів (`ibeconomy.protection.alerts`) і Discord. |
@@ -1433,7 +1433,7 @@
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | захист від накрутки: ту саму жертву зараховують 10 разів на день, гравців з однієї адреси не зараховують зовсім |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Табло на арені й TAB. [→](GUIDE.uk.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Дуелі на ставку; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Найменша ставка; Найбільша ставка; Ставка спочатку; Крок кнопок; У скарбницю, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | Найменша ставка; Найбільша ставка; Ставка спочатку; Крок кнопок; У скарбницю, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Час на відповідь, секунд; Відлік перед боєм, секунд; Найдовший бій, хвилин; Повернути з арени через, секунд; Немає арени дуелей — битися на звичайній; Дозволити з однієї адреси; Чужі не втручаються |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Ніхто не б'є: нічия через, хвилин; Секунд на вихід, поки не билися |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Трапка: куб з обсидіану (1.6.0). [→](GUIDE.uk.md#trap) |
@@ -1450,12 +1450,14 @@
 | `pvp/combat.yml` | `seconds` | `15` | скільки секунд триває бій |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | забороняти команди; які можна |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | вимикати політ; забороняти елітри |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | час над панеллю; здоров'я суперника вгорі |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | час над панеллю; після вашого удару на `hit-seconds` секунд: нік, сердечка й шкода, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | Скільки показувати, секунд |
+| `pvp/combat.yml` | `top-bar` | `false` | здоров'я суперника ще й смужкою вгорі; спочатку вимкнено, верх — для боса |
 | `pvp/combat.yml` | `quit-is-death` | `true` | вийшов у бою — загинув |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | свої повідомлення про вбивство: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | новачка не б'ють перші 30 хвилин його гри на сервері; сам знімає захист командою `/pvp on`; 0 — вимкнути |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | новачка не б'ють перші 30 хвилин його гри на сервері; сам знімає захист командою `/pvpmode on`; 0 — вимкнути |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | пауза між зачарованими яблуками 20 секунд, між золотими — немає |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | гравець сам вимикає собі PvP командою `/pvp off`. Вимкнено, потрібне ще право `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | гравець сам вимикає собі PvP командою `/pvpmode off`. Вимкнено, потрібне ще право `ibeconomy.pvp.toggle` |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | крафт зачарованого золотого яблука: яблуко і 8 золотих блоків. У самій грі такого крафту немає, тому спершу вимкнено |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | Події: аірдроп; `maps` — Де працює (1.6.0). [→](GUIDE.uk.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | приходити самому; `false` — лише кнопкою адміна й командою |
@@ -1481,14 +1483,14 @@
 | `events/contests.yml` | `list.<id>.type: wood` | | зрубане дерево |
 | `events/contests.yml` | `list.<id>.type: mobs` | | вбиті моби |
 | `events/contests.yml` | `list.<id>.type: harvest` | | зібраний стиглий урожай |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Смуга вгорі екрана; Призи за три місця |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | Смуга вгорі екрана; Призи за три місця |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | Події: бос; Гравців онлайн, щонайменше. [→](GUIDE.uk.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | на яких аренах: `[all]` — на всіх, `[pvp-1, pvp-2]` — на цих, порожньо — ніде |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | який моб, скільки здоров'я, як б'є, як швидко ходить і якого розміру |
 | `events/boss.yml` | `list.<id>.money` | `20000` | гроші на всіх, діляться за шкодою |
 | `events/boss.yml` | `min-damage-percent` | `1` | хто завдав менше за цей відсоток, нагороди не отримає |
 | `events/boss.yml` | `start-on` | `all` | `all` — на всіх позначених одразу, `random` — щоразу на одній із них |
-| `events/boss.yml` | `no-pvp` | `true` | поки бос живий, гравці на арені одне одного не б'ють, щоб битися з ним разом |
+| `events/boss.yml` | `no-pvp` | `false` | поки бос живий, гравці на арені одне одного не б'ють, щоб битися з ним разом; `false` — б'ють, як завжди |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | прийоми: блискавки, відкинути, притягти, підпалити, отруїти, покликати слуг, лють наприкінці бою |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | раз на скільки секунд прийом |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Скриня смерті; На яких аренах (1.6.0). [→](GUIDE.uk.md#death-chest) |

@@ -93,7 +93,7 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
                 continue;
             }
             String action = button.getString("action", admin || button.contains("command") ? "" : key);
-            list.add(new Button(key.toLowerCase(Locale.ROOT), admin, action == null ? "" : action.trim(), button.getString("command", "").trim(),
+            list.add(new Button(key.toLowerCase(Locale.ROOT), admin, action == null ? "" : action.trim(), moved(button.getString("command", "").trim()),
                     button.getStringList("inputs").stream().map(input -> input.trim().toLowerCase(Locale.ROOT)).filter(input -> !input.isEmpty()).toList(),
                     button.getString("icon", ""), button.getString("color", ""), button.getString("title", ""), button.getString("permission", ""),
                     button.contains("symbol") ? button.getString("symbol", "") : SYMBOLS.getOrDefault(key.toLowerCase(Locale.ROOT), "")));
@@ -289,6 +289,11 @@ public final class MainMenu extends Feature implements org.bukkit.event.Listener
     boolean adminAllowed(Player player) {
         return this.config.getBoolean("admin.enabled", true)
                 && player.hasPermission(this.config.getString("admin.permission", "ibeconomy.menu.admin"));
+    }
+
+    /** 1.6.2: окно игроков переехало с /ibe menu на /ibe players; кнопка из старых настроек ведёт туда же. / The players' window moved from /ibe menu to /ibe players; a button from older settings still leads there. */
+    private static String moved(String command) {
+        return command.equalsIgnoreCase("ibeconomy menu") || command.equalsIgnoreCase("ibe menu") ? "ibeconomy players" : command;
     }
 
     // ------------------------------------------------------------------ home (1.4.4)

@@ -51,7 +51,11 @@ public final class HistoryMenu implements MenuHolder {
         return this.inventory;
     }
 
+    private static final int CHAT_SLOT = 51;
+    private static volatile String commandName = "history";
+
     public static BaseCommand command(IBEconomy plugin, String name, List<String> aliases) {
+        commandName = name;
         return new BaseCommand(plugin, name, aliases, "ibeconomy.history") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
@@ -62,7 +66,12 @@ public final class HistoryMenu implements MenuHolder {
                 Currency filter = null;
                 int page = 0;
                 String kind = "all";
+                boolean chat = false;
                 for (String arg : args) {
+                    if (arg.equalsIgnoreCase("chat")) { // 1.6.2: строками в чат / as lines in the chat
+                        chat = true;
+                        continue;
+                    }
                     if (TxType.KINDS.contains(arg.toLowerCase(Locale.ROOT)) && this.plugin.service().currencyManager().get(arg) == null) {
                         kind = arg.toLowerCase(Locale.ROOT);
                         continue;
@@ -78,6 +87,13 @@ public final class HistoryMenu implements MenuHolder {
                         }
                     }
                 }
+                if (chat) {
+                    Currency currency = filter;
+                    String shown = kind;
+                    int at = page + 1;
+                    this.plugin.tasks().async(() -> com.igrobar.ibeconomy.command.History.own(this.plugin, player, commandName, currency, shown, at));
+                    return;
+                }
                 open(this.plugin, player, player.getUniqueId(), player.getName(), filter, page, false, kind);
             }
 
@@ -85,6 +101,7 @@ public final class HistoryMenu implements MenuHolder {
             protected List<String> complete(CommandSender sender, String[] args) {
                 List<String> options = new ArrayList<>(this.currencyIds(sender));
                 options.addAll(TxType.KINDS);
+                options.add("chat");
                 return options;
             }
         };
@@ -163,6 +180,9 @@ public final class HistoryMenu implements MenuHolder {
             hopper.setItemMeta(shown);
         }
         menu.inventory.setItem(KIND_SLOT, hopper);
+        if (owner.equals(viewer.getUniqueId()) || viewer.hasPermission("ibeconomy.eco.history") || viewer.hasPermission("ibeconomy.eco")) {
+            menu.inventory.setItem(CHAT_SLOT, button(Material.WRITABLE_BOOK, plugin.lang().get(viewer, "history-to-chat")));
+        }
         if (adminBack) {
             menu.inventory.setItem(BACK_SLOT, button(Material.OAK_DOOR, plugin.lang().get(viewer, "menu-back")));
         } else {
@@ -192,6 +212,10 @@ public final class HistoryMenu implements MenuHolder {
     public void click(IBEconomy plugin, Player player, int slot, boolean shift, boolean right) {
         if (slot == 45 && this.page > 0) {
             open(plugin, player, this.owner, this.ownerName, this.filter, this.page - 1, this.adminBack, this.kind);
+        } else if (slot == CHAT_SLOT && this.inventory.getItem(CHAT_SLOT) != null && this.inventory.getItem(CHAT_SLOT).getType() == Material.WRITABLE_BOOK) {
+            player.closeInventory();
+            String tail = " " + this.kind + (this.filter == null ? "" : " " + this.filter.id());
+            player.performCommand((this.owner.equals(player.getUniqueId()) ? commandName + " chat" : "eco history " + this.ownerName) + tail);
         } else if (slot == KIND_SLOT) {
             int next = Math.floorMod(TxType.KINDS.indexOf(this.kind) + (right ? -1 : 1), TxType.KINDS.size());
             open(plugin, player, this.owner, this.ownerName, this.filter, 0, this.adminBack, TxType.KINDS.get(next));

@@ -342,10 +342,38 @@ abstract class MapEvent extends Feature implements Listener {
     /** Выключили или убрали карту — событие заканчивается. / Switched off or the map removed — the event ends. */
     @Override
     protected void reloaded() {
+        switch (this.kind()) {
+            case "airdrop", "trader" -> this.quiet("compass");
+            case "contest" -> this.quiet("boss-bar");
+            default -> { }
+        }
         for (String group : this.everyMap()) {
             if (this.live(group) && !this.works(group)) {
                 this.plugin.tasks().global(() -> this.stop(group));
             }
+        }
+    }
+
+    private static final String QUIET = "# 1.6.2: the bar at the top is off";
+
+    /**
+     * 1.6.2, один раз: полоса события вверху экрана выключается и у тех, кто обновился (несколько событий сразу закрывали экран); включили снова — останется.
+     * Once: the event's bar at the top is switched off for those who update too (several events at once covered the screen); switched on again — it stays.
+     */
+    private void quiet(String key) {
+        java.io.File file = this.plugin.file(this.ownFile());
+        try {
+            String text = file.isFile() ? DataFile.read(file) : "";
+            if (text.isEmpty() || text.contains(QUIET)) {
+                return;
+            }
+            String done = text.replaceFirst("(?m)^" + key + ":[ \\t]*[\"']?(?:true|yes|on)[\"']?(?=[ \\t\\r]*(?:#.*)?$)", key + ": false").stripTrailing() + "\n" + QUIET + "\n";
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(done);
+            DataFile.save(this.plugin, file, done);
+            this.config = yaml;
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning(this.ownFile() + ": " + exception.getMessage());
         }
     }
 

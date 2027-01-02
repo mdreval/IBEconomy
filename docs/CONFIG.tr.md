@@ -254,7 +254,7 @@ Dosyalar: `admin/web-panel.yml`
 | `backups.full-keep` | `5` | kaç tanesi saklansın |
 | `backups.history-days` | `30` | işlem geçmişinin kaç günü alınsın, 0 — hepsi |
 | `backups.files-in-mysql` | `true` | eklenti dosyalarının bir kopyasını MySQL veritabanında tut (1.6.0). [→](GUIDE.tr.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: bir tıklamanın tutarı; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: bir tıklamanın tutarı; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — klan, kasaba ya da takım hesabı; üyeler yatırır ve çeker. |
 | `shared-accounts.max-per-player` | `3` | Bir oyuncunun sahip olabileceği hesap sayısı. |
 | `protection.enabled` | `true` | Çok hızlı çok para alanları izler ve yöneticileri (`ibeconomy.protection.alerts`) ve Discord'u uyarır. |
@@ -1433,7 +1433,7 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | hileye karşı koruma: aynı kurban günde 10 kez sayılır, aynı adresten oyuncular hiç sayılmaz |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Arena tablosu ve TAB. [→](GUIDE.tr.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Bahisli düellolar; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | En az bahis; En çok bahis; Başlangıç bahsi; Düğme adımı; Hazineye, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | En az bahis; En çok bahis; Başlangıç bahsi; Düğme adımı; Hazineye, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Yanıt süresi, saniye; Savaş öncesi sayım, saniye; En uzun savaş, dakika; Arenadan dönüş, saniye; Düello arenası yoksa normalde; Aynı adrese izin ver; Yabancılar karışamaz |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Kimse vurmuyor: berabere, dakika; Dövüşten önce çıkış süresi, sn |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Tuzak: obsidyen küp (1.6.0). [→](GUIDE.tr.md#trap) |
@@ -1450,12 +1450,14 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `pvp/combat.yml` | `seconds` | `15` | savaşın kaç saniye sürdüğü |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | komutları yasaklamak; hangilerine izin var |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | uçuşu kapatmak; elitrayı yasaklamak |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | çubuğun üstünde süre; yukarıda rakibin canı |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | çubuğun üstünde süre; vuruşundan sonra `hit-seconds` saniye: isim, kalpler ve hasar, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | Kaç saniye gösterilsin |
+| `pvp/combat.yml` | `top-bar` | `false` | rakibin canı üstte çubuk olarak da; başta kapalı, üst kısım boss için |
 | `pvp/combat.yml` | `quit-is-death` | `true` | savaşta çıktı — öldü |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | kendi öldürme mesajlarınız: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | yeni oyuncuya ilk 30 oyun dakikasında vurulamaz; korumayı `/pvp on` ile kendisi kaldırır; 0 — kapalı |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | yeni oyuncuya ilk 30 oyun dakikasında vurulamaz; korumayı `/pvpmode on` ile kendisi kaldırır; 0 — kapalı |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | büyülü elmalar arasında 20 saniye, altın elmalar arasında bekleme yok |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | oyuncu PvP'yi kendisi için `/pvp off` ile kapatır. Kapalıdır, `ibeconomy.pvp.toggle` izni de gerekir |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | oyuncu PvP'yi kendisi için `/pvpmode off` ile kapatır. Kapalıdır, `ibeconomy.pvp.toggle` izni de gerekir |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | büyülü altın elma tarifi: bir elma ve 8 altın blok. Oyunda böyle bir tarif yoktur, bu yüzden başta kapalıdır |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | Olaylar: hava yardımı; `maps` — Nerede çalışır (1.6.0). [→](GUIDE.tr.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | kendiliğinden gelmek; `false` — yalnızca yönetici düğmesi ve komutuyla |
@@ -1481,14 +1483,14 @@ Her dosya İngilizce ve Rusça açıklama ve örneklerle başlar. Hepsinde: `ena
 | `events/contests.yml` | `list.<id>.type: wood` | | kesilen odun |
 | `events/contests.yml` | `list.<id>.type: mobs` | | öldürülen yaratıklar |
 | `events/contests.yml` | `list.<id>.type: harvest` | | toplanan olgun ürün |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Üstte çubuk; İlk üç ödülü |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | Üstte çubuk; İlk üç ödülü |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | Olaylar: boss; Çevrimiçi oyuncu, en az. [→](GUIDE.tr.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | hangi arenalarda: `[all]` — hepsinde, `[pvp-1, pvp-2]` — bunlarda, boş — hiçbirinde |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | hangi yaratık, ne kadar can, ne kadar sert vurduğu, hızı ve boyu |
 | `events/boss.yml` | `list.<id>.money` | `20000` | herkes için para, hasara göre bölünür |
 | `events/boss.yml` | `min-damage-percent` | `1` | bu yüzdeden az hasar veren ödül alamaz |
 | `events/boss.yml` | `start-on` | `all` | `all` — seçili hepsinde aynı anda, `random` — her seferinde birinde |
-| `events/boss.yml` | `no-pvp` | `true` | boss yaşarken arenadaki oyuncular birbirine vuramaz, birlikte dövüşsünler diye |
+| `events/boss.yml` | `no-pvp` | `false` | boss yaşarken arenadaki oyuncular birbirine vuramaz, birlikte dövüşsünler diye; `false` — her zamanki gibi vurabilirler |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | numaralar: yıldırım, itme, çekme, yakma, zehir, yardımcı çağırma, savaşın sonunda öfke |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | kaç saniyede bir numara |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Ölüm sandığı; Hangi arenalarda (1.6.0). [→](GUIDE.tr.md#death-chest) |

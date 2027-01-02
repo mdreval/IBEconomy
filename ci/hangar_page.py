@@ -82,6 +82,7 @@ def build():
     done = []
     for index, (name, _) in enumerate(lists):
         whole = "## %s\n\n%s" % (name, absolute(clean(parts[name])))
+        whole = re.sub(r" \(1\.(?:[0-5]\.\d+|6\.[01])\)", "", whole)  # старые пометки версий — место для списков / old version marks — room for the lists
         # не влезает — вместо списка ссылка / doesn't fit — a link instead of the list
         if len("\n\n".join(page + done + [whole] + links[index + 1:] + [ending])) > LIMIT - 500:
             whole = links[index]

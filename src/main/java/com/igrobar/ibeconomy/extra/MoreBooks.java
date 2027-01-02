@@ -137,14 +137,14 @@ final class MoreBooks {
     static Book events() {
         return book("events", "config.yml", "economy-events.list", Material.FIREWORK_ROCKET, List.of(name(), enabled(), flags("days", Material.SUNFLOWER, DAYS).as("cd-week-days"), t("from", Material.CLOCK), t("to", Material.CLOCK), n("earnings-multiplier", Material.IRON_SWORD, 0.5),
                 n("sell-multiplier", Material.HOPPER, 0.1), n("quest-xp-multiplier", Material.EXPERIENCE_BOTTLE, 0.5), n("shop-discount", Material.RED_DYE, 5, 0, 100), n("casino-edge-minus", Material.GOLD_NUGGET, 1, 0, 100), maps()),
-                List.of(enabled(), on("announce", Material.BELL).as("cd-say")), "economy-events", map("name", "&eНовый ивент / New event", "enabled", false, "days", List.of(), "from", "18:00", "to", "22:00", "earnings-multiplier", 2, "maps", List.of()), false);
+                List.of(enabled(), on("announce", Material.BELL).as("cd-say")), "economy-events", map("name", "&e{new:event}", "enabled", false, "days", List.of(), "from", "18:00", "to", "22:00", "earnings-multiplier", 2, "maps", List.of()), false);
     }
 
     static final List<String> GOALS = List.of("earn-money", "sell-items", "sell-money", "mine", "kill", "quest", "case-open", "auction-sell", "auction-buy", "daily-streak", "collection", "contract", "arena-kill", "duel-win", "airdrop", "contest", "boss", "courier");
 
     static Book achievements() {
         return book("achievements", "achievements.yml", "achievements", Material.GOLDEN_APPLE, all(name(), icon("icon"), new Field("type", Kind.CHOICE, Material.COMPASS, 1, GOALS), n("target", Material.TARGET, 10), t("filter", Material.HOPPER), t("title", Material.OAK_SIGN).as("cd-ach-title"), maps(),
-                prize("reward."), t("reward.text", Material.PAPER)), List.of(), "", map("type", "mine", "target", 100, "icon", "GOLD_NUGGET", "name", "&eНовое достижение / New achievement", "reward", map("money", 100)), true);
+                prize("reward."), t("reward.text", Material.PAPER)), List.of(), "", map("type", "mine", "target", 100, "icon", "GOLD_NUGGET", "name", "&e{new:achievement}", "reward", map("money", 100)), true);
     }
 
     static Book achievementsCommon() {
@@ -167,8 +167,8 @@ final class MoreBooks {
             common.add(b("sections.vapes.in-drinks", Material.POTION).as("cd-vapes-drinks"));
         }
         return book("drinks", "drinks.yml", "sections." + section + ".items", Material.POTION, fields, common, "",
-                vapes ? map("name", "Новый вейп / New vape", "color", "&b", "icon", "BLAZE_ROD", "price", 300, "puffs", 20, "cooldown-seconds", 60, "effects", List.of("speed;1;300"))
-                        : map("name", "Новый напиток / New drink", "color", "&e", "icon", "POTION", "price", 200, "cooldown-seconds", 30, "effects", List.of("speed;1;60")), false);
+                vapes ? map("name", "{new:vape}", "color", "&b", "icon", "BLAZE_ROD", "price", 300, "puffs", 20, "cooldown-seconds", 60, "effects", List.of("speed;1;300"))
+                        : map("name", "{new:drink}", "color", "&e", "icon", "POTION", "price", 200, "cooldown-seconds", 30, "effects", List.of("speed;1;60")), false);
     }
 
     /** Набор стикеров: сами стикеры — в своём окне (StickerEditor). / A sticker pack: the stickers themselves are in an own window (StickerEditor). */
@@ -189,7 +189,7 @@ final class MoreBooks {
         return book("boosters", "config.yml", "boosters.list", Material.HONEY_BOTTLE, List.of(name(), icon("icon"), n("multiplier", Material.BLAZE_POWDER, 0.25, 1, 100), n("minutes", Material.CLOCK, 5, 1, 100000), n("price", Material.GOLD_INGOT, 50), c("currency"),
                 b("global", Material.BEACON).as("cd-booster-global"), t("permission", Material.TRIPWIRE_HOOK)),
                 List.of(enabled(), flags("applies-to", Material.HOPPER, List.of("earnings", "sell", "jobs")), b("stack", Material.SLIME_BALL).as("cd-booster-stack"), b("to-treasury", Material.RAW_GOLD_BLOCK)), "boosters",
-                map("name", "&aНовый бустер / New booster", "multiplier", 2, "minutes", 30, "price", 5000, "currency", "", "global", false, "icon", "LIME_DYE"), false);
+                map("name", "&a{new:booster}", "multiplier", 2, "minutes", 30, "price", 5000, "currency", "", "global", false, "icon", "LIME_DYE"), false);
     }
 
     static Book storage() {
@@ -249,7 +249,7 @@ final class MoreBooks {
         return book("airdrop", "airdrop.yml", "list", Material.CHEST, List.of(name(), on("enabled", Material.LEVER), icon("block").as("cd-crate-block"), n("weight", Material.IRON_INGOT, 1, 0, 10000).as("cd-weight-often"), n("min-items", Material.HOPPER, 1, 1, 27).as("cd-min-loot"), n("max-items", Material.HOPPER, 1, 1, 27), items("items", Material.CHEST, "chance").as("cd-loot")),
                 all(schedule(), worlds(), n("min-distance", Material.COMPASS, 50, 0, 1000000), n("max-distance", Material.COMPASS, 100, 1, 1000000), n("open-after-seconds", Material.CLOCK, 30, 0, 100000), n("stay-minutes", Material.CLOCK, 1, 1, 10000), on("tell-place", Material.BELL), on("beam", Material.END_ROD), b("compass", Material.RECOVERY_COMPASS), bar(), on("admin-teleport", Material.ENDER_PEARL),
                         b("call.enabled", Material.GOLD_BLOCK).as("cd-call-enabled"), n("call.price", Material.GOLD_INGOT, 10).as("cd-call-price"), c("call.currency").as("cd-call-currency"), n("call.cooldown-minutes", Material.CLOCK, 10).as("cd-call-cooldown")), "",
-                map("name", "&6Новый аирдроп / New airdrop", "enabled", true, "block", "CHEST", "weight", 10, "min-items", 5, "max-items", 9, "items", List.of("DIAMOND:4;60", "GOLDEN_APPLE:2;60", "ENDER_PEARL:8;60", "EXPERIENCE_BOTTLE:16;60", "IRON_INGOT:32;60")), false);
+                map("name", "&6{new:airdrop}", "enabled", true, "block", "CHEST", "weight", 10, "min-items", 5, "max-items", 9, "items", List.of("DIAMOND:4;60", "GOLDEN_APPLE:2;60", "ENDER_PEARL:8;60", "EXPERIENCE_BOTTLE:16;60", "IRON_INGOT:32;60")), false);
     }
 
     static Book trader() {
@@ -262,14 +262,27 @@ final class MoreBooks {
                 map("item", "DIAMOND", "price", 1000, "currency", "", "stock", 5, "per-player", 1, "weight", 10), false);
     }
 
+    private static Map<String, Object> place(String item) {
+        return map("money", 0, "currency", "", "items", List.of(item), "commands", List.of());
+    }
+
+    /** 1.6.2: призы трёх мест — у каждого босса свои. / Prizes of three places — every boss has its own. */
+    static Book bossPlaces(String boss) {
+        return places("boss-prizes", Boss.FILE, "list." + boss + ".prizes");
+    }
+
     /** Призы трёх мест: по карточке на место. / Prizes of three places: a card for each. */
     static Book places(String id, String file) {
-        return fixed(id, file, "prizes", Material.GOLD_BLOCK, List.of(n("money", Material.GOLD_INGOT, 100), c("currency"), items("items", Material.CHEST).as("cd-prize-items"), l("commands", Material.COMMAND_BLOCK), t("text", Material.PAPER)), List.of(), "", map("1", Material.GOLD_BLOCK, "2", Material.IRON_BLOCK, "3", Material.COPPER_BLOCK));
+        return places(id, file, "prizes");
+    }
+
+    private static Book places(String id, String file, String base) {
+        return fixed(id, file, base, Material.GOLD_BLOCK, List.of(n("money", Material.GOLD_INGOT, 100), c("currency"), items("items", Material.CHEST).as("cd-prize-items"), l("commands", Material.COMMAND_BLOCK), t("text", Material.PAPER)), List.of(), "", map("1", Material.GOLD_BLOCK, "2", Material.IRON_BLOCK, "3", Material.COPPER_BLOCK));
     }
 
     static Book contests() {
         return book("contest", "contests.yml", "list", Material.GOLDEN_HELMET, List.of(name(), new Field("type", Kind.CHOICE, Material.COMPASS, 1, Contests.TYPES).as("cd-contest-type"), n("minutes", Material.CLOCK, 1, 1, 10000), on("enabled", Material.LEVER)), all(schedule(), l("worlds", Material.GRASS_BLOCK).as("cd-contest-worlds"), on("boss-bar", Material.PURPLE_DYE), bar(), n("min-score", Material.TARGET, 1, 1, 100000)), "",
-                map("name", "&eНовое соревнование / New contest", "type", "fish", "minutes", 10, "enabled", true), false);
+                map("name", "&e{new:contest}", "type", "fish", "minutes", 10, "enabled", true), false);
     }
 
     /** Боссу не нужны карты: он выходит на аренах, хоть и на пустом сервере. / The boss needs no maps: it comes out in arenas, even on an empty server. */
@@ -282,11 +295,11 @@ final class MoreBooks {
     }
 
     static Book boss() {
-        return book("boss", "boss.yml", "list", Material.WITHER_SKELETON_SKULL, List.of(name(), icon("icon"), on("enabled", Material.LEVER), new Field("mob", Kind.CHOICE, Material.ZOMBIE_HEAD, 1, Boss.MOBS), n("health", Material.REDSTONE, 50, 1, 1000000), n("damage", Material.IRON_SWORD, 1, 0, 1000), n("speed", Material.SUGAR, 0.02, 0.05, 1).as("cd-boss-speed"), n("size", Material.SLIME_BALL, 0.25, 0.3, 8).as("cd-boss-size"), on("glow", Material.GLOWSTONE_DUST),
-                n("minutes", Material.CLOCK, 1, 1, 10000), n("money", Material.GOLD_INGOT, 1000).as("cd-boss-money"), c("currency"), flags("abilities", Material.BLAZE_POWDER, Boss.ABILITIES), n("ability-seconds", Material.CLOCK, 1, 3, 600), new Field("minions.mob", Kind.CHOICE, Material.SKELETON_SKULL, 1, Boss.MOBS).as("cd-minions-mob"), n("minions.count", Material.HOPPER, 1, 0, 20).as("cd-minions-count")),
+        return book("boss", "boss.yml", "list", Material.WITHER_SKELETON_SKULL, List.of(name(), YamlCards.paint("color").as("cd-boss-color"), icon("icon"), on("enabled", Material.LEVER), new Field("tier", Kind.CHOICE, Material.NETHER_STAR, 1, Boss.TIERS).as("cd-boss-tier"), n("chance", Material.RABBIT_FOOT, 5, 0, 1000).as("cd-boss-chance"), new Field("mob", Kind.CHOICE, Material.ZOMBIE_HEAD, 1, Boss.MOBS), n("health", Material.REDSTONE, 50, 1, 1000000), n("damage", Material.IRON_SWORD, 1, 0, 1000), n("speed", Material.SUGAR, 0.02, 0.05, 1).as("cd-boss-speed"), n("size", Material.SLIME_BALL, 0.25, 0.3, 8).as("cd-boss-size"), on("glow", Material.GLOWSTONE_DUST),
+                n("minutes", Material.CLOCK, 1, 1, 10000), n("money", Material.GOLD_INGOT, 1000).as("cd-boss-money"), c("currency"), flags("abilities", Material.BLAZE_POWDER, Boss.ABILITIES), n("ability-seconds", Material.CLOCK, 1, 3, 600), new Field("minions.mob", Kind.CHOICE, Material.SKELETON_SKULL, 1, Boss.MOBS).as("cd-minions-mob"), n("minions.count", Material.HOPPER, 1, 0, 20).as("cd-minions-count"), new Field("weapon", Kind.CHOICE, Material.IRON_AXE, 1, Boss.WEAPONS).as("cd-boss-weapon")),
                 all(bossSchedule(), on("no-pvp", Material.SHIELD), on("boss-bar", Material.PURPLE_DYE), bar(),
-                        n("min-damage-percent", Material.PAPER, 1, 0, 100)), "", map("name", "&5Новый босс / New boss", "icon", "WITHER_SKELETON_SKULL", "mob", "ZOMBIE", "health", 500, "damage", 8, "speed", 0.27, "size", 2, "glow", true, "minutes", 10, "money", 10000, "currency", "", "abilities", List.of("shockwave", "rage"), "ability-seconds", 10,
-                        "minions", map("mob", "ZOMBIE", "count", 3)), false);
+                        n("min-damage-percent", Material.PAPER, 1, 0, 100)), "", map("name", "&5{new:boss}", "tier", "common", "chance", 10, "icon", "WITHER_SKELETON_SKULL", "mob", "ZOMBIE", "health", 500, "damage", 8, "speed", 0.27, "size", 2, "glow", true, "minutes", 10, "money", 10000, "currency", "", "abilities", List.of("shockwave", "rage"), "ability-seconds", 10,
+                        "minions", map("mob", "ZOMBIE", "count", 3), "prizes", map("1", place("GOLDEN_APPLE:4"), "2", place("GOLDEN_APPLE:2"), "3", place("GOLDEN_APPLE"))), false);
     }
 
     /** Предметы для боя: у каждого свои настройки, лишних не видно. / Battle items: each has its own settings, the others aren't shown. */
@@ -295,7 +308,7 @@ final class MoreBooks {
                 new Field("effects", Kind.EFFECTS, Material.BREWING_STAND).ifPresent(), n("fire-seconds", Material.FIRE_CHARGE, 1, 1, 60).ifPresent(), n("freeze-seconds", Material.BLUE_ICE, 1, 1, 30).ifPresent(), n("stats.attack_damage", Material.IRON_SWORD, 0.5, -20, 100).ifPresent().as("cd-stat-damage"), n("stats.max_health", Material.REDSTONE, 1, -19, 200).ifPresent().as("cd-stat-health"),
                 n("stats.armor", Material.IRON_CHESTPLATE, 1, -30, 30).ifPresent().as("cd-stat-armor"), n("stats.armor_toughness", Material.NETHERITE_CHESTPLATE, 1, -20, 20).ifPresent().as("cd-stat-toughness"), n("stats.movement_speed", Material.SUGAR, 5, -90, 300).ifPresent().as("cd-stat-speed"), n("stats.attack_speed", Material.FEATHER, 5, -90, 300).ifPresent().as("cd-stat-attack-speed"),
                 b("recipe.enabled", Material.CRAFTING_TABLE).as("cd-trap-recipe"), n("recipe.amount", Material.HOPPER, 1, 1, 64).as("cd-trap-amount")), List.of(enabled(), workMaps(), b("in-safe-zones", Material.SHIELD).as("cd-trap-safe"), on("auction-only", Material.GOLD_INGOT)), "",
-                map("kind", "talisman", "name", "&dНовый талисман / New talisman", "enabled", true, "item", "AMETHYST_SHARD", "glow", true, "stats", map("attack_damage", 1, "max_health", 0, "armor", 0, "armor_toughness", 0, "movement_speed", 0, "attack_speed", 0),
+                map("kind", "talisman", "name", "&d{new:talisman}", "enabled", true, "item", "AMETHYST_SHARD", "glow", true, "stats", map("attack_damage", 1, "max_health", 0, "armor", 0, "armor_toughness", 0, "movement_speed", 0, "attack_speed", 0),
                         "recipe", map("enabled", true, "amount", 1, "grid", List.of("DIAMOND", "-", "DIAMOND", "-", "TOTEM_OF_UNDYING", "-", "DIAMOND", "-", "DIAMOND"))), false);
     }
 
@@ -305,7 +318,7 @@ final class MoreBooks {
         fields.replaceAll(field -> field.key().equals("min-players") ? n("min-players", Material.PLAYER_HEAD, 1, 0, 1000).as("cd-boss-players") : field);
         fields.add(2, choice("start-on", Material.NETHER_STAR, "all", "random"));
         return book("deathchest", "death-chest.yml", "list", Material.TRAPPED_CHEST, airdrop().fields(), all(fields, n("open-after-seconds", Material.CLOCK, 30, 0, 100000), n("stay-minutes", Material.CLOCK, 1, 1, 10000), on("beam", Material.END_ROD)), "",
-                map("name", "&4Новый сундук / New chest", "enabled", true, "block", "CHEST", "weight", 10, "min-items", 5, "max-items", 9, "items", List.of("DIAMOND:8;60", "GOLDEN_APPLE:4;60", "ENDER_PEARL:16;60", "EXPERIENCE_BOTTLE:32;60", "OBSIDIAN:32;60")), false);
+                map("name", "&4{new:chest}", "enabled", true, "block", "CHEST", "weight", 10, "min-items", 5, "max-items", 9, "items", List.of("DIAMOND:8;60", "GOLDEN_APPLE:4;60", "ENDER_PEARL:16;60", "EXPERIENCE_BOTTLE:32;60", "OBSIDIAN:32;60")), false);
     }
 
     static Book trap() {
@@ -318,9 +331,16 @@ final class MoreBooks {
                 n("time.base-seconds", Material.CLOCK, 10, 0, 100000).as("cd-time-base"), n("time.seconds-per-100-blocks", Material.CLOCK, 5, 0, 100000).as("cd-time-far"), n("per-day", Material.SUNFLOWER, 1, 0, 100000).as("cd-courier-day"), on("lose-on-teleport", Material.ENDER_PEARL), on("lose-on-death", Material.SKELETON_SKULL), on("compass", Material.RECOVERY_COMPASS), bar(), on("admin-teleport", Material.ENDER_PEARL));
     }
 
+    static Book powerBlocks() {
+        return book("powerblocks", "power-blocks.yml", "blocks", Material.BLAST_FURNACE, List.of(name(), icon("item").as("cd-power-item"), n("speed", Material.SUGAR, 1, 1, 100).as("cd-power-speed"), n("luck", Material.RABBIT_FOOT, 1, 1, 16).as("cd-power-luck"), n("fuel", Material.COAL, 1, 1, 100).as("cd-power-fuel"),
+                n("radius", Material.ENDER_PEARL, 1, 0, 8).ifPresent().as("cd-power-radius"), n("hours", Material.CLOCK, 1, 1, 100000).ifPresent().as("cd-power-hours"), b("glow", Material.GLOWSTONE_DUST)),
+                List.of(enabled(), notMaps(), n("loaders.per-player", Material.PLAYER_HEAD, 1, 0, 1000).as("cd-loaders-mine"), n("loaders.per-server", Material.BEACON, 1, 0, 10000).as("cd-loaders-all"), l("no-luck", Material.WET_SPONGE).as("cd-power-noluck")), "",
+                map("item", "FURNACE", "name", "&e{new:block}", "lore", List.of(), "speed", 2, "luck", 1, "fuel", 1), false);
+    }
+
     static Book combat() {
-        return card("combat", "combat.yml", "", Material.DIAMOND_SWORD, enabled(), workMaps(), n("seconds", Material.CLOCK, 1, 1, 600).as("cd-fight-seconds"), on("block-commands", Material.COMMAND_BLOCK), l("allowed-commands", Material.WRITABLE_BOOK), on("no-flight", Material.FEATHER), b("no-elytra", Material.ELYTRA), on("action-bar", Material.OAK_SIGN), on("health-bar", Material.REDSTONE), on("quit-is-death", Material.SKELETON_SKULL),
-                on("kill-messages", Material.BELL), l("messages", Material.PAPER).as("cd-kill-lines"), n("newbie-minutes", Material.OAK_SAPLING, 5, 0, 100000), n("cooldowns.enchanted-apple", Material.ENCHANTED_GOLDEN_APPLE, 5, 0, 3600).as("cd-god-apple-pause"), n("cooldowns.golden-apple", Material.GOLDEN_APPLE, 1, 0, 3600).as("cd-apple-pause"), on("cooldowns.only-in-combat", Material.IRON_SWORD).as("cd-apple-fight"),
+        return card("combat", "combat.yml", "", Material.DIAMOND_SWORD, enabled(), workMaps(), n("seconds", Material.CLOCK, 1, 1, 600).as("cd-fight-seconds"), on("block-commands", Material.COMMAND_BLOCK), l("allowed-commands", Material.WRITABLE_BOOK), on("no-flight", Material.FEATHER), b("no-elytra", Material.ELYTRA), on("action-bar", Material.OAK_SIGN), on("health-bar", Material.REDSTONE), n("hit-seconds", Material.CLOCK, 1, 1, 30).as("cd-hit-seconds"), b("top-bar", Material.RED_DYE).as("cd-top-bar"), on("quit-is-death", Material.SKELETON_SKULL), b("always-drop", Material.CHEST).as("cd-always-drop"),
+                on("kill-messages", Material.BELL), l("messages", Material.PAPER).as("cd-kill-lines"), n("newbie-minutes", Material.OAK_SAPLING, 5, 0, 100000), n("cooldowns.enchanted-apple", Material.ENCHANTED_GOLDEN_APPLE, 5, 0, 3600).as("cd-god-apple-pause"), n("cooldowns.golden-apple", Material.GOLDEN_APPLE, 1, 0, 3600).as("cd-apple-pause"), on("cooldowns.only-in-combat", Material.IRON_SWORD).as("cd-apple-fight"), b("cooldowns.at-boss", Material.WITHER_SKELETON_SKULL).as("cd-apple-boss"),
                 b("enchanted-apple-recipe", Material.CRAFTING_TABLE), b("toggle.enabled", Material.LEVER).as("cd-pvp-toggle"), n("toggle.cooldown-minutes", Material.CLOCK, 5, 0, 100000).as("cd-pvp-toggle-pause"));
     }
 
@@ -334,7 +354,13 @@ final class MoreBooks {
 
     static Book duels() {
         return card("duels", "duels.yml", "", Material.GOLDEN_SWORD, enabled(), workMaps(), c("currency"), n("min-stake", Material.GOLD_NUGGET, 100).as("cd-duel-min"), n("max-stake", Material.GOLD_BLOCK, 1000).as("cd-duel-max"), n("default-stake", Material.GOLD_INGOT, 100).as("cd-duel-default"), n("step", Material.LADDER, 100).as("cd-duel-step"), n("tax-percent", Material.PAPER, 1, 0, 100).as("cd-duel-tax"),
-                n("accept-seconds", Material.CLOCK, 5, 10, 3600), n("start-seconds", Material.CLOCK, 1, 0, 600), n("max-minutes", Material.CLOCK, 1, 0, 1000).as("cd-duel-minutes"), n("idle-minutes", Material.RECOVERY_COMPASS, 1, 0, 1000).as("cd-duel-idle"), n("return-seconds", Material.CLOCK, 1, 0, 600), n("leave-seconds", Material.OAK_DOOR, 1, 0, 600).as("cd-duel-leave"), on("on-common-arena", Material.IRON_SWORD), on("protect", Material.SHIELD).as("cd-duel-protect"), b("allow-same-ip", Material.IRON_BARS));
+                n("accept-seconds", Material.CLOCK, 5, 10, 3600), n("start-seconds", Material.CLOCK, 1, 0, 600), n("max-minutes", Material.CLOCK, 1, 0, 1000).as("cd-duel-minutes"), n("idle-minutes", Material.RECOVERY_COMPASS, 1, 0, 1000).as("cd-duel-idle"), n("return-seconds", Material.CLOCK, 1, 0, 600), n("leave-seconds", Material.OAK_DOOR, 1, 0, 600).as("cd-duel-leave"), on("on-common-arena", Material.IRON_SWORD), on("protect", Material.SHIELD).as("cd-duel-protect"), b("allow-same-ip", Material.IRON_BARS),
+                on("modes.kit", Material.IRON_CHESTPLATE).as("cd-duel-kit"), on("modes.money", Material.GOLD_INGOT).as("cd-duel-money"), on("modes.all", Material.NETHERITE_SWORD).as("cd-duel-all"), n("kit-reward", Material.EMERALD, 50).as("cd-duel-reward"), n("kit-reward-per-day", Material.SUNFLOWER, 1, 0, 10000).as("cd-duel-reward-day"), l("kit-commands", Material.COMMAND_BLOCK).as("cd-duel-commands"));
+    }
+
+    static Book duelKits() {
+        return book("duelkits", DuelKits.FILE, "kits", Material.IRON_CHESTPLATE, List.of(name(), icon("icon"), on("enabled", Material.LEVER), t("permission", Material.TRIPWIRE_HOOK), new Field("effects", Kind.EFFECTS, Material.BREWING_STAND).as("cd-duelkit-effects")), List.of(), "",
+                map("name", "&e{new:kit}", "icon", "IRON_SWORD", "enabled", true, "permission", "", "effects", List.of(), "items", map("0", map("item", "IRON_SWORD"))), true);
     }
 
     // ------------------------------------------------------------------ clans
@@ -381,7 +407,7 @@ final class MoreBooks {
     }
 
     static Book clanStyles() {
-        return book("clan-styles", CLANS, "tag-styles", Material.NAME_TAG, List.of(name(), t("format", Material.OAK_SIGN).as("cd-clan-style"), n("price", Material.AMETHYST_SHARD, 10)), List.of(), "", map("name", "Новый стиль / New style", "format", "&8[&a%tag%&8]", "price", 50), true);
+        return book("clan-styles", CLANS, "tag-styles", Material.NAME_TAG, List.of(name(), t("format", Material.OAK_SIGN).as("cd-clan-style"), n("price", Material.AMETHYST_SHARD, 10)), List.of(), "", map("name", "{new:style}", "format", "&8[&a%tag%&8]", "price", 50), true);
     }
 
     static Book clanBase() {

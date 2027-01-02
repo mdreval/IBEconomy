@@ -254,7 +254,7 @@ Archivos: `admin/web-panel.yml`
 | `backups.full-keep` | `5` | cuántas guardar |
 | `backups.history-days` | `30` | cuántos días de historial incluir, 0 — todo |
 | `backups.files-in-mysql` | `true` | guardar una copia de los archivos del plugin en la propia base MySQL (1.6.0). [→](GUIDE.es.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: cantidad de un clic; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: cantidad de un clic; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — una cuenta para un clan, pueblo o equipo; los miembros ingresan y retiran. |
 | `shared-accounts.max-per-player` | `3` | Cuántas cuentas puede tener un jugador. |
 | `protection.enabled` | `true` | Vigila a quien recibe demasiado dinero demasiado rápido y avisa a los admins (`ibeconomy.protection.alerts`) y a Discord. |
@@ -1433,7 +1433,7 @@ Cada archivo empieza con una explicación y ejemplos en inglés y ruso. En cada 
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | protección contra trampas: la misma víctima cuenta 10 veces al día, los jugadores de una misma dirección no cuentan |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | El marcador de la arena y TAB. [→](GUIDE.es.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Duelos con apuesta; `maps` — Dónde funciona (1.6.0). [→](GUIDE.es.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Apuesta mínima; Apuesta máxima; Apuesta inicial; Paso de los botones; Al tesoro, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | Apuesta mínima; Apuesta máxima; Apuesta inicial; Paso de los botones; Al tesoro, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Tiempo para responder, segundos; Cuenta atrás, segundos; Combate más largo, minutos; Volver de la arena tras, segundos; Sin arena de duelos: usar la común; Permitir la misma dirección; Los demás no intervienen |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Nadie golpea: empate a los, minutos; Segundos para salir antes del combate |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Trampa: un cubo de obsidiana (1.6.0). [→](GUIDE.es.md#trap) |
@@ -1450,12 +1450,14 @@ Cada archivo empieza con una explicación y ejemplos en inglés y ruso. En cada 
 | `pvp/combat.yml` | `seconds` | `15` | cuántos segundos dura un combate |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | prohibir comandos; cuáles se permiten |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | apagar el vuelo; prohibir los élitros |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | tiempo sobre la barra; salud del rival arriba |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | tiempo sobre la barra; tras tu golpe, `hit-seconds` segundos: nombre, corazones y daño, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | Cuánto mostrarla, segundos |
+| `pvp/combat.yml` | `top-bar` | `false` | la salud del rival también en una barra arriba; al principio apagado, arriba va el jefe |
 | `pvp/combat.yml` | `quit-is-death` | `true` | salió en combate — muere |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | sus mensajes de muerte: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | a un novato no le pegan los primeros 30 minutos de juego; él quita la protección con `/pvp on`; 0 — apagado |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | a un novato no le pegan los primeros 30 minutos de juego; él quita la protección con `/pvpmode on`; 0 — apagado |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | pausa entre manzanas encantadas 20 segundos, entre doradas ninguna |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | un jugador apaga su PvP con `/pvp off`. Apagado; hace falta también el permiso `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | un jugador apaga su PvP con `/pvpmode off`. Apagado; hace falta también el permiso `ibeconomy.pvp.toggle` |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | receta de la manzana dorada encantada: una manzana y 8 bloques de oro. El juego no la tiene, por eso está apagada al principio |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | Eventos: airdrop; `maps` — Dónde funciona (1.6.0). [→](GUIDE.es.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | venir solo; `false` — solo con el botón y el comando del admin |
@@ -1481,14 +1483,14 @@ Cada archivo empieza con una explicación y ejemplos en inglés y ruso. En cada 
 | `events/contests.yml` | `list.<id>.type: wood` | | madera talada |
 | `events/contests.yml` | `list.<id>.type: mobs` | | criaturas eliminadas |
 | `events/contests.yml` | `list.<id>.type: harvest` | | cosecha madura recogida |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Barra arriba; Premios de tres puestos |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | Barra arriba; Premios de tres puestos |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | Eventos: jefe; Jugadores en línea, mínimo. [→](GUIDE.es.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | en qué arenas: `[all]`: en todas; `[pvp-1, pvp-2]`: en esas; vacío: en ninguna |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | qué criatura, cuánta salud, cómo pega, a qué velocidad va y su tamaño |
 | `events/boss.yml` | `list.<id>.money` | `20000` | dinero para todos, se reparte según el daño |
 | `events/boss.yml` | `min-damage-percent` | `1` | quien hizo menos de este porcentaje no recibe premio |
 | `events/boss.yml` | `start-on` | `all` | `all`: en todas las marcadas a la vez; `random`: cada vez en una de ellas |
-| `events/boss.yml` | `no-pvp` | `true` | mientras el jefe vive, los jugadores de la arena no se pegan, para luchar juntos |
+| `events/boss.yml` | `no-pvp` | `false` | mientras el jefe vive, los jugadores de la arena no se pegan, para luchar juntos; `false` — pueden, como siempre |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | trucos: rayos, empujar, atraer, quemar, envenenar, llamar sirvientes, furia al final |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | cada cuántos segundos hace un truco |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Cofre de la muerte; En qué arenas (1.6.0). [→](GUIDE.es.md#death-chest) |

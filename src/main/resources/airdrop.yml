@@ -214,3 +214,4 @@ call:
   price: 100
   cooldown-minutes: 60
 # 1.6.0: + mystic
+# 1.6.2: the bar at the top is off

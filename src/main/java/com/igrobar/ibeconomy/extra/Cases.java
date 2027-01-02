@@ -190,6 +190,7 @@ public final class Cases extends Feature implements Listener {
     static final class View {
         TextDisplay label;
         ItemDisplay icon;
+        org.bukkit.entity.Interaction area;
         String applied;
         volatile boolean watched;
         volatile boolean busy;
@@ -1372,6 +1373,15 @@ public final class Cases extends Feature implements Listener {
                 return;
             }
         }
+        if (view.area != null && view.area.isValid() && !this.sameBlock(view.area.getLocation().add(0, 0.5, 0), one.block)) {
+            view.area.remove(); // кейс переставили / the case was moved
+        }
+        if (view.area == null || !view.area.isValid()) {
+            view.area = this.find(one.block, one.id + "#click", org.bukkit.entity.Interaction.class);
+        }
+        if (view.area == null || !view.area.isValid()) {
+            view.area = DisplayUtil.clickBox(one.block, this.tag, one.id + "#click");
+        }
         Template template = this.template(one.template);
         if (LabelLook.shown(one.holo) == null ? this.hologramOn(template) : LabelLook.shown(one.holo)) {
             Location at = this.labelAt(one);
@@ -1683,7 +1693,15 @@ public final class Cases extends Feature implements Listener {
         return found;
     }
 
+    private boolean sameBlock(Location at, Location block) {
+        return at.getWorld().equals(block.getWorld()) && at.getBlockX() == block.getBlockX() && at.getBlockY() == block.getBlockY() && at.getBlockZ() == block.getBlockZ();
+    }
+
     private void removeView(View view) {
+        if (view.area != null && view.area.isValid()) {
+            view.area.remove();
+        }
+        view.area = null;
         if (view.label != null && view.label.isValid()) {
             view.label.remove();
         }
@@ -1774,11 +1792,45 @@ public final class Cases extends Feature implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) {
             return;
         }
-        Player player = event.getPlayer();
-        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && this.plugin.extras().quickEdit().open(player)) {
+        this.click(event.getPlayer(), one, hand, event.getAction() == Action.RIGHT_CLICK_BLOCK);
+    }
+
+    /** Клик по невидимой области поверх кейса. / A click on the invisible area over a case. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onArea(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        Placed one = this.byArea(event.getRightClicked());
+        if (one != null) {
+            event.setCancelled(true);
+            if (event.getHand() == EquipmentSlot.HAND) {
+                this.click(event.getPlayer(), one, event.getPlayer().getInventory().getItemInMainHand(), true);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onArea(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        Placed one = this.byArea(event.getEntity());
+        if (one != null) {
+            event.setCancelled(true);
+            if (event.getDamager() instanceof Player player) {
+                this.click(player, one, player.getInventory().getItemInMainHand(), false);
+            }
+        }
+    }
+
+    private Placed byArea(org.bukkit.entity.Entity entity) {
+        if (!this.enabled || !(entity instanceof org.bukkit.entity.Interaction)) {
+            return null;
+        }
+        String id = entity.getPersistentDataContainer().get(this.tag, PersistentDataType.STRING);
+        return id == null || !id.endsWith("#click") ? null : this.at(entity.getLocation().add(0, 0.5, 0).getBlock());
+    }
+
+    private void click(Player player, Placed one, ItemStack hand, boolean right) {
+        if (right && this.plugin.extras().quickEdit().open(player)) {
             return; // Shift+клик админа — карточка редактора / an admin's Shift+click — the editor card
         }
-        if (event.getAction() == Action.LEFT_CLICK_BLOCK && player.hasPermission("ibeconomy.case.admin") && player.isSneaking()) {
+        if (!right && player.hasPermission("ibeconomy.case.admin") && player.isSneaking()) {
             return; // админ может ломать блок через /ibcase delete / admins use /ibcase delete
         }
         long now = System.currentTimeMillis();
@@ -1800,7 +1852,7 @@ public final class Cases extends Feature implements Listener {
         }
         // ПКМ с ключом в руке — сразу открыть; иначе меню с призами и шансами
         // right click with the key in hand opens at once; otherwise the menu with prizes and chances
-        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && template.key && template.id.equals(this.keyOf(hand))) {
+        if (right && template.key && template.id.equals(this.keyOf(hand))) {
             this.plugin.tasks().player(player, () -> this.open(player, template, one, Paid.KEY_ITEM));
             return;
         }

@@ -1,0 +1,41 @@
+# ============================================================================
+#  IB Economy 1.6.2 — прокачанные блоки / upgraded blocks        (game/power-blocks.yml)
+# ============================================================================
+#  Печки и зельеварки, которые работают быстрее, дают больше и тратят меньше топлива, наковальня, которая не ломается, и прогрузчик чанков.
+#  Как получить: магазин Анархии → «Прокачанные блоки» (shops/server-shops.yml, строка power: super-furnace) или /ibtool give <игрок> <блок>.
+#  Сломали такой блок — он выпадает с теми же свойствами. Мышкой: /ibe editor → страница 2 → «Прокачанные блоки».
+#
+#  Furnaces and brewing stands that work faster, give more and burn less fuel, an anvil that never breaks and a chunk loader.
+#  How to get one: the Anarchy shop → "Upgraded blocks" (shops/server-shops.yml, the line power: super-furnace) or /ibtool give <player> <block>.
+#  Break such a block and it drops with the same properties. With the mouse: /ibe editor → page 2 → "Upgraded blocks".
+#
+#  После правки / after editing: /ibe reload
+# ----------------------------------------------------------------------------
+enabled: true
+# Где такие блоки не поставить. / Where such blocks can't be placed.
+disabled-maps: [hub, lobby, spawn]
+
+# Из чего «Удача» больше не даёт: мокрую губку можно было бы размножать. / What "Luck" gives no more of: a wet sponge could be multiplied.
+no-luck: [WET_SPONGE]
+
+# Прогрузчики чанков: сколько у одного игрока и сколько работает на всём сервере, 0 — без ограничения. Каждый держит (радиус × 2 + 1)² чанков: 4 — это 81.
+# Chunk loaders: how many one player may have and how many work on the whole server, 0 — no limit. Each one holds (radius × 2 + 1)² chunks: 4 means 81.
+loaders:
+  per-player: 2
+  per-server: 20
+
+# item — FURNACE, BLAST_FURNACE, SMOKER, BREWING_STAND, ANVIL, BEACON (прогрузчик / the loader). speed — во сколько раз быстрее, luck — во сколько раз больше,
+# fuel — во сколько раз дольше хватает топлива, unbreakable — наковальня не ломается, radius — чанков вокруг, hours — через сколько часов кликнуть снова.
+# speed — how many times faster, luck — how many times more, fuel — how many times longer the fuel lasts, unbreakable — the anvil never breaks,
+# radius — chunks around, hours — in how many hours to click again.
+blocks:
+  efficient-furnace: {item: FURNACE, name: "{t:pb-efficient-furnace}", lore: ["{t:pb-furnace-speed}"], speed: 3}
+  luck-furnace: {item: FURNACE, name: "{t:pb-luck-furnace}", lore: ["{t:pb-furnace-luck}"], luck: 2}
+  fuel-furnace: {item: FURNACE, name: "{t:pb-fuel-furnace}", lore: ["{t:pb-furnace-fuel}"], fuel: 3}
+  combo-furnace: {item: FURNACE, name: "{t:pb-combo-furnace}", lore: ["{t:pb-furnace-combo}"], speed: 3, luck: 2, glow: true}
+  super-furnace: {item: FURNACE, name: "{t:pb-super-furnace}", lore: ["{t:pb-furnace-super}"], speed: 3, luck: 2, fuel: 3, glow: true}
+  efficient-brewer: {item: BREWING_STAND, name: "{t:pb-efficient-brewer}", lore: ["{t:pb-brewer-speed}"], speed: 3}
+  fuel-brewer: {item: BREWING_STAND, name: "{t:pb-fuel-brewer}", lore: ["{t:pb-brewer-fuel}"], fuel: 3}
+  combo-brewer: {item: BREWING_STAND, name: "{t:pb-combo-brewer}", lore: ["{t:pb-brewer-combo}"], speed: 3, fuel: 3, glow: true}
+  solid-anvil: {item: ANVIL, name: "{t:pb-solid-anvil}", lore: ["{t:pb-anvil}"], unbreakable: true, glow: true}
+  chunk-loader: {item: BEACON, name: "{t:pb-chunk-loader}", lore: ["{t:pb-loader}"], radius: 4, hours: 24}

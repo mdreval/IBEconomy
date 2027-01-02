@@ -69,6 +69,17 @@ final class Goods {
         return value == null ? BigDecimal.ZERO : value;
     }
 
+    /** Сколько таких вещей помещается в ячейку, с учётом своей величины стопки. / How many of these fit into a slot, an own stack size counts too. */
+    static int room(ItemStack item) {
+        int room = Math.max(1, item.getMaxStackSize());
+        try {
+            ItemMeta meta = item.getItemMeta();
+            return meta != null && meta.hasMaxStackSize() ? Math.max(1, meta.getMaxStackSize()) : room;
+        } catch (RuntimeException | LinkageError old) {
+            return room;
+        }
+    }
+
     /** Предмет из строк item, amount, enchants, potion, effects, spawner, tool. / An item from item, amount, enchants, potion, effects, spawner, tool. */
     static ItemStack item(IBEconomy plugin, ConfigurationSection section) {
         if (section.isSet("vape")) {
@@ -83,12 +94,29 @@ final class Goods {
         if (section.isSet("tool")) {
             return plugin.extras().bigTools().create(material, section);
         }
+        if (section.isSet("power")) { // 1.6.2: прокачанный блок / an upgraded block
+            ItemStack block = plugin.extras().powerBlocks().create(section.getString("power", ""));
+            if (block != null) {
+                block.setAmount(Math.max(1, Math.min(block.getMaxStackSize(), section.getInt("amount", 1))));
+            }
+            return block;
+        }
         if (section.isSet("spawner")) {
             EntityType mob = Spawners.type(section.getString("spawner"));
             return mob == null ? null : Spawners.create(plugin, mob, section.getInt("amount", 1));
         }
         ItemStack item = whole != null ? whole : new ItemStack(material);
-        item.setAmount(Math.max(1, Math.min(Math.max(1, item.getMaxStackSize()), section.getInt("amount", whole != null ? whole.getAmount() : 1))));
+        int stack = Math.min(99, section.getInt("max-stack", 0)); // 1.6.2: сколько таких в одной ячейке, до 99 / how many of them fit into one slot, up to 99
+        if (stack > 0 && material.getMaxDurability() == 0 && item.getItemMeta() != null) {
+            ItemMeta big = item.getItemMeta();
+            try {
+                big.setMaxStackSize(stack);
+                item.setItemMeta(big);
+            } catch (RuntimeException | LinkageError old) {
+                // сервер так не умеет: обычная стопка / the server can't do that: a usual stack
+            }
+        }
+        item.setAmount(Math.max(1, Math.min(room(item), section.getInt("amount", whole != null ? whole.getAmount() : 1))));
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             return item;
@@ -122,6 +150,36 @@ final class Goods {
         }
         if (section.getBoolean("unbreakable", false)) {
             meta.setUnbreakable(true);
+        }
+        List<String> powers = section.getStringList("attributes");
+        if (!powers.isEmpty()) {
+            Attributes.apply(plugin, material, meta, powers); // 1.6.2
+        }
+        if (section.getBoolean("shine", false)) {
+            try {
+                meta.setEnchantmentGlintOverride(true);
+            } catch (RuntimeException | LinkageError old) {
+                // без блеска / no glint
+            }
+        }
+        String trim = section.getString("trim", "");
+        if (meta instanceof org.bukkit.inventory.meta.ArmorMeta armour && !trim.isBlank()) { // "wayfinder:amethyst" — узор и материал / the pattern and the material
+            String[] parts = trim.toLowerCase(Locale.ROOT).split(":");
+            try {
+                armour.setTrim(new org.bukkit.inventory.meta.trim.ArmorTrim(org.bukkit.Registry.TRIM_MATERIAL.get(NamespacedKey.minecraft(parts.length > 1 ? parts[1] : "amethyst")),
+                        org.bukkit.Registry.TRIM_PATTERN.get(NamespacedKey.minecraft(parts[0]))));
+            } catch (RuntimeException | LinkageError wrong) {
+                plugin.getLogger().warning("server-shops.yml: trim: " + trim + "?");
+            }
+        }
+        if (section.isSet("self-igniting")) {
+            SpecialTnt.mark(plugin, meta, section.getInt("obsidian-chance", 0));
+        }
+        List<String> about = section.getStringList("item-lore");
+        if (!about.isEmpty()) {
+            List<String> lines = new ArrayList<>();
+            about.forEach(line -> lines.addAll(List.of(Look.text(plugin, org.bukkit.Bukkit.getConsoleSender(), line).split("\n"))));
+            meta.setLore(lines);
         }
         // имя на самом предмете — только если попросили / a name on the item itself — only when asked for
         String own = section.getString("item-name", "");

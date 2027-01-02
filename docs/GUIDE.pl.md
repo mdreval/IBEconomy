@@ -43,7 +43,7 @@ Każde ustawienie z wartością domyślną: <a href="CONFIG.pl.md"><b>poradnik k
 | **61. [Ścieżka nowicjusza](#newbie-path)** | [Menu i zegar w slocie 9 myszką](#editor-menus) · [Okna zamiast komend](#windows) · [Sklep premium i sklep z blokami ochrony myszką](#editor-shops) · [Zadania, prace, rangi i nagrody myszką](#editor-rewards) | [Kilka takich samych hubów: skopiuj mapę](#editor-copy) · [Szukanie w ustawieniach](#editor-search) · [Zmień rozmiar domu, kopalni lub tartaku](#editor-resize) |
 | **62. [Przenoszenie rzeczy między Anarchiami](#item-transfer)** | [Przykład: 4 Anarchie od początku do końca](#item-transfer-example) · [Złoty toporek pluginu: jak go zdobyć](#golden-axe) | |
 | **63. [Nowe w 1.6.0: od czego zacząć](#v160)** | [Najpierw zaznacz mapy](#work-maps) · [Edytor, strona 2](#editor-page-2) · [Własny wygląd nowych okien](#window-looks) | **73. [1.6.0: komendy, uprawnienia, placeholdery, hologramy i mieszkańcy](#v160-lists)** |
-| **64. [Areny PvP](#pvp-arena)** | [Arena w minutę](#arena-make) · [Wszystkie przyciski areny](#arena-settings) · [Tablica areny i TAB](#arena-board) · [Top, hologramy i posągi](#arena-tops) | **65. [Pojedynki o stawkę](#duels)** |
+| **64. [Areny PvP](#pvp-arena)** | [Arena w minutę](#arena-make) · [Wszystkie przyciski areny](#arena-settings) · [Tablica areny i TAB](#arena-board) · [Top, hologramy i posągi](#arena-tops) | **65. [Pojedynki o stawkę](#duels)** · [Trzy pojedynki](#duel-modes) · [Zestawy do pojedynków](#duel-kits) |
 | **66. [Tryb walki](#combat-mode)** | [Zamiana DeluxeCombat](#replace-deluxecombat) | **72. [Pełna kopia zapasowa](#full-backup)** |
 | **67. [Wydarzenia: zrzut](#airdrop)** · **68. [Wydarzenia: tajny handlarz](#secret-trader)** | **69. [Wydarzenia: zawody](#contests)** · **70. [Wydarzenia: boss](#boss)** · [Harmonogram: taki sam dla zrzutu, handlarza, zawodów i bossa](#event-schedule) | **71. [Kurier](#courier)** |
 
@@ -1218,16 +1218,35 @@ Pełna lista jest w [README](README.pl.md#placeholders). Zasady dla wszystkich:
 - `/history` (1.6.1): pieniądze, które przyszły, są zielone ze znakiem +, a wydane czerwone ze znakiem −. Lej na dole wybiera, co pokazać: przelewy, bank, sklepy, pracę i nagrody, gry, admina, podatki. To samo komendą: `/history shop`.
 - `/eco history <gracz>` pokazuje `#id` przy każdej linii — kliknięcie lub `/eco undo <id>` cofa operację (przelew wraca do nadawcy).
 - `/eco stats 7` — ile pieniędzy powstało i zniknęło według typu; panel web ma wykresy za dzień, tydzień, miesiąc i pół roku.
-- `/ibe menu` — menu admina: gracze, salda, historia, dawanie i zabieranie jednym kliknięciem.
+- `/ibe players` — menu admina: gracze, salda, historia, dawanie i zabieranie jednym kliknięciem.
+
+Na czacie operacja zajmuje jeden wiersz: data, kwota ze znakiem, rodzaj, z kim, saldo po. Najedź, by zobaczyć resztę: mapę, notatkę, numer. Pod listą: wstecz, dalej i co pokazać.
+
+**Skąd wzięły się pieniądze? `/eco audit` (1.6.2)**
+
+`/eco history` pokazuje jednego gracza, `/eco audit` wszystkich naraz. Komenda tylko pokazuje i niczego nie zmienia.
+
+```
+/eco audit                 # wszystko z ostatniej doby
+/eco audit 7d admin        # co admini dali i zabrali przez tydzień
+/eco audit 24h >100000     # tylko duże kwoty
+/eco audit top 7d          # kto dostał najwięcej od serwera
+/eco history Steve shop 2  # jeden gracz; rodzaj i strona
+```
+
+<p align="center"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" alt="/eco audit: ostatnie operacje wszystkich graczy" width="640"></a><br><sub>/eco audit: ostatnie operacje wszystkich graczy</sub></p>
+
+<p align="center"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" alt="/eco history na czacie i filtry: sklepy, przelewy, bank, prace, gry, admin, podatki" width="800"></a><br><sub>/eco history na czacie i filtry: sklepy, przelewy, bank, prace, gry, admin, podatki</sub></p>
+
   - Kwota za kliknięcie to `admin-menu.step` (domyślnie 100): LPM — daj, PPM — zabierz, z Shift — ×10.
   - Przycisk **Mapa** (prawy dolny róg, 1.4.4): na której mapie dolary i inne pieniądze map są dawane i zabierane. LPM — następna mapa, PPM — poprzednia; opis zaznacza wybraną. Salda w menu są dla tej mapy.
   - Hub (`no-income-maps`) nigdy nie jest proponowany: jeśli gracz jest w hubie, wybierana jest pierwsza mapa z pieniędzmi. Rubiny i inne waluty globalne są wszędzie takie same.
-  - Przykład: gracz jest w hubie i potrzebuje 1000$ na Anarchy → `/ibe menu` → jego głowa → **Mapa**, aż będzie „Anarchy” → Shift + LPM na dolarach.
+  - Przykład: gracz jest w hubie i potrzebuje 1000$ na Anarchy → `/ibe players` → jego głowa → **Mapa**, aż będzie „Anarchy” → Shift + LPM na dolarach.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
 <a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="380"></a><br>
-<sub>/eco history — kliknięcie cofa · /ibe menu</sub>
+<sub>/eco history — kliknięcie cofa · /ibe players</sub>
 </p>
 
 <a id="backups"></a>
@@ -4005,7 +4024,7 @@ Pełne listy pluginu w jednym miejscu.
 | `/bank [deposit\|withdraw <kwota\|all>\|upgrade\|info]` | | Bank; bez argumentów otwiera menu | `ibeconomy.bank` |
 | `/exchange <z> <na> <kwota> [mapa]` | `convert` | Wymiana walut | `ibeconomy.exchange` |
 | `/payrequest <gracz> <kwota> [waluta]` | `requestmoney` | Poproś o zapłatę (przyciski Zapłać / Odrzuć) | `ibeconomy.payrequest` |
-| `/history [waluta] [strona] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Własna historia w menu | `ibeconomy.history` |
+| `/history [waluta] [strona] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Własna historia w menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Konta wspólne: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Komenda dodatkowej waluty (ustawiana w jej pliku) | `ibeconomy.balance` |
 | `/withdraw <kwota> [waluta] <gracz>` | | Czek imienny: zrealizować go może tylko ten gracz | `ibeconomy.banknote.personal` |
@@ -4070,11 +4089,15 @@ Pełne listy pluginu w jednym miejscu.
 | `/arena [id]` (1.6.0) | | okno aren; `/arena pvp-1` — od razu na tę | `ibeconomy.arena` |
 | `/arena leave` (1.6.0) | | wyjść z areny | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` (1.6.0) | | top wojowników areny | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | pojedynki: okno albo od razu wyzwanie | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | | to samo co `/arena`: okno aren; `/pvp pvp-1` — od razu na tę, `/pvp leave` — wyjście | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` (1.6.0) | | pojedynki: okno albo od razu wyzwanie | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | pojedynek z zestawem serwera: własne rzeczy są chowane i wracają | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | pojedynek o pieniądze własnymi rzeczami, obaj zachowują ekwipunek | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | pojedynek o wszystko: stawka i cały ekwipunek przegranego | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` (1.6.0) | | przyjąć wyzwanie, odmówić | `ibeconomy.duel` |
 | `/duel test [arena]` (1.6.0) | | admin próbuje areny pojedynków sam: punkty i tablica, bez stawek; wyjście: `/arena leave` | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | czy jesteś w walce, ochrona nowicjusza | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | wyłączyć i włączyć sobie PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` (1.6.0) | | czy jesteś w walce, ochrona nowicjusza | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` (1.6.0) | | wyłączyć i włączyć sobie PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` (1.6.0) | | wydarzenia mapy: co trwa i kiedy następne | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | uruchomić lub zatrzymać wydarzenie | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | teleport do miejsca, około 10 bloków od niego | `ibeconomy.mapevents.admin` |
@@ -4099,7 +4122,9 @@ Pełne listy pluginu w jednym miejscu.
 |---|---|
 | `/eco give\|take\|set <gracz> <kwota> [waluta] [mapa]` | Zmień saldo. Dodaj `order:<id>` dla sklepów z dotacjami: to samo zamówienie nigdy nie zostanie wydane dwa razy |
 | `/eco reset <gracz> [waluta] [mapa]` | Przywróć saldo startowe |
-| `/eco history <gracz> [strona] [waluta]` | Historia operacji |
+| `/eco history <gracz> [pay\|bank\|shop\|earn\|game\|admin] [strona] [waluta]` | Historia operacji |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | Ostatnie operacje **wszystkich graczy**: za czas, jednego rodzaju (`pay` `bank` `shop` `earn` `game` `admin` `other`), od kwoty. Kliknięcie otwiera historię gracza |
+| `/eco audit top [24h] [currency]` (1.6.2) | Kto dostał najwięcej pieniędzy od serwera |
 | `/rubies give\|take\|set <gracz> <kwota>` | To samo dla dodatkowej waluty |
 | `/ibeconomy reload` | Przeładuj konfigurację, waluty i teksty |
 | `/ibeconomy info` · `currencies` · `groups` | Stan, lista walut, lista map |
@@ -4111,7 +4136,8 @@ Pełne listy pluginu w jednym miejscu.
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Uruchom lub zatrzymaj kontrakt, aukcję na żywo; wyzeruj osiągnięcia |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Sprawdź ustawienia; raport ekonomii; import sklepów |
 | `/ibeconomy hide\|unhide <gracz>` | Ukryj gracza w rankingu |
-| `/ibeconomy menu` | Menu admina: gracze → salda, kliknij, aby dać lub zabrać; „← Wstecz” wraca do listy graczy; przycisk mapy wybiera, gdzie trafiają dolary (nigdy do huba) |
+| `/ibeconomy players` | Menu admina: gracze → salda, kliknij, aby dać lub zabrać; „← Wstecz” wraca do listy graczy; przycisk mapy wybiera, gdzie trafiają dolary (nigdy do huba) |
+| `/ibeconomy menu` (1.6.2) | Otwiera menu mapy, na której stoisz, to samo co `/ibm` |
 | `/ibeconomy update` | Sprawdź nową wersję od razu |
 | `/ibeconomy welcome [gracz]` | Pokaż powitanie przy wejściu |
 | `/ibeconomy backup` · `backups` · `restore <plik>` | Kopie zapasowe |
@@ -4173,6 +4199,7 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` i podkomendy admina w komendach walut |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` i wszystko powyżej |
 | `ibeconomy.protection.alerts` | op | Otrzymuj ostrzeżenia ochrony |
 | `ibeconomy.protection.bypass` | nikt | Nigdy nie jest zamrażany automatycznie |
@@ -4245,8 +4272,8 @@ Zamiast `/ibeconomy` można pisać `/ibe` lub `/ibeco`. Każda akcja admina traf
 | `ibeconomy.arena` | wszyscy | areny: wejście, wyjście, top |
 | `ibeconomy.arena.bypass` | nikt | wejść na zamkniętą arenę bez wejścia |
 | `ibeconomy.duel` | wszyscy | pojedynki o stawkę |
-| `ibeconomy.pvp` | wszyscy | `/pvp`: walka i ochrona nowicjusza |
-| `ibeconomy.pvp.toggle` | nikt | `/pvp on` i `/pvp off`, potrzebne też `toggle.enabled` |
+| `ibeconomy.pvp` | wszyscy | `/pvpmode`: walka i ochrona nowicjusza |
+| `ibeconomy.pvp.toggle` | nikt | `/pvpmode on` i `/pvpmode off`, potrzebne też `toggle.enabled` |
 | `ibeconomy.combat.bypass` | admini | komendy działają też w walce |
 | `ibeconomy.mapevents` | wszyscy | okno wydarzeń |
 | `ibeconomy.mapevents.admin` | admini | `/mapevents start`, `stop` i `tp`, przycisk teleportu na czacie |
@@ -5241,11 +5268,12 @@ Skopiuj komendę i zmień nick oraz liczby. Komendy admina wymagają OP lub upra
 /arena top week               # top wojowników areny
 /duel Steve 5000              # pojedynki: okno albo od razu wyzwanie
 /duel accept                  # przyjąć wyzwanie, odmówić
-/pvp                          # admin próbuje areny pojedynków sam: punkty i tablica, bez stawek; wyjście: /arena leave
-/mapevents                    # wyłączyć i włączyć sobie PvP
-/mapevents start boss all     # wydarzenia mapy: co trwa i kiedy następne
-/contest                      # uruchomić lub zatrzymać wydarzenie
-/courier                      # trwające zawody i twój wynik
+/pvp                          # to samo co /arena: okno aren; /pvp pvp-1 — od razu na tę, /pvp leave — wyjście
+/pvpmode                      # czy jesteś w walce, ochrona nowicjusza
+/mapevents                    # wydarzenia mapy: co trwa i kiedy następne
+/mapevents start boss all     # uruchomić lub zatrzymać wydarzenie
+/contest                      # trwające zawody i twój wynik
+/courier                      # wziąć paczkę
 ```
 
 **Bank i kredyty**
@@ -5405,7 +5433,7 @@ Skopiuj komendę i zmień nick oraz liczby. Komendy admina wymagają OP lub upra
 **Pieniądze graczy**
 
 ```
-/ibe menu                               # gracze i salda myszką
+/ibe players                             # gracze i salda myszką
 /eco give Steve 1000                    # daj pieniądze
 /eco give Steve 50 rubies               # daj inną walutę
 /eco give Steve 1000 dollars anarchy    # daj pieniądze na wybranej mapie
@@ -5572,7 +5600,8 @@ Wszystkie komendy pluginu. Inne nazwy działają tak samo. `rubies` to komenda d
 | `/phome` | `/privathome` | — | `ibeconomy.privat.home` |
 | `/privat` | `/privates` | `info` `list` `add` `remove` `view` `toggle` `shop` `home` `sethome` `repair` `upgrade` `shield` `hide` `holo` `effects` `menu` `clan` `give` `delete` `cleanup` | `ibeconomy.privat` |
 | `/promo` | `/promocode` | — | `ibeconomy.promo` |
-| `/pvp` | — | `on` `off` | `ibeconomy.pvp` |
+| `/pvp` | — | `leave` `top` | `ibeconomy.arena` |
+| `/pvpmode` | — | `on` `off` | `ibeconomy.pvp` |
 | `/quests` | `/tasks` | — | `ibeconomy.quests` |
 | `/ranks` | `/privileges` | `my` `prefix` `removeprefix` `removejoin` | `ibeconomy.ranks` |
 | `/realty` | `/estate` `/houses` | `list` `buy` `rent` `extend` `my` `info` `sell` `tp` `add` `remove` `free` `cleanup` | `ibeconomy.realty` |
@@ -5695,8 +5724,8 @@ Zwykli gracze mają już wszystko, co potrzebne. Uprawnienia nadaje się, by da�
 | `ibeconomy.arena` | areny: wejście, wyjście, top |
 | `ibeconomy.arena.bypass` | wejść na zamkniętą arenę bez wejścia |
 | `ibeconomy.duel` | pojedynki o stawkę |
-| `ibeconomy.pvp` | `/pvp`: walka i ochrona nowicjusza |
-| `ibeconomy.pvp.toggle` | `/pvp on` i `/pvp off`, potrzebne też `toggle.enabled` |
+| `ibeconomy.pvp` | `/pvpmode`: walka i ochrona nowicjusza |
+| `ibeconomy.pvp.toggle` | `/pvpmode on` i `/pvpmode off`, potrzebne też `toggle.enabled` |
 | `ibeconomy.combat.bypass` | komendy działają też w walce |
 | `ibeconomy.mapevents` | okno wydarzeń |
 | `ibeconomy.mapevents.admin` | `/mapevents start`, `stop` i `tp`, przycisk teleportu na czacie |
@@ -5720,6 +5749,7 @@ Zwykli gracze mają już wszystko, co potrzebne. Uprawnienia nadaje się, by da�
 | `ibeconomy.pay.all` | `/pay * <amount>` |
 | `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
 | `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.eco.audit` | `/eco audit` (1.6.2) |
 | `ibeconomy.protection.alerts` | Otrzymuj ostrzeżenia ochrony |
 | `ibeconomy.eco.undo` | `/eco undo <id>` |
 | `ibeconomy.eco.stats` | `/eco stats [days]` |
@@ -5998,15 +6028,103 @@ W oknie lewy klik kupuje, prawy sprzedaje sztukę, Shift + prawy wszystko. Zakl�
 <a id="big-tools"></a>
 ### Narzędzia 3×3
 
-Kilof lub łopata, która jednym uderzeniem kopie 3×3. Do kupienia w sklepie Anarchii albo daj sam:
+Kilof lub łopata, która jednym uderzeniem kopie sześcian 3×3×3, 27 bloków: 3 w górę, 3 wszerz i 3 w głąb. Do kupienia w sklepie Anarchii albo daj sam:
 
 ```
 /ibtool give Steve drill
 ```
 
-Działki są bezpieczne: każdy z dziewięciu bloków jest niszczony zwyczajnie w imieniu gracza, więc WorldGuard, bloki ochrony i inne wtyczki decydują o każdym bloku. Skrzynie, spawnery, tabliczki i serca klanów nigdy się nie niszczą. W kopalni i tartaku niszczy jeden blok, z Shiftem też. Prace płacą za jeden blok, nie za dziewięć. Gdzie działa: `maps` i `disabled-maps` w `game/big-tools.yml`.
+Działki są bezpieczne: każdy z 27 bloków jest niszczony zwyczajnie w imieniu gracza, więc WorldGuard, bloki ochrony i inne wtyczki decydują o każdym bloku. Skrzynie, spawnery, tabliczki i serca klanów nigdy się nie niszczą. W kopalni i tartaku niszczy jeden blok, z Shiftem też. Prace płacą za jeden blok, nie za wszystkie 27. Gdzie działa: `maps` i `disabled-maps` w `game/big-tools.yml`.
 
 <p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="Narzędzia 3×3" width="800"></a><br><sub>Narzędzia 3×3</sub></p>
+
+<a id="multi-tools"></a>
+#### Multinarzędzia (1.6.2)
+
+Kilof, łopata, siekiera i motyka w jednym przedmiocie: **Shift + PPM** zmienia go w następny, zaklęcia i wytrzymałość zostają. Wydajność X, Niezniszczalność V, Szczęście III. Są dwa: zwykły i 3×3. W sklepie obrazek zmienia się co sekundę.
+
+<p align="center"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" alt="Multinarzędzie 3×3: cztery narzędzia w jednym" width="640"></a><br><sub>Multinarzędzie 3×3: cztery narzędzia w jednym</sub></p>
+
+```
+/ibtool give Steve multi
+/ibtool give Steve multi-3x3
+```
+
+W sklepie Anarchii: w ekwipunku wśród narzędzi oraz w narzędziach 3×3. Ceny w `shops/server-shops.yml`, zaklęcia i lista narzędzi (`modes`) w `game/big-tools.yml`. Przy aktualizacji dodadzą się same; zmienione przez ciebie wiersze sklepu zostaną.
+
+<a id="special-goods"></a>
+### Runy, totemy i specjalne towary (1.6.2)
+
+W sklepie Anarchii ekwipunek ma po broni dwie nowe zakładki, a w zbroi są cztery niezniszczalne tarcze.
+
+<p align="center"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" alt="Ekwipunek w sklepie Anarchii: tarcze, runy i totemy, towary specjalne" width="800"></a><br><sub>Ekwipunek w sklepie Anarchii: tarcze, runy i totemy, towary specjalne</sub></p>
+
+**Runy, totemy i tarcze** działają, póki są w drugiej ręce; co daje każda z nich, jest na niej napisane w języku gry gracza. Totem nadal raz ratuje przed śmiercią i wtedy znika.
+
+| Nazwa | Co daje | Rubiny |
+|---|---|---|
+| Runa siły | +30% obrażenia, −30% szybkość | 139 |
+| Runa odporności | +1 odporność na odrzut, +10% szybkość, +10% obrażenia, −4 zdrowie | 179 |
+| Runa szybkości | +6 zdrowie, +20% szybkość, +20% szybkość ataku, −15% obrażenia | 79 |
+| Runa absorpcji | −50% zdrowie, +20% szybkość, +50% obrażenia | 479 |
+| Niebiańska runa | +4 zdrowie, +120% szybkość ataku | 479 |
+| Runa dopełniająca | +20 zdrowie, +20% obrażenia | 479 |
+| Runa szczęścia | +1 szczęście, +2 zdrowie | 199 |
+| Totem - mocne zdrowie I | +4 zdrowie | 49 |
+| Totem - mocne zdrowie II | +20 zdrowie | 119 |
+| Totem - siła | +4 obrażenia, −4 zdrowie | 79 |
+| Totem - umocnienie | +10% szybkość, +4 pancerz, +4 twardość pancerza | 99 |
+| Totem - szybkość | +6 zdrowie, +20% szybkość, +20% szybkość ataku, −15% obrażenia | 99 |
+| Totem - siłacz | +30% obrażenia, −30% szybkość | 119 |
+| Totem - równowaga | +4 zdrowie, +8% szybkość, +8% obrażenia | 119 |
+| Niezniszczalna tarcza | — | 79 |
+| Niezniszczalna tarcza - mocne zdrowie | +10 zdrowie | 179 |
+| Niezniszczalna tarcza - siła | +20% obrażenia | 239 |
+| Niezniszczalna tarcza - łowca | +10% szybkość, +10% szybkość ataku, −2 pancerz | 199 |
+
+**Specjalne**: niezniszczalna netherytowa zbroja i elytry, zbroja wędrowca, boskie narzędzia niszczące 3×3×3, miecz do farmienia, odłamek wiertacza (z drugiej ręki kopie dwa razy szybciej), łuk, kusza, trójząb, włócznia (w wersjach, które ją mają) i samozapalające się TNT. Potężne TNT niszczy obsydian z szansą 10%. Działki są bezpieczne: gdzie TNT jest zabronione, nie da się go postawić ani wysadzić.
+
+```
+/ibtool give Steve god-pickaxe
+```
+
+**Własny przedmiot z właściwościami** w `shops/server-shops.yml`: gdzie działa (`offhand`, `hand`, `head`, `chest`, `legs`, `feet`), co i ile.
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+my-rune: {item: AMETHYST_SHARD, item-name: "&eMy rune", attributes: ["offhand attack_damage +10%", "offhand max_health +4"], shine: true, max-stack: 1, price: 100, currency: rubies}
+```
+
+<a id="power-blocks"></a>
+### Ulepszone bloki (1.6.2)
+
+Do kupienia w sklepie Anarchii, kategoria „Ulepszone bloki”. Postaw blok i używaj jak zwykłego; zniszczony kilofem wypada z tymi samymi właściwościami. Wybuch wyrzuca go całego, z całą zawartością.
+
+<p align="center"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" alt="Ulepszone bloki: kategoria w sklepie, ładowarka chunków i superpiec" width="800"></a><br><sub>Ulepszone bloki: kategoria w sklepie, ładowarka chunków i superpiec</sub></p>
+
+| Blok | Co robi | Rubiny |
+|---|---|---|
+| Wydajny piec | Działa 3 razy szybciej niż zwykły piec! | 12 |
+| Piec szczęścia | Przetapia 2 razy więcej, niż włożysz (32 rudy = 64 sztabki) | 29 |
+| Oszczędny piec | Paliwo starcza na 3 razy dłużej niż w zwykłym piecu | 9 |
+| Piec combo | Łączy możliwości 2 pieców: Wydajny + Szczęście | 39 |
+| Super piec | Łączy możliwości wszystkich 3 pieców: Wydajny + Szczęście + Oszczędny | 44 |
+| Wydajny statyw alchemiczny | Działa 3 razy szybciej niż zwykły statyw! | 13 |
+| Oszczędny statyw alchemiczny | Zużywa 3 razy mniej paliwa niż zwykły | 11 |
+| Statyw alchemiczny combo | Łączy możliwości obu statywów: Wydajny + Oszczędny | 19 |
+| Niezniszczalne kowadło | To kowadło nigdy się nie zepsuje podczas używania | 9 |
+| Ładowacz chunków | Trzyma chunki załadowane, nawet gdy nie ma cię w pobliżu! | 1299 |
+
+**Ładowacz chunków** trzyma załadowane 4 chunki wokół siebie (razem 81), także po restarcie: leje, piece i redstone działają, gdy nikogo nie ma w pobliżu. Kliknij go prawym przyciskiem raz na 24 godziny; godzinę przed końcem właściciel dostanie wiadomość. Gracz może mieć 2 ładowacze, na całym serwerze działa 20: wiele ładowaczy spowalnia serwer. Rośliny rosną i moby pojawiają się tylko blisko graczy, tak działa Minecraft.
+
+Aby dać samemu:
+
+```
+/ibtool give Steve super-furnace
+/ibtool give Steve chunk-loader
+```
+
+Szybkość, szczęście, paliwo, promień i limity: `/ibe editor` → strona 2 → „Ulepszone bloki” albo `game/power-blocks.yml`. Szczęście nie mnoży mokrej gąbki (`no-luck`), inaczej można by ją kopiować bez końca.
 
 <a id="map-menus"></a>
 ### Menu mapy
@@ -6600,10 +6718,12 @@ Nie wiesz, jak nazywa się uprawnienie w twoim CMI? W grze: `/cmi checkperm hat`
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | zabójstwa w pojedynkach: `day`, `week`, `wipe`, `all`; miejsce w topie pojedynków |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | czy gracz jest w walce (`true`/`false`), ile sekund, z kim |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | czy gracz jest w pojedynku, rywal, jego zdrowie, stawka, czas |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | rodzaj pojedynku i zestaw |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | wygrane i przegrane pojedynki |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | co trwa i kiedy następne; tak samo `trader`, `contest`, `boss`, `deathchest` |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | zawody: punkty, miejsce, pierwsza trójka |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss: nazwa, zdrowie, pełne zdrowie, twoje obrażenia |
+| `%ibeco_boss_tier%` (1.6.2) | poziom bossa |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | najlepsi w obrażeniach |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | kurier: metry do odbiorcy, czas, ile paczek jeszcze dziś |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | ile prac ma gracz, ile wolno, suma poziomów, pracownicy na serwerze |
@@ -6926,7 +7046,7 @@ Po aktualizacji żadna nowość nie włączy się sama: najpierw zaznacz mapy. M
 |---|---|---|
 | **[Areny PvP](#pvp-arena)** | `/arena` | okrągła lub prostokątna arena, niewidzialne ogrodzenie, własne zasady, nagroda za zabójstwo, tablica i top |
 | **[Pojedynki o stawkę](#duels)** | `/duel` | gracz wyzywa gracza, zwycięzca zabiera pulę |
-| **[Tryb walki](#combat-mode)** | `/pvp` | po ciosie nie uciekniesz komendą, kto wyszedł z gry — zginął |
+| **[Tryb walki](#combat-mode)** | `/pvpmode` | po ciosie nie uciekniesz komendą, kto wyszedł z gry — zginął |
 | **[Zrzut](#airdrop)** | `/mapevents` | skrzynia z rzeczami spada z nieba, współrzędne na czacie |
 | **[Tajny handlarz](#secret-trader)** | `/mapevents` | przychodzi na krótko z rzadkimi rzeczami |
 | **[Zawody](#contests)** | `/contest` | kto złowi, wykopie, zetnie więcej |
@@ -7023,7 +7143,7 @@ W pliku to `game/windows.yml`. Pusty `title` to gotowy tytuł, który każdy gra
 <a id="pvp-arena"></a>
 ## 64. Areny PvP: `/arena` (1.6.0)
 
-Miejsce, gdzie wszyscy walczą ze wszystkimi. Arena ma swoje zasady: gdy zabije gracz, rzeczy wypadają i dostaje je zwycięzca, poziomy zostają, a za zabójstwo płacą. Śmierć od bossa, mobów lub upadku — rzeczy zawsze zostają. Przypadkiem nikt nie wejdzie ani nie wyjdzie.
+Miejsce, gdzie wszyscy walczą ze wszystkimi. Przy każdej śmierci, od gracza, bossa, mobów czy upadku, rzeczy wypadają i należą do tego, kto je zbierze; poziomy zostają, a za zabójstwo płaci się pieniądze. Przypadkiem nikt nie wejdzie ani nie wyjdzie.
 
 <p align="center"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" alt="Arena PvP: niewidzialne ogrodzenie z kopułą, wieśniacy przy wejściu i wyjściu, tablica i ranking" width="800"></a><br><sub>Arena PvP: niewidzialne ogrodzenie z kopułą, wieśniacy przy wejściu i wyjściu, tablica i ranking</sub></p>
 
@@ -7091,7 +7211,7 @@ Klik w arenę na liście otwiera jej kartę. Zmieniać można w każdej chwili, 
 |---|---|
 | Nie widać, czy jest ogrodzenie | Otwórz arenę → **Pokaż granicę**. Albo `/gamemode creative`, weź barierę (`/minecraft:give @s barrier`) do głównej ręki i podejdź bliżej: niewidzialne bloki się pokażą |
 | Gracze wychodzą górą | Kliknij **Ogrodź arenę**. Tam też jest przycisk **Dach ogrodzenia**: płaski albo kopuła. Arena jest za niska? Zaznacz miejsce od nowa, drugi punkt wyżej |
-| Gracze nie mogą się uderzyć | Przez pierwsze 5 sekund po wejściu działa ochrona. Póki boss żyje, wszyscy walczą tylko z nim: `no-pvp` we wspólnych ustawieniach bossa |
+| Gracze nie mogą się uderzyć | Przez pierwsze 5 sekund po wejściu działa ochrona. Póki boss żyje, wszyscy walczą tylko z nim: `no-pvp: true` we wspólnych ustawieniach bossa |
 | Boss albo skrzynia śmierci nie przychodzi | Pojawiają się tylko na arenach PvP, nie na arenach pojedynków. Sprawdź, które areny są zaznaczone, i poziom trudności świata: na pokojowym nie ma mobów |
 
 <a id="arena-board"></a>
@@ -7100,6 +7220,8 @@ Klik w arenę na liście otwiera jej kartę. Zmieniać można w każdej chwili, 
 Tablica pojawia się przy wejściu i znika przy wyjściu: poprzednia wraca sama. Jeśli masz TAB, na ten czas ustępuje naszej. Niczego nie trzeba ustawiać.
 
 Wiersze, tytuł i osobny wygląd pojedynku zmienia się w „Areny PvP i pojedynków” → „Ustawienia ogólne” albo w pliku. Na dole jest adres z `server-site`.
+
+**Tablica pojedynku (1.6.2):** rywal i jego serca, twój ping i jego, stawka i za ile koniec. Linie: `board.duel-lines`; nowe wartości: `%enemy_hearts%`, `%ping%`, `%enemy_ping%`.
 
 ```yaml
 # plugins/IBEconomy/pvp/arenas.yml
@@ -7168,7 +7290,7 @@ Wszystko to jest też pod myszką: `/ibe editor` → „Postaw hologram lub przy
 <a id="duels"></a>
 ## 65. Pojedynki o stawkę: `/duel` (1.6.0)
 
-Gracz wyzywa innego gracza i podaje stawkę. Obaj się zgadzają, pieniądze schodzą od obu, a zwycięzca zabiera pulę.
+Gracz wyzywa innego gracza i wybiera jeden z **trzech pojedynków**: z zestawami serwera, o pieniądze albo o wszystko. Obaj się zgadzają, stawki są pobierane od obu, a zwycięzca bierze bank. Stawka może wynosić 0.
 
 <p align="center"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" alt="Pojedynki: arena pod kopułą, wieśniak, początek walki, tablica i okno" width="800"></a><br><sub>Pojedynki: arena pod kopułą, wieśniak, początek walki, tablica i okno</sub></p>
 
@@ -7178,7 +7300,7 @@ Czas pojedynku to `max-minutes`: na początku 5, `0` — do zwycięstwa, i tak p
 
 **Jak to wygląda**
 
-1. `/duel` otwiera okno: stawka na dole, głowy graczy na górze. Klik w głowę to wyzwanie. Szybciej: `/duel Steve 5000`.
+1. `/duel` otwiera okno z głowami graczy. Kliknij głowę i wybierz jeden z trzech pojedynków; stawkę ustawia się tam samo, `0` — bez stawki. Szybciej: `/duel Steve kasa 5000`.
 2. Rywal widzi na czacie przyciski „przyjmij” i „odmów”. Ma 60 sekund. Można też komendą: `/duel accept` lub `/duel deny`.
 3. Obaj trafiają na arenę pojedynków, 5 sekund odliczania — i walka.
 4. Zwycięzca dostaje pulę, obaj wracają tam, gdzie stali.
@@ -7197,7 +7319,7 @@ Czas pojedynku to `max-minutes`: na początku 5, `0` — do zwycięstwa, i tak p
 2. „Pojedynki o stawkę” → „Gdzie działa” → zaznacz mapę.
 3. Postaw mieszkańca: „Wieśniak: pojedynki”. Niekonieczne, `/duel` działa i tak.
 
-Nie ma areny pojedynków — para walczy na zwykłej arenie PvP wśród innych. Nie chcesz tak — wyłącz „Brak areny pojedynków — zwykła”. Rzeczy przegranego wypadają: zwycięzca ma 10 sekund (`return-seconds`), by je zebrać, potem wraca; wcześniej — przez mieszkańca „Wyjście” lub `/arena leave`. Żeby nic nie wypadało, włącz w arenie „Rzeczy zostają po śmierci”.
+Nie ma areny pojedynków — para walczy na zwykłej arenie PvP wśród innych. Nie chcesz tak? Wyłącz `on-common-arena`.
 
 ```yaml
 # plugins/IBEconomy/pvp/duels.yml
@@ -7206,6 +7328,9 @@ currency: ""            # puste — pieniądze mapy, może być rubies
 min-stake: 0
 max-stake: 100000
 tax-percent: 5          # ile idzie do skarbca
+modes: {kit: true, money: true, all: true}
+kit-reward: 0
+kit-reward-per-day: 10
 accept-seconds: 60
 start-seconds: 5
 max-minutes: 5
@@ -7216,10 +7341,82 @@ protect: true           # obcy nie ranią uczestników; false — mogą, a gdy z
 
 Każdy przycisk i każde ustawienie: [EDITOR](EDITOR.pl.md#duels).
 
+<a id="duel-modes"></a>
+### Trzy rodzaje pojedynków (1.6.2)
+
+<p align="center"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" alt="Trzy rodzaje pojedynków i tablica walki" width="800"></a><br><sub>Trzy rodzaje pojedynków i tablica walki</sub></p>
+
+| Pojedynek | Czym walczą | Co traci przegrany |
+|---|---|---|
+| **Zestawy serwera** | obaj dostają taki sam zestaw; własne rzeczy są chowane i po walce wracają | tylko stawkę |
+| **O pieniądze** | własne rzeczy; obaj zachowują ekwipunek | stawkę i to, co zużył w walce: jabłka, mikstury, strzały |
+| **O wszystko** | własne rzeczy | stawkę i cały ekwipunek: wypada, a zwycięzca go zbiera |
+
+Wybierz rywala w oknie `/duel`, u wieśniaka od pojedynków albo przez hologram (`/ibholo set <hologram> click duel`), a otworzy się okno z trzema pojedynkami. Komendą szybciej, `Tab` podpowiada każde słowo w języku gracza:
+
+```
+/duel Steve                        # wybrać jeden z trzech pojedynków
+/duel Steve zestawy miecznik       # zestaw serwera, bez stawki
+/duel Steve zestawy miecznik 1000  # ten sam zestaw i po 1000 od każdego
+/duel Steve kasa 1000              # własne rzeczy, obaj je zachowują
+/duel Steve wszystko 1000          # pieniądze i cały ekwipunek
+/duel Steve wszystko 0             # tylko ekwipunek, bez pieniędzy
+```
+
+- Słowa `kit`, `money` i `all` działają w każdym języku.
+- **Wyjście z gry podczas walki to przegrana.** Zwycięstwo i stawki dostaje rywal. Z zestawami i o pieniądze ekwipunek zostaje u wychodzącego, o wszystko — wypada.
+- W pojedynku o wszystko zwycięzca ma 10 sekund (`return-seconds`) na zebranie rzeczy, potem wraca.
+- Któryś pojedynek jest zbędny? `/ibe editor` → strona 2 → pojedynki: wyłącz go. Został jeden — okna wyboru nie będzie.
+- Przycisk areny zachowujący rzeczy dotyczy zwykłych walk: pojedynek ma własną zasadę.
+
+<a id="duel-kits"></a>
+### Zestawy do pojedynków: gotowe i własne (1.6.2)
+
+Gotowych zestawów jest pięć: **Miecznik**, **Topornik** (tarcza i kusza), **Łucznik**, **Mikstury** (siła, szybkość, leczenie) i **Netheryt** (totemy i zaklęte jabłka). Zestaw istnieje tylko podczas walki: nie można go wyrzucić, włożyć do skrzyni ani sprzedać, a po walce znika. Własne rzeczy, doświadczenie i efekty wracają, nawet jeśli serwer padnie w środku walki. W każdym gotowym zestawie są miotane mikstury Siły II, Szybkości II i Odporności na ogień, po 99 w jednym polu, oraz 3 stosy pereł Endera (48).
+
+**Jak zrobić własny zestaw**
+
+1. Ułóż rzeczy w swoim ekwipunku tak, jak mają być w walce: zbroja założona, tarcza lub totem w drugiej ręce, miecz, mikstury i jedzenie na miejscach.
+2. `/ibe editor` → strona 2 → pojedynki → „Zestawy do pojedynków”. Kliknij gotowy zestaw albo dodaj nowy.
+3. „Zapisz mój ekwipunek jako zestaw” przez **Shift+klik**. Twoje rzeczy zostają u ciebie.
+4. Ustaw nazwę, ikonę i, jeśli chcesz, efekty na całą walkę. Uprawnienie robi zestaw tylko dla wybranych, na przykład `group.vip`.
+5. Wyzwij znajomego: `/duel Steve zestawy`.
+
+Zmiana gotowego zestawu: „Weź zestaw”, przełóż rzeczy i zapisz ponownie.
+
+**Ilości i przedmioty myszką.** Otwórz kartę zestawu i kliknij książkę z zawartością. Okno pokazuje zestaw według miejsc: u góry zbroja i druga ręka, na dole pasek szybkiego dostępu.
+
+- Kliknięcie przedmiotu: o jeden więcej. PPM: o jeden mniej. Z Shift: po 16. Przy 0 znika z zestawu.
+- W jednym polu mieści się do 99 sztuk, mikstury też. Zbroja i broń zawsze pojedynczo.
+- Kliknięcie rzeczy we własnym ekwipunku na dole: kopia trafia do zestawu, twoja zostaje u ciebie.
+
+<p align="center"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" alt="Co jest w zestawie: klik — o jeden więcej, prawy klik — o jeden mniej" width="420"></a><br><sub>Co jest w zestawie: klik — o jeden więcej, prawy klik — o jeden mniej</sub></p>
+
+**Nagroda od serwera** za zwycięstwo z zestawem jest na początku wyłączona. „Nagroda za zwycięstwo z zestawem” ustala kwotę, „Nagród dziennie, najwyżej” to 10, żeby dwaj znajomi nie nabijali pieniędzy.
+
+```yaml
+# plugins/IBEconomy/pvp/duel-kits.yml
+kits:
+  sword:
+    name: "{t:dkn-sword}"
+    icon: DIAMOND_SWORD
+    enabled: true
+    permission: ""
+    effects: []                 # "speed:1:600"
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2"]}
+      "offhand": {item: SHIELD}
+      "0": {item: DIAMOND_SWORD, enchants: ["sharpness:3"]}
+      "1": {item: GOLDEN_APPLE, amount: 8}
+      "2": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}   # 99 / slot
+      "3-5": {item: ENDER_PEARL, amount: 16}
+      "6-21": {item: SPLASH_POTION, potion: STRONG_HEALING}
+```
+
 ---
 
 <a id="combat-mode"></a>
-## 66. Tryb walki: `/pvp` (1.6.0)
+## 66. Tryb walki: `/pvpmode` (1.6.0)
 
 Uderzono gracza — u obu zaczyna się walka na 15 sekund. Póki trwa, nie uciekniesz komendą, a kto wyszedł z gry, ten ginie i traci rzeczy. Każdy nowy cios zaczyna odliczanie od nowa.
 
@@ -7252,15 +7449,16 @@ Na arenach PvP pluginu tryb walki działa zawsze, nawet gdy nie zaznaczono żadn
 | `seconds` | ile sekund trwa walka |
 | `block-commands` · `allowed-commands` | zakaz komend; które są dozwolone |
 | `no-flight` · `no-elytra` | wyłączać latanie; zakazać elytry |
-| `action-bar` · `health-bar` | czas nad paskiem; zdrowie rywala na górze |
+| `action-bar` · `health-bar` | czas nad paskiem; po twoim ciosie przez `hit-seconds` sekund: nick, serca i obrażenia, `Steve ❤❤❤❤❤ (-3.5)` |
+| `top-bar` | zdrowie rywala także na pasku u góry; na początku wyłączone, góra jest dla bossa |
 | `quit-is-death` | wyszedł w walce — zginął |
 | `kill-messages` · `messages` | własne wiadomości o zabójstwie: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `newbie-minutes` | nowicjusza nie biją przez pierwsze 30 minut jego gry; sam zdejmuje ochronę komendą `/pvp on`; 0 — wyłączone |
-| `cooldowns` | przerwa między zaklętymi jabłkami 20 sekund, między złotymi żadna |
-| `toggle.enabled` | gracz sam wyłącza sobie PvP komendą `/pvp off`. Wyłączone, potrzebne też uprawnienie `ibeconomy.pvp.toggle` |
+| `newbie-minutes` | nowicjusza nie biją przez pierwsze 30 minut jego gry; sam zdejmuje ochronę komendą `/pvpmode on`; 0 — wyłączone |
+| `cooldowns` | przerwa między zaklętymi jabłkami 20 sekund, między złotymi żadna; w walce z bossem przerwy nie ma (`at-boss`) |
+| `toggle.enabled` | gracz sam wyłącza sobie PvP komendą `/pvpmode off`. Wyłączone, potrzebne też uprawnienie `ibeconomy.pvp.toggle` |
 | `enchanted-apple-recipe` | przepis na zaklęte złote jabłko: jabłko i 8 bloków złota. W grze go nie ma, więc na początku wyłączone |
 
-`/pvp` bez słów pokazuje graczowi, czy jest w walce i ile zostało ochrony nowicjusza.
+`/pvpmode` bez słów pokazuje graczowi, czy jest w walce i ile zostało ochrony nowicjusza.
 
 <a id="trap"></a>
 ### Pułapka: sześcian z obsydianu: `/trap` (1.6.0)
@@ -7397,6 +7595,8 @@ Każde wydarzenie ma swoje ustawienia, ale zbudowane są tak samo:
 | Tajemny kupiec | wyłączony | włącz — nie trzeba go już szukać po wskazówce, strzałka prowadzi prosto do niego |
 | Kurier | włączony | wyłącz — zamiast paska gracz dostanie na czacie współrzędne odbiorcy |
 
+**Od 1.6.2 paski wydarzeń u góry ekranu są na początku wyłączone**, także na zaktualizowanych serwerach: kilka wydarzeń naraz zasłaniało ekran. Gracze widzą wydarzenia na czacie, na hologramie wydarzeń, u wieśniaka wydarzeń i w `/mapevents`. Chcesz pasek? Zrzut i tajny handlarz: `compass`; zawody: „Pasek u góry” (`boss-bar` w `events/contests.yml`). Raz włączony, zostaje włączony.
+
 **Gdzie to przełączyć:** `/ibe editor` → następna strona → zrzut (wspólne ustawienia), tajemny kupiec (ustawienia) albo kurier → **„Kompas u góry ekranu”**. Klik — włączony, drugi klik — wyłączony. Działa od razu, nawet gdy skrzynia już spadła. Obok jest kolor paska.
 
 ```yaml
@@ -7480,7 +7680,7 @@ Każdy przycisk i każde ustawienie: [EDITOR](EDITOR.pl.md#trader).
 <a id="contests"></a>
 ## 69. Wydarzenia: zawody: `/contest` (1.6.0)
 
-Co półtorej godziny wszyscy na mapie rywalizują przez 10 minut. Na górze ekranu czas, twój wynik i lider. Pierwsze trzy miejsca dostają nagrody; żeby brać udział, wystarczy grać.
+Co półtorej godziny wszyscy na mapie rywalizują przez 10 minut. Czas, twój wynik i lidera pokazuje `/contest`. Pierwsze trzy miejsca dostają nagrody; żeby brać udział, wystarczy grać.
 
 | Rodzaj | Za co punkty |
 |---|---|
@@ -7517,7 +7717,9 @@ Co cztery godziny wychodzi boss i wszyscy biją go razem. Na górze ekranu jest 
 
 <p align="center"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" alt="Dwaj bossowie na arenie z pomocnikami, hologram bossa i skrzynia śmierci" width="700"></a><br><sub>Dwaj bossowie na arenie z pomocnikami, hologram bossa i skrzynia śmierci</sub></p>
 
-Gotowych bossów jest dwóch: „Król witherów” i „Piaskowy olbrzym”. Każdy ma swoje sztuczki, możesz dodać własnych. Bloków boss nie niszczy.
+Gotowych bossów jest pięciu, od słabego do bardzo silnego. Za każdym razem wychodzi **losowy**: nie ten, który był na tej arenie ostatnio, a na różnych arenach naraz — różni. Poziom widać w nazwie i kolorze paska. Każdy ma swoje sztuczki i nagrody, możesz dodać własnych. Boss nie niszczy bloków.
+
+Aktualizacja z 1.6.0 lub 1.6.1? Nowi bossowie dodadzą się sami, a dwaj starzy dostaną nową siłę i pulę. Twoich własnych bossów aktualizacja nie rusza.
 
 **Jak włączyć**
 
@@ -7528,39 +7730,56 @@ Gotowych bossów jest dwóch: „Król witherów” i „Piaskowy olbrzym”. Ka
 | Ustawienie | Co to jest |
 |---|---|
 | `arenas` | na których arenach: `[all]` – na wszystkich, `[pvp-1, pvp-2]` – na tych, puste – nigdzie |
+| `tier` · `chance` | poziom i szansa: `common`, `rare`, `epic`, `legendary`, `mythic`; dwa razy większa — dwa razy częściej, `0` — tylko przyciskiem startu |
 | `mob` · `health` · `damage` · `speed` · `size` | jaki mob, ile zdrowia, jak bije, jak szybko chodzi i jaki jest duży. [Jak wzmocnić albo osłabić bossa](#boss-strength) |
 | `money` | pieniądze dla wszystkich, dzielone według obrażeń |
 | `min-damage-percent` | kto zadał mniej niż ten procent, nagrody nie dostanie |
 | `start-on` | `all` – na wszystkich zaznaczonych naraz, `random` – za każdym razem na jednej z nich |
-| `no-pvp` | póki boss żyje, gracze na arenie się nie biją, żeby walczyć z nim razem |
+| `no-pvp` | póki boss żyje, gracze na arenie się nie biją, żeby walczyć z nim razem; `false` — mogą, jak zawsze |
 | `abilities` | sztuczki: pioruny, odrzut, przyciąganie, podpalenie, trucizna, słudzy, szał pod koniec walki; słudzy wychodzą razem z bossem |
 | `ability-seconds` | co ile sekund sztuczka |
 
 Hologram `/ibholo create b1 boss` pokazuje zdrowie bossa i najlepszych w obrażeniach, a gdy go nie ma — ile czekać. Komendy: `/mapevents start boss all`, `/mapevents start boss pvp-1`, `/mapevents stop boss all`.
 
-| Boss | Zdrowie | Obrażenia | Minut | Pieniądze dla wszystkich |
-|---|---|---|---|---|
-| Król witherów | 600 | 9 | 10 | 20000 |
-| Piaskowy olbrzym | 900 | 12 | 12 | 30000 |
+| Boss | Poziom | Zdrowie | Obrażenia | Minuty | Pieniądze dla wszystkich |
+|---|---|---|---|---|---|
+| Zgniły osiłek | Zwykły | 200 | 10 | 8 | 1000 |
+| Królowa pająków | Rzadki | 400 | 15 | 8 | 4000 |
+| Wódz z toporem | Epicki | 1000 | 20 | 10 | 10000 |
+| Piaskowy olbrzym | Legendarny | 1500 | 30 | 12 | 20000 |
+| Król witherów | Mityczny | 2000 | 40 | 12 | 40000 |
+
+<p align="center"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" alt="Pięciu bossów: ranga, zdrowie i obrażenia każdego" width="800"></a><br><sub>Pięciu bossów: ranga, zdrowie i obrażenia każdego</sub></p>
+
+Obrażenia 40 zabijają gracza bez zbroi jednym ciosem; w netherycie z Ochroną IV jeden cios zabiera około 4 serc. Sztuczka bije słabiej niż cios, więc dobrze uzbrojonego gracza nie zabije od razu z daleka.
+
+Nowość w 1.6.2: `leap` skacze i uderza w ziemię, `dash` szarżuje, `freeze` zamraża na 3 sekundy, `blind` oślepia na 4, `heal` leczy się o 5%, `shield` tarcza na 4 sekundy (5 razy mniej obrażeń), `fireballs` kule ognia, `blink` pojawia się za plecami. Każdą włącza się kliknięciem w karcie bossa.
+
+<p align="center"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" alt="Karta bossa: wszystko zmienia się myszką" width="420"></a><br><sub>Karta bossa: wszystko zmienia się myszką</sub></p>
 
 Każdy przycisk i każde ustawienie: [EDITOR](EDITOR.pl.md#boss).
 
 <a id="boss-cmi-bar"></a>
-### Drugi pasek zdrowia z CMI
+### Pasek zdrowia CMI u góry: jak go wyłączyć
 
-CMI pokazuje własny pasek zdrowia każdego uderzonego moba, więc boss ma dwa. Nasz ma serce i Twoje obrażenia ⚔, pasek CMI ma liczbę w nawiasie, np. `(-3,33)`. Aby ukryć pasek CMI, dopisz moby bossów do jego listy:
+Masz CMI na serwerze? Pokazuje u góry własny pasek zdrowia każdego, kogo bijesz: graczy, mobów i bossów. Dlatego przy bossie są dwa paski z tą samą nazwą: nasz i z CMI, z liczbą w nawiasie, jak na obrazku. W pojedynkach i PvP nasz plugin nic u góry nie pokazuje: zdrowie rywala jest nad paskiem szybkiego dostępu i na tablicy.
+
+<p align="center"><img src="images/gallery/1.6.2-two-bars.png" alt="Pasek CMI u góry ekranu" width="640"><br><sub>Pasek CMI u góry ekranu</sub></p>
+
+**Jak go wyłączyć**
+
+1. Otwórz plik `plugins/CMI/config.yml`.
+2. Naciśnij Ctrl+F i znajdź `HpBarEnabled`. To sekcja `BossBar`.
+3. Zmień `true` na `false` i zapisz.
+4. Wpisz na serwerze `/cmi reload`.
 
 ```yaml
 # plugins/CMI/config.yml
 BossBar:
-  HpBarEnabled: true
-  HpBarBlackList:
-  - Ender_dragon
-  - Wither_skeleton   # Król witherów
-  - Husk              # Piaskowy olbrzym
+  HpBarEnabled: false
 ```
 
-Potem wpisz `/cmi reload`. Zwykłe moby tych rodzajów też stracą pasek. Masz własnego bossa? Dopisz też jego `mob`. Usunięcie paska CMI u wszystkich mobów: `HpBarEnabled: false`.
+Pasek CMI zniknie wszędzie, nasz zostanie. Chcesz zostawić go przy zwykłych mobach? Zostaw `true` i dopisz moby bossów do `HpBarBlackList`: `Zombie`, `Spider`, `Vindicator`, `Husk`, `Wither_skeleton`. W pojedynkach pasek CMI zostanie: ta lista dotyczy tylko mobów.
 
 <a id="boss-prizes"></a>
 ### Nagrody za bossa: wspólna pula i trzy miejsca
@@ -7570,13 +7789,13 @@ Za bossa są dwie różne nagrody i się sumują:
 | Nagroda | Dla kogo | Gdzie zmienić |
 |---|---|---|
 | **Wspólna pula** | wszyscy, którzy zadali co najmniej 1% obrażeń (`min-damage-percent`). Dzielona według obrażeń | karta bossa → „Pieniądze dla wszystkich, wg obrażeń” |
-| **Nagrody za miejsca** | pierwsza trójka w obrażeniach, dodatkowo do ich części | **Boss** → **Nagrody za trzy miejsca** |
+| **Nagrody za miejsca** | pierwsza trójka w obrażeniach, dodatkowo do ich części | karta bossa → **Nagrody za trzy miejsca** |
 
 **Przykład.** W puli jest 30 000. Zadałeś połowę obrażeń i jesteś pierwszy: dostajesz 15 000 z puli i jeszcze nagrodę za pierwsze miejsce.
 
 **Jak ustawić nagrody za miejsca**
 
-1. `/ibe editor` → **Następna strona** → **Boss** → **Nagrody za trzy miejsca**.
+1. `/ibe editor` → **Następna strona** → **Boss** → karta bossa → **Nagrody za trzy miejsca**.
 2. Kliknij pierwsze, drugie albo trzecie miejsce.
 3. Wypełnij to, czego potrzebujesz, reszta może zostać pusta:
 
@@ -7590,13 +7809,16 @@ Za bossa są dwie różne nagrody i się sumują:
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
-prizes:
-  1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP na 3 dni"}
-  2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
-  3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+list:
+  wither-king:
+    prizes:
+      1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP na 3 dni"}
+      2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
+      3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
 ```
 
-- Nagrody są te same dla wszystkich bossów.
+- Każdy boss ma własne nagrody, gotowy i zrobiony przez ciebie. Puste miejsce nic nie daje; pieniądze z puli i tak przychodzą.
+- Aktualizacja ze starszej wersji? Wspólne nagrody trafiły do karty każdego bossa, który nie miał własnych, nic nie zginęło.
 - Zwycięzca wyszedł albo jest na innej mapie? Pieniądze przyjdą od razu, przedmioty i komendy poczekają na niego na mapie areny. Brak miejsca w ekwipunku — przedmioty trafią do `/ibmail`.
 - Nagrody [konkursów](#contests) ustawia się tak samo: **Konkursy** → **Nagrody za trzy miejsca**.
 - Jakie słowa rozumieją komendy i gotowe przykłady: [tutaj](#command-words).
@@ -7617,7 +7839,7 @@ Każdy boss ma własne ustawienia i wszystko zmienia się myszką. Bije go 15 os
 | Przycisk | Co zmienia |
 |---|---|
 | **Zdrowie** | jak długo trzeba go bić; do 1 000 000 |
-| **Obrażenia ciosu** | jak mocno uderza. Umiejętności zabierają mniej więcej połowę. Gdy ma mniej niż 30% zdrowia, bije 1,4 raza mocniej |
+| **Obrażenia ciosu** | jak mocno uderza. Umiejętności zabierają mniej więcej połowę. Gdy ma mniej niż 30% zdrowia, bije 1,25 raza mocniej |
 | **Szybkość, zombie: 0.23** | jak szybko biega; powyżej 0.35 trudno uciec |
 | **Rozmiar, 1 — zwykły** | jak jest duży; imię nad głową podniesie się samo |
 | **Umiejętności** | co potrafi: pioruny, odrzuca, przyciąga, podpala, zatruwa, wzywa pomocników, szał pod koniec. Klik — wybierz potrzebne |
@@ -7636,7 +7858,7 @@ Każdy boss ma własne ustawienia i wszystko zmienia się myszką. Bije go 15 os
 
 Gra zalicza na jednym mobie około dwóch uderzeń na sekundę, bez względu na liczbę graczy. Z dobrymi mieczami 900 zdrowia to więc około pół minuty ciągłych uderzeń, a 6000 to 4–5 minut. W praktyce trwa to dłużej: ludzie odbiegają, leczą się i walczą z pomocnikami.
 
-**Własny boss:** na liście bossów kliknij **Dodaj**, wybierz moba, imię, zdrowie i obrażenia. Żeby wychodził tylko on, u pozostałych wyłącz **Działa**.
+**Własny boss:** na liście bossów kliknij **Dodaj**, wybierz moba, imię, zdrowie i obrażenia. Żeby wychodził tylko on, u pozostałych wyłącz **Działa**. Przy dodawaniu wpisz nazwę w dowolnym języku: tak będzie nazywał się boss, a wewnętrzną nazwę do pliku plugin zrobi sam. Kolor nazwy to osobny przycisk.
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
@@ -7777,11 +7999,15 @@ Przy `storage.type: mysql` plugin sam trzyma w bazie świeżą kopię swoich pli
 | `/arena [id]` | okno aren; `/arena pvp-1` — od razu na tę | `ibeconomy.arena` |
 | `/arena leave` | wyjść z areny | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` | top wojowników areny | `ibeconomy.arena` |
-| `/duel [player] [stake]` | pojedynki: okno albo od razu wyzwanie | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | to samo co `/arena`: okno aren; `/pvp pvp-1` — od razu na tę, `/pvp leave` — wyjście | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` | pojedynki: okno albo od razu wyzwanie | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | pojedynek z zestawem serwera: własne rzeczy są chowane i wracają | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | pojedynek o pieniądze własnymi rzeczami, obaj zachowują ekwipunek | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | pojedynek o wszystko: stawka i cały ekwipunek przegranego | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` | przyjąć wyzwanie, odmówić | `ibeconomy.duel` |
 | `/duel test [arena]` | admin próbuje areny pojedynków sam: punkty i tablica, bez stawek; wyjście: `/arena leave` | `ibeconomy.admin` |
-| `/pvp` | czy jesteś w walce, ochrona nowicjusza | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` | wyłączyć i włączyć sobie PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` | czy jesteś w walce, ochrona nowicjusza | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` | wyłączyć i włączyć sobie PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` | wydarzenia mapy: co trwa i kiedy następne | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | uruchomić lub zatrzymać wydarzenie | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` | teleport do miejsca, około 10 bloków od niego | `ibeconomy.mapevents.admin` |
@@ -7801,8 +8027,8 @@ Przy `storage.type: mysql` plugin sam trzyma w bazie świeżą kopię swoich pli
 | `ibeconomy.arena` | wszyscy | areny: wejście, wyjście, top |
 | `ibeconomy.arena.bypass` | nikt | wejść na zamkniętą arenę bez wejścia |
 | `ibeconomy.duel` | wszyscy | pojedynki o stawkę |
-| `ibeconomy.pvp` | wszyscy | `/pvp`: walka i ochrona nowicjusza |
-| `ibeconomy.pvp.toggle` | nikt | `/pvp on` i `/pvp off`, potrzebne też `toggle.enabled` |
+| `ibeconomy.pvp` | wszyscy | `/pvpmode`: walka i ochrona nowicjusza |
+| `ibeconomy.pvp.toggle` | nikt | `/pvpmode on` i `/pvpmode off`, potrzebne też `toggle.enabled` |
 | `ibeconomy.combat.bypass` | admini | komendy działają też w walce |
 | `ibeconomy.mapevents` | wszyscy | okno wydarzeń |
 | `ibeconomy.mapevents.admin` | admini | `/mapevents start`, `stop` i `tp`, przycisk teleportu na czacie |
@@ -7827,10 +8053,12 @@ Przy `storage.type: mysql` plugin sam trzyma w bazie świeżą kopię swoich pli
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | zabójstwa w pojedynkach: `day`, `week`, `wipe`, `all`; miejsce w topie pojedynków |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | czy gracz jest w walce (`true`/`false`), ile sekund, z kim |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | czy gracz jest w pojedynku, rywal, jego zdrowie, stawka, czas |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | rodzaj pojedynku i zestaw |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | wygrane i przegrane pojedynki |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | co trwa i kiedy następne; tak samo `trader`, `contest`, `boss`, `deathchest` |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | zawody: punkty, miejsce, pierwsza trójka |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | boss: nazwa, zdrowie, pełne zdrowie, twoje obrażenia |
+| `%ibeco_boss_tier%` (1.6.2) | poziom bossa |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | najlepsi w obrażeniach |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | kurier: metry do odbiorcy, czas, ile paczek jeszcze dziś |
 

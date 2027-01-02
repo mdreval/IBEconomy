@@ -254,7 +254,7 @@
 | `backups.full-keep` | `5` | сколько таких хранить |
 | `backups.history-days` | `30` | за сколько дней брать историю операций, 0 — всю |
 | `backups.files-in-mysql` | `true` | держать копию файлов плагина в самой базе MySQL (1.6.0). [→](GUIDE.ru.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: сумма одного клика; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: сумма одного клика; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — счёт клана, города или команды; участники кладут и снимают. |
 | `shared-accounts.max-per-player` | `3` | Сколько счетов может создать один игрок. |
 | `protection.enabled` | `true` | Следит за игроками, которые слишком быстро получают много денег, и предупреждает админов (`ibeconomy.protection.alerts`) и Discord. |
@@ -1433,7 +1433,7 @@
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | защита от накрутки: одна и та же жертва считается 10 раз в день, игроки с одного адреса не считаются вовсе |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Табло на арене и TAB. [→](GUIDE.ru.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Дуэли на ставку; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Наименьшая ставка; Наибольшая ставка; Ставка сначала; Шаг кнопок; В казну, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | Наименьшая ставка; Наибольшая ставка; Ставка сначала; Шаг кнопок; В казну, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Время на ответ, секунд; Отсчёт перед боем, секунд; Самый долгий бой, минут; Вернуть с арены через, секунд; Нет арены дуэлей — драться на обычной; Разрешить с одного адреса; Чужие не вмешиваются |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Никто не бьёт: ничья через, минут; Секунд на выход, пока не дрались |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Трапка: куб из обсидиана (1.6.0). [→](GUIDE.ru.md#trap) |
@@ -1450,12 +1450,14 @@
 | `pvp/combat.yml` | `seconds` | `15` | сколько секунд длится бой |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | запрещать команды; какие можно |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | выключать полёт; запрещать элитры |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | время над панелью; здоровье соперника вверху |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | время над панелью; после вашего удара на `hit-seconds` секунд: ник, сердечки и урон, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | Сколько показывать, секунд |
+| `pvp/combat.yml` | `top-bar` | `false` | здоровье соперника ещё и полосой вверху; сначала выключено, верх — для босса |
 | `pvp/combat.yml` | `quit-is-death` | `true` | вышел в бою — погиб |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | свои сообщения об убийстве: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | новичка не бьют первые 30 минут его игры на сервере; сам снимает защиту командой `/pvp on`; 0 — выключить |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | новичка не бьют первые 30 минут его игры на сервере; сам снимает защиту командой `/pvpmode on`; 0 — выключить |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | пауза между зачарованными яблоками 20 секунд, между золотыми — нет |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | игрок сам выключает себе PvP командой `/pvp off`. Выключено, нужно ещё право `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | игрок сам выключает себе PvP командой `/pvpmode off`. Выключено, нужно ещё право `ibeconomy.pvp.toggle` |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | крафт зачарованного золотого яблока: яблоко и 8 золотых блоков. В самой игре такого крафта нет, поэтому сначала выключено |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | События: аирдроп; `maps` — Где работает (1.6.0). [→](GUIDE.ru.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | приходить самому; `false` — только кнопкой админа и командой |
@@ -1481,14 +1483,14 @@
 | `events/contests.yml` | `list.<id>.type: wood` | | срубленное дерево |
 | `events/contests.yml` | `list.<id>.type: mobs` | | убитые мобы |
 | `events/contests.yml` | `list.<id>.type: harvest` | | собранный спелый урожай |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Полоса вверху экрана; Призы за три места |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | Полоса вверху экрана; Призы за три места |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | События: босс; Игроков онлайн, не меньше. [→](GUIDE.ru.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | на каких аренах: `[all]` — на всех, `[pvp-1, pvp-2]` — на этих, пусто — нигде |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | какой моб, сколько здоровья, как бьёт, как быстро ходит и какого размера |
 | `events/boss.yml` | `list.<id>.money` | `20000` | деньги на всех, делятся по урону |
 | `events/boss.yml` | `min-damage-percent` | `1` | кто нанёс меньше этого процента, награду не получит |
 | `events/boss.yml` | `start-on` | `all` | `all` — на всех отмеченных сразу, `random` — каждый раз на одной из них |
-| `events/boss.yml` | `no-pvp` | `true` | пока босс жив, игроки на арене друг друга не бьют, чтобы сражаться с ним вместе |
+| `events/boss.yml` | `no-pvp` | `false` | пока босс жив, игроки на арене друг друга не бьют, чтобы сражаться с ним вместе; `false` — бьют, как всегда |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | приёмы: молнии, отбросить, притянуть, поджечь, отравить, позвать слуг, ярость в конце боя |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | раз в сколько секунд приём |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Сундук смерти; На каких аренах (1.6.0). [→](GUIDE.ru.md#death-chest) |

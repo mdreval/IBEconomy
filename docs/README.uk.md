@@ -31,6 +31,7 @@
 
 | Розділ | Що всередині |
 |---|---|
+| **[Нове в 1.6.2: три види дуелей і п'ять босів](GUIDE.uk.md#duel-modes)** | [Три дуелі](GUIDE.uk.md#duel-modes) · [Кіти для дуелей](GUIDE.uk.md#duel-kits) · [Боси](GUIDE.uk.md#boss) · [Дві смужки здоров'я](GUIDE.uk.md#boss-cmi-bar) |
 | **[Нове в 1.6.1: налаштування у своїх файлах](GUIDE.uk.md#settings-files)** | [Що де лежить](GUIDE.uk.md#settings-files) · [Кожен розділ і його файл](CONFIG.uk.md#config-files) |
 | **[Нове в 1.6.0: з чого почати](GUIDE.uk.md#v160)** | [Спершу позначте карти](GUIDE.uk.md#work-maps) · [PvP-арени](GUIDE.uk.md#pvp-arena) · [Дуелі на ставку](GUIDE.uk.md#duels) · [Режим бою](GUIDE.uk.md#combat-mode) · [Події: аірдроп](GUIDE.uk.md#airdrop) · [Події: таємний торговець](GUIDE.uk.md#secret-trader) · [Події: змагання](GUIDE.uk.md#contests) · [Події: бос](GUIDE.uk.md#boss) · [Кур'єр](GUIDE.uk.md#courier) · [Повна резервна копія](GUIDE.uk.md#full-backup) · [Редактор, сторінка 2](GUIDE.uk.md#editor-page-2) · [1.6.0: команди, права, плейсхолдери, голограми й жителі](GUIDE.uk.md#v160-lists) |
 | **[Нове в 1.5.8: перенесення речей між Анархіями](GUIDE.uk.md#item-transfer)** | [Перенесення речей між Анархіями](GUIDE.uk.md#item-transfer) · [Приклад: 4 Анархії від початку до кінця](GUIDE.uk.md#item-transfer-example) · [Золота сокирка плагіна: як її взяти](GUIDE.uk.md#golden-axe) · [Кнопки меню з готовою назвою і значком](GUIDE.uk.md#menu-buttons) |
@@ -88,6 +89,15 @@
 <summary><b>Показати 113 знімків</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" width="560"></a><br><sub>Три види дуелей і табло бою (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" width="560"></a><br><sub>П'ять босів: ранг, здоров'я й шкода кожного (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" width="560"></a><br><sub>Спорядження в магазині Анархії: щити, руни й тотеми, особливі товари (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" width="560"></a><br><sub>Прокачані блоки: категорія в магазині, завантажувач чанків і суперпіч (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" width="560"></a><br><sub>Мультиінструмент 3×3: чотири інструменти в одному (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" width="560"></a><br><sub>/eco history у чаті та фільтри: магазини, перекази, банк, роботи, ігри, адмін, податки (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" width="560"></a><br><sub>/eco audit: останні операції всіх гравців (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" width="380"></a><br><sub>Що в наборі: клік — на одну більше, правий клік — на одну менше (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" width="380"></a><br><sub>Картка боса: усе змінюється мишкою (1.6.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>PvP-арена: невидима огорожа з куполом, селяни входу й виходу, табло й топ (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Арени в редакторі: список, кнопки PvP-арени й арени для дуелей (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Дуелі: арена під куполом, селянин, початок бою, табло й вікно (1.6.0)</sub></td></tr>
@@ -212,7 +222,7 @@
 | `/bank [deposit\|withdraw <сума\|all>\|upgrade\|info]` | | Банк; без аргументів відкриває меню | `ibeconomy.bank` |
 | `/exchange <з> <в> <сума> [карта]` | `convert` | Обмін валют | `ibeconomy.exchange` |
 | `/payrequest <гравець> <сума> [валюта]` | `requestmoney` | Попросити оплату (кнопки «Оплатити» / «Відхилити») | `ibeconomy.payrequest` |
-| `/history [валюта] [сторінка] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Власна історія операцій у меню | `ibeconomy.history` |
+| `/history [валюта] [сторінка] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Власна історія операцій у меню | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Спільні рахунки: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Команда додаткової валюти (задається в її файлі) | `ibeconomy.balance` |
 | `/withdraw <сума> [валюта] <гравець>` | | Іменний чек: отримати гроші може лише цей гравець | `ibeconomy.banknote.personal` |
@@ -293,11 +303,15 @@
 | `/arena [id]` (1.6.0) | | вікно арен; `/arena pvp-1` — одразу на цю | `ibeconomy.arena` |
 | `/arena leave` (1.6.0) | | вийти з арени | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` (1.6.0) | | топ бійців арени | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | дуелі: вікно або одразу виклик | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | | те саме, що `/arena`: вікно арен; `/pvp pvp-1` — одразу на цю, `/pvp leave` — вийти | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` (1.6.0) | | дуелі: вікно або одразу виклик | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | дуель на кіті сервера: свої речі прибираються й повертаються | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | дуель на гроші своїми речами, інвентар залишається в обох | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | дуель на все: ставка й увесь інвентар переможеного | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` (1.6.0) | | прийняти виклик, відмовитися | `ibeconomy.duel` |
 | `/duel test [arena]` (1.6.0) | | адмін пробує арену дуелей сам: точки й табло, без ставок; вийти — `/arena leave` | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | чи ви в бою, захист новачка | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | вимкнути й увімкнути собі PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` (1.6.0) | | чи ви в бою, захист новачка | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` (1.6.0) | | вимкнути й увімкнути собі PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` (1.6.0) | | події карти: що триває й коли наступне | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | почати або зупинити подію | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | телепорт до місця, приблизно за 10 блоків від нього | `ibeconomy.mapevents.admin` |
@@ -323,7 +337,9 @@
 |---|---|
 | `/eco give\|take\|set <гравець> <сума> [валюта] [карта]` | Змінити баланс. Додайте `order:<id>` для донат-магазинів: одне замовлення не видається двічі |
 | `/eco reset <гравець> [валюта] [карта]` | Повернути гравцю стартовий баланс |
-| `/eco history <гравець> [сторінка] [валюта]` | Історія операцій |
+| `/eco history <гравець> [pay\|bank\|shop\|earn\|game\|admin] [сторінка] [валюта]` | Історія операцій |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | Останні операції **всіх гравців**: за час, одного виду (`pay` `bank` `shop` `earn` `game` `admin` `other`), від суми. Клік відкриває історію гравця |
+| `/eco audit top [24h] [currency]` (1.6.2) | Хто найбільше отримав грошей від сервера |
 | `/rubies give\|take\|set <гравець> <сума>` | Те саме для додаткової валюти |
 | `/ibeconomy reload` | Перезавантажити налаштування, валюти й тексти |
 | `/ibeconomy info` · `currencies` · `groups` | Стан, список валют, список карт |
@@ -335,7 +351,8 @@
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Почати чи зупинити контракт, живий аукціон; скинути досягнення |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Перевірити налаштування; звіт про економіку; перенести магазини |
 | `/ibeconomy hide\|unhide <гравець>` | Приховати гравця з топу |
-| `/ibeconomy menu` | Меню адміна: гравці → баланси, клік — видати або забрати; «← Назад» — до списку гравців; кнопка «Карта» — куди зараховувати долари (не в хаб) |
+| `/ibeconomy players` | Меню адміна: гравці → баланси, клік — видати або забрати; «← Назад» — до списку гравців; кнопка «Карта» — куди зараховувати долари (не в хаб) |
+| `/ibeconomy menu` (1.6.2) | Відкрити меню карти, на якій ви стоїте, те саме, що `/ibm` |
 | `/ibeconomy update` | Перевірити нову версію просто зараз |
 | `/ibeconomy welcome [гравець]` | Показати привітання під час входу |
 | `/ibeconomy backup` · `backups` · `restore <файл>` | Резервні копії |
@@ -399,6 +416,7 @@
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` та адмін-підкоманди команд валют |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` і все перелічене вище |
 | `ibeconomy.protection.alerts` | op | Отримувати попередження захисту |
 | `ibeconomy.protection.bypass` | нікому | Ніколи не заморожується автоматично |
@@ -470,8 +488,8 @@
 | `ibeconomy.arena` | усі | арени: вхід, вихід, топ |
 | `ibeconomy.arena.bypass` | ніхто | зайти на закриту арену без входу |
 | `ibeconomy.duel` | усі | дуелі на ставку |
-| `ibeconomy.pvp` | усі | `/pvp`: бій і захист новачка |
-| `ibeconomy.pvp.toggle` | ніхто | `/pvp on` і `/pvp off`, потрібне ще `toggle.enabled` |
+| `ibeconomy.pvp` | усі | `/pvpmode`: бій і захист новачка |
+| `ibeconomy.pvp.toggle` | ніхто | `/pvpmode on` і `/pvpmode off`, потрібне ще `toggle.enabled` |
 | `ibeconomy.combat.bypass` | адміни | команди працюють і в бою |
 | `ibeconomy.mapevents` | усі | вікно подій |
 | `ibeconomy.mapevents.admin` | адміни | `/mapevents start`, `stop` і `tp`, кнопка «Телепортуватися» в чаті |
@@ -602,10 +620,12 @@
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | вбивства на дуелях: `day`, `week`, `wipe`, `all`; місце в топі дуелей |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | чи гравець у бою (`true`/`false`), скільки секунд, з ким |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | чи гравець у дуелі, суперник, його здоров'я, ставка, час |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | варіант дуелі та кіт |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | скільки дуелей виграно й програно |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | що триває зараз і через скільки наступне; так само `trader`, `contest`, `boss`, `deathchest` |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | змагання: очки, місце, перші три |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | бос: ім'я, здоров'я, скільки всього, ваша шкода |
+| `%ibeco_boss_tier%` (1.6.2) | рівень боса |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | найкращі за шкодою |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | кур'єр: метрів до отримувача, час, скільки посилок ще сьогодні |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | продано за сьогодні, ліміт, чи ввімкнено автопродаж |
@@ -633,7 +653,7 @@ Jar з'явиться в `build/libs/`. Версія задається в од�
 
 ## Ліцензія
 
-Copyright © 2026 Igrobar. Усі права захищено. IB Economy безкоштовний, а його вихідний код опубліковано: читайте, перевіряйте, вчіться. Змінити його й викласти як свій плагін не можна. Повний текст: [LICENSE](../LICENSE).
+Copyright © 2026–2027 Igrobar. Усі права захищено. IB Economy безкоштовний, а його вихідний код опубліковано: читайте, перевіряйте, вчіться. Змінити його й викласти як свій плагін не можна. Повний текст: [LICENSE](../LICENSE).
 
 - **Можна:** завантажувати плагін з GitHub, SpigotMC або Hangar і використовувати на будь-якій кількості серверів, зокрема платних; змінювати його конфіг, мовні файли та файли валют; писати й продавати власні плагіни, що працюють з ним через [API](API.md), Vault або PlaceholderAPI; робити форк на GitHub, щоб запропонувати зміни через pull request.
 - **Не можна без письмового дозволу автора:** викладати плагін, його код або змінені збірки в інших місцях, видавати його за свій, продавати чи включати в платні збірки, видаляти ім'я автора.

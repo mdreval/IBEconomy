@@ -32,7 +32,7 @@ final class MenuEditor {
     private final IBEconomy plugin;
     private final Editor editor;
     private final PlacedEditor placed;
-    static final String NEW_NAME = "&fНовая кнопка / New button";
+    static final String NEW_NAME = "&f{new:button}";
     final YamlCards cards;
     private final ShopEditor shops;
     /** Кнопка «в руке»: меню, id, слот. / The button being moved: menu, id, slot. */
@@ -151,9 +151,9 @@ final class MenuEditor {
     }
 
     private void create(Player player, int page) {
-        this.editor.ask(player, "cd-ask-id", typed -> {
-            String id = typed.strip().toLowerCase(Locale.ROOT).replace(' ', '-');
-            if (!id.matches("[a-z0-9_-]{2,32}")) {
+        this.editor.ask(player, "cd-ask-name", typed -> {
+            String id = YamlCards.slug(typed, "menu", this.files().keySet());
+            if (!id.matches("[a-z0-9_-]{2,48}")) {
                 this.plugin.lang().send(player, "cd-bad-id");
             } else if (this.files().containsKey(id)) {
                 this.plugin.lang().send(player, "cd-taken", "%name%", id);
@@ -161,7 +161,7 @@ final class MenuEditor {
                 this.source(player, "", who -> this.menus(who, page), from -> {
                     String file = "menus/" + id + ".yml";
                     if (this.cards.whole(player, file, id, "create", from == null ? "# " + id + "\n# Открыть / open: /ibmenus open " + id + "  ·  кнопка, голограмма, житель / a button, a hologram, a villager: open:" + id
-                            + "\n# Мышкой / with the mouse: /ibe editor. Все возможности / everything menus can do: menus/example.yml\ntitle: \"&8" + id + "\"\nrows: 4\nmaps: []\nframe: GRAY_STAINED_GLASS_PANE\nitems: {}\n"
+                            + "\n# Мышкой / with the mouse: /ibe editor. Все возможности / everything menus can do: menus/example.yml\ntitle: \"&8" + typed.strip().replace("\\", "").replace("\"", "") + "\"\nrows: 4\nmaps: []\nframe: GRAY_STAINED_GLASS_PANE\nitems: {}\n"
                             : this.copied(from, id, null))) {
                         this.edit(player, id, file, 0, false);
                     } else {
@@ -416,7 +416,7 @@ final class MenuEditor {
             all.put(List.of("items", id, "page"), page + 1);
         }
         all.put(List.of("items", id, "material"), "PAPER");
-        all.put(List.of("items", id, "name"), NEW_NAME);
+        all.put(List.of("items", id, "name"), this.cards.local(player, NEW_NAME));
         all.put(List.of("items", id, "lore"), List.of());
         all.put(List.of("items", id, "actions", "any"), List.of("[sound] UI_BUTTON_CLICK"));
         if (this.cards.write(player, file, id, "create", all)) {

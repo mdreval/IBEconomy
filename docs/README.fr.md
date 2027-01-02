@@ -31,6 +31,7 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 
 | Chapitre | Contenu |
 |---|---|
+| **[Nouveau en 1.6.2 : trois sortes de duels et cinq boss](GUIDE.fr.md#duel-modes)** | [Trois duels](GUIDE.fr.md#duel-modes) · [Kits de duel](GUIDE.fr.md#duel-kits) · [Boss](GUIDE.fr.md#boss) · [Deux barres de vie](GUIDE.fr.md#boss-cmi-bar) |
 | **[Nouveautés 1.6.1 : réglages dans leurs propres fichiers](GUIDE.fr.md#settings-files)** | [Où trouver quoi](GUIDE.fr.md#settings-files) · [Chaque section et son fichier](CONFIG.fr.md#config-files) |
 | **[Nouveau dans 1.6.0 : par où commencer](GUIDE.fr.md#v160)** | [Cochez d'abord les cartes](GUIDE.fr.md#work-maps) · [Arènes PvP](GUIDE.fr.md#pvp-arena) · [Duels avec mise](GUIDE.fr.md#duels) · [Mode combat](GUIDE.fr.md#combat-mode) · [Événements : airdrop](GUIDE.fr.md#airdrop) · [Événements : marchand secret](GUIDE.fr.md#secret-trader) · [Événements : concours](GUIDE.fr.md#contests) · [Événements : boss](GUIDE.fr.md#boss) · [Coursier](GUIDE.fr.md#courier) · [Sauvegarde complète](GUIDE.fr.md#full-backup) · [Éditeur, page 2](GUIDE.fr.md#editor-page-2) · [1.6.0 : commandes, permissions, placeholders, hologrammes et villageois](GUIDE.fr.md#v160-lists) |
 | **[Nouveau dans la 1.5.8 : transférer des objets entre Anarchies](GUIDE.fr.md#item-transfer)** | [Transférer des objets entre Anarchies](GUIDE.fr.md#item-transfer) · [Exemple : 4 Anarchies du début à la fin](GUIDE.fr.md#item-transfer-example) · [La hache dorée du plugin : comment l'obtenir](GUIDE.fr.md#golden-axe) · [Boutons de menu avec nom et icône tout prêts](GUIDE.fr.md#menu-buttons) |
@@ -88,6 +89,15 @@ Chaque fonction a son propre `enabled: true/false` dans `config.yml`. Cliquez su
 <summary><b>Afficher 113 captures</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" width="560"></a><br><sub>Les trois types de duels et le tableau du combat (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" width="560"></a><br><sub>Cinq boss : le rang, la vie et les dégâts de chacun (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" width="560"></a><br><sub>Équipement dans la boutique d'Anarchie : boucliers, runes et totems, articles spéciaux (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" width="560"></a><br><sub>Blocs améliorés : la catégorie dans la boutique, le chargeur de chunks et le super four (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" width="560"></a><br><sub>Le multi-outil 3×3 : quatre outils en un (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" width="560"></a><br><sub>/eco history dans le chat et ses filtres : boutiques, virements, banque, métiers, jeux, admin, taxes (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" width="560"></a><br><sub>/eco audit : les dernières opérations de tous les joueurs (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" width="380"></a><br><sub>Ce que contient le kit : clic — un de plus, clic droit — un de moins (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" width="380"></a><br><sub>La fiche d'un boss : tout se change à la souris (1.6.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>Une arène PvP : la clôture invisible avec un dôme, les villageois d'entrée et de sortie, le tableau et le classement (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Les arènes dans l'éditeur : la liste, les boutons d'une arène PvP et d'une arène de duel (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Duels : une arène sous un dôme, le villageois, le début du combat, le tableau et la fenêtre (1.6.0)</sub></td></tr>
@@ -212,7 +222,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/bank [deposit\|withdraw <montant\|all>\|upgrade\|info]` | | Banque ; sans argument, ouvre le menu | `ibeconomy.bank` |
 | `/exchange <de> <vers> <montant> [carte]` | `convert` | Changer des monnaies | `ibeconomy.exchange` |
 | `/payrequest <joueur> <montant> [monnaie]` | `requestmoney` | Demander un paiement (boutons Payer / Refuser) | `ibeconomy.payrequest` |
-| `/history [monnaie] [page] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Ton historique dans un menu | `ibeconomy.history` |
+| `/history [monnaie] [page] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Ton historique dans un menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Comptes partagés : `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Commande d'une monnaie supplémentaire (définie dans son fichier) | `ibeconomy.balance` |
 | `/withdraw <montant> [monnaie] <joueur>` | | Chèque nominatif : seul ce joueur peut l'encaisser | `ibeconomy.banknote.personal` |
@@ -293,11 +303,15 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/arena [id]` (1.6.0) | | fenêtre des arènes ; `/arena pvp-1` — directement dans celle-ci | `ibeconomy.arena` |
 | `/arena leave` (1.6.0) | | sortir de l'arène | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` (1.6.0) | | top des combattants de l'arène | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | duels : la fenêtre ou le défi direct | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | | comme `/arena` : fenêtre des arènes ; `/pvp pvp-1` — directement dans celle-ci, `/pvp leave` — sortir | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` (1.6.0) | | duels : la fenêtre ou le défi direct | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | duel avec un kit du serveur : vos affaires sont rangées puis rendues | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | duel pour l'argent avec ses affaires, chacun garde son inventaire | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | duel pour tout : la mise et tout l'inventaire du perdant | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` (1.6.0) | | accepter le défi, refuser | `ibeconomy.duel` |
 | `/duel test [arena]` (1.6.0) | | un admin essaie seul l'arène de duels : points et tableau, sans mise ; sortir : `/arena leave` | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | êtes-vous en combat, protection de débutant | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | couper et remettre son PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` (1.6.0) | | êtes-vous en combat, protection de débutant | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` (1.6.0) | | couper et remettre son PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` (1.6.0) | | événements de la carte : ce qui se passe et quand vient le suivant | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | lancer ou arrêter un événement | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | téléportation vers l'endroit, à environ 10 blocs | `ibeconomy.mapevents.admin` |
@@ -323,7 +337,9 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 |---|---|
 | `/eco give\|take\|set <joueur> <montant> [monnaie] [carte]` | Modifier un solde. Ajoute `order:<id>` pour les boutiques de dons : une même commande n'est jamais livrée deux fois |
 | `/eco reset <joueur> [monnaie] [carte]` | Revenir au solde de départ |
-| `/eco history <joueur> [page] [monnaie]` | Historique |
+| `/eco history <joueur> [pay\|bank\|shop\|earn\|game\|admin] [page] [monnaie]` | Historique |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | Les dernières opérations de **tous les joueurs** : par durée, par genre (`pay` `bank` `shop` `earn` `game` `admin` `other`), à partir d'une somme. Un clic ouvre l'historique du joueur |
+| `/eco audit top [24h] [currency]` (1.6.2) | Qui a reçu le plus d'argent du serveur |
 | `/rubies give\|take\|set <joueur> <montant>` | Pareil pour une monnaie supplémentaire |
 | `/ibeconomy reload` | Recharger la config, les monnaies et les textes |
 | `/ibeconomy info` · `currencies` · `groups` | État, liste des monnaies, liste des cartes |
@@ -335,7 +351,8 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Lancer ou arrêter un contrat ou des enchères ; réinitialiser les succès |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Vérifier les réglages ; rapport d'économie ; importer des boutiques |
 | `/ibeconomy hide\|unhide <joueur>` | Cacher un joueur du classement |
-| `/ibeconomy menu` | Menu admin : joueurs → soldes, clic pour donner ou retirer ; « ← Retour » revient à la liste des joueurs ; le bouton carte choisit où vont les dollars (jamais le hub) |
+| `/ibeconomy players` | Menu admin : joueurs → soldes, clic pour donner ou retirer ; « ← Retour » revient à la liste des joueurs ; le bouton carte choisit où vont les dollars (jamais le hub) |
+| `/ibeconomy menu` (1.6.2) | Ouvrir le menu de la carte où vous êtes, comme `/ibm` |
 | `/ibeconomy update` | Chercher une nouvelle version tout de suite |
 | `/ibeconomy welcome [joueur]` | Afficher l'accueil à la connexion |
 | `/ibeconomy backup` · `backups` · `restore <fichier>` | Sauvegardes |
@@ -399,6 +416,7 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` et sous-commandes admin des commandes de monnaie |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` et tout ce qui précède |
 | `ibeconomy.protection.alerts` | op | Recevoir les alertes de protection |
 | `ibeconomy.protection.bypass` | personne | Jamais gelé automatiquement |
@@ -470,8 +488,8 @@ Si un autre plugin d'économie est installé (CMI, EssentialsX, EasyEco...), lis
 | `ibeconomy.arena` | tous | arènes : entrer, sortir, top |
 | `ibeconomy.arena.bypass` | personne | entrer dans une arène fermée sans l'entrée |
 | `ibeconomy.duel` | tous | duels avec mise |
-| `ibeconomy.pvp` | tous | `/pvp` : combat et protection de débutant |
-| `ibeconomy.pvp.toggle` | personne | `/pvp on` et `/pvp off`, il faut aussi `toggle.enabled` |
+| `ibeconomy.pvp` | tous | `/pvpmode` : combat et protection de débutant |
+| `ibeconomy.pvp.toggle` | personne | `/pvpmode on` et `/pvpmode off`, il faut aussi `toggle.enabled` |
 | `ibeconomy.combat.bypass` | admins | les commandes marchent en combat |
 | `ibeconomy.mapevents` | tous | fenêtre des événements |
 | `ibeconomy.mapevents.admin` | admins | `/mapevents start`, `stop` et `tp`, le bouton de téléportation dans le chat |
@@ -602,10 +620,12 @@ Les joueurs normaux ne peuvent pas modifier le solde des autres : toute commande
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | victoires en duel : `day`, `week`, `wipe`, `all` ; place dans le top des duels |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | le joueur est-il en combat (`true`/`false`), combien de secondes, avec qui |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | le joueur est-il en duel, adversaire, sa santé, mise, temps |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | type de duel et kit |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | duels gagnés et perdus |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | ce qui se passe et quand vient le suivant ; pareil avec `trader`, `contest`, `boss`, `deathchest` |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | concours : points, place, les trois premiers |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss : nom, santé, santé totale, vos dégâts |
+| `%ibeco_boss_tier%` (1.6.2) | niveau du boss |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | les meilleurs aux dégâts |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | coursier : mètres jusqu'au destinataire, temps, colis restants aujourd'hui |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | vendu aujourd'hui, limite, vente automatique active ? |
@@ -633,7 +653,7 @@ Le jar apparaît dans `build/libs/`. La version se règle à un seul endroit : `
 
 ## Licence
 
-Copyright © 2026 Igrobar. Tous droits réservés. IB Economy est gratuit et son code source est public : lisez-le, vérifiez-le, apprenez-en. Il ne peut pas être modifié puis publié comme votre propre plugin. Texte complet : [LICENSE](../LICENSE).
+Copyright © 2026–2027 Igrobar. Tous droits réservés. IB Economy est gratuit et son code source est public : lisez-le, vérifiez-le, apprenez-en. Il ne peut pas être modifié puis publié comme votre propre plugin. Texte complet : [LICENSE](../LICENSE).
 
 - **Autorisé :** télécharger le plugin depuis GitHub, SpigotMC ou Hangar et l'utiliser sur autant de serveurs que vous voulez, y compris payants ; modifier sa configuration, ses fichiers de langue et de monnaies ; écrire et vendre vos propres plugins qui l'utilisent via son [API](API.md), Vault ou PlaceholderAPI ; créer un fork sur GitHub pour proposer des changements par pull request.
 - **Interdit sans autorisation écrite de l'auteur :** publier ailleurs le plugin, son code ou des versions modifiées, le faire passer pour le vôtre, le vendre ou l'inclure dans des packs payants, retirer le nom de l'auteur.

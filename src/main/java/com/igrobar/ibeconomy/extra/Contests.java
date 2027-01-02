@@ -169,7 +169,9 @@ public final class Contests extends MapEvent {
             this.finish(round, true);
             return;
         }
-        if (!this.config.getBoolean("boss-bar", true)) {
+        if (!this.config.getBoolean("boss-bar", false)) {
+            round.bars.values().forEach(BossBar::removeAll); // выключили посреди соревнования / switched off in the middle of a contest
+            round.bars.clear();
             return;
         }
         List<UUID> order = round.order();

@@ -26,13 +26,13 @@ public final class PluginFiles {
         put("shops", "prices.yml", "shop.yml", "traders.yml", "traders-templates.yml", "exchange-market.yml", "live-auction.yml", "server-shops.yml", "buyer.yml", "storage.yml", "smith.yml", "drinks.yml", "announce.yml");
         put("cases", "cases.yml", "cases-templates.yml");
         put("holograms", "holograms.yml", "holograms-templates.yml", "statues.yml");
-        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml", "newbie-path.yml", "item-transfer.yml", "windows.yml");
+        put("game", "kits.yml", "goals.yml", "mines.yml", "achievements.yml", "collections.yml", "contracts.yml", "big-tools.yml", "power-blocks.yml", "ranks.yml", "stickers.yml", "zones.yml", "win-screen.yml", "tops.yml", "quest-npcs.yml", "newbie-path.yml", "item-transfer.yml", "windows.yml");
         put("events", "airdrop.yml", "secret-trader.yml", "contests.yml", "boss.yml", "courier.yml", "death-chest.yml");
-        put("pvp", "combat.yml", "arenas.yml", "duels.yml", "trap.yml", "battle-items.yml");
+        put("pvp", "combat.yml", "arenas.yml", "duels.yml", "duel-kits.yml", "trap.yml", "battle-items.yml");
         put("data", "auction-data.yml", "auction-prices.yml", "market-data.yml", "orders-data.yml", "shops.yml", "traders-state.yml",
                 "menus-prices.yml", "sell-chests.yml", "sell-volume.txt", "boosters.yml", "casino-slots.yml", "heads.yml",
                 "contracts-data.yml", "live-auction-data.yml", "gifts.yml", "clans-data.yml", "clans-vaults.yml", "clans-log.yml",
-                "clans-bases.yml", "clans-tasks.yml", "clans-wars.yml", "clans-points.yml", "clans-fame.yml", "forests.yml", "events-data.yml", "trap-data.yml", "death-chest-data.yml", "duels-data.yml");
+                "clans-bases.yml", "clans-tasks.yml", "clans-wars.yml", "clans-points.yml", "clans-fame.yml", "forests.yml", "events-data.yml", "trap-data.yml", "death-chest-data.yml", "duels-data.yml", "chunk-loaders.yml");
         put("clans", "clans.yml");
     }
 
@@ -174,7 +174,7 @@ public final class PluginFiles {
                 game/            jobs.yml, quests.yml, pass.yml, daily.yml, playtime-rewards.yml, boosters.yml, casino.yml, votes.yml,
                                  mines-settings.yml, contracts-settings.yml (настройки / settings),
                                  kits.yml, achievements.yml, collections.yml, contracts.yml, goals.yml, mines.yml,
-                                 big-tools.yml (инструменты 3×3 / 3×3 tools), ranks.yml (привилегии / privileges),
+                                 big-tools.yml (инструменты 3×3 / 3×3 tools), power-blocks.yml (прокачанные блоки / upgraded blocks), ranks.yml (привилегии / privileges),
                                  stickers.yml (стикеры / stickers),
                                  zones.yml (шахта и лесопилка / the mine and the sawmill),
                                  win-screen.yml (выигрыш на весь экран / wins on the whole screen), tops.yml (окно топов / the tops window),
@@ -184,7 +184,7 @@ public final class PluginFiles {
                                  windows.yml (вид окон арены и событий / the look of the arena and event windows)
                 events/          airdrop.yml (аирдроп / airdrop), secret-trader.yml (тайный торговец / the secret trader),
                                  contests.yml (соревнования / contests), boss.yml (босс / the boss), courier.yml (курьер / the courier)
-                pvp/             combat.yml (режим боя / the combat mode), arenas.yml (арены / arenas), duels.yml (дуэли / duels)
+                pvp/             combat.yml (режим боя / the combat mode), arenas.yml (арены / arenas), duels.yml (дуэли / duels), duel-kits.yml (киты для дуэлей / duel kits)
 
                 data/            данные плагина, руками не менять / plugin data, do not edit
                 data.db          база: балансы и история, не удалять / the database: balances and history, do not delete

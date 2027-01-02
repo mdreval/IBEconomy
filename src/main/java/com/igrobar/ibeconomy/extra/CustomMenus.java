@@ -401,6 +401,14 @@ public final class CustomMenus extends Feature implements Listener {
      * 1.5.4: главное меню для игрока: на карте со своим меню (hand-item: true) — оно, на остальных — menu.home-menu; null — нет.
      * 1.5.4: the player's main menu: on a map with its own menu (hand-item: true) — that one, elsewhere menu.home-menu; null — none.
      */
+    public boolean openHome(Player player) {
+        String map = this.homeFor(player);
+        if (map != null) {
+            this.open(player, map, false, false);
+        }
+        return map != null;
+    }
+
     String homeFor(Player player) {
         String map = this.enabled ? this.handMenu(player) : null;
         String home = this.plugin.getConfig().getString("menu.home-menu", "");

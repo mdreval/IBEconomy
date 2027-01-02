@@ -1,12 +1,18 @@
 # ============================================================================
-#  IB Economy 1.6.0 — дуэли на ставку / duels for a stake                                              (pvp/duels.yml)
+#  IB Economy 1.6.2 — дуэли / duels                                                                (pvp/duels.yml)
 # ============================================================================
-#  /duel — выбрать соперника и ставку, /duel Ник 1000 — сразу. Соперник соглашается в чате, ставка снимается с обоих, и оба оказываются на арене
-#  для дуэлей; если её нет — на обычной PvP-арене среди других. Чужие их не ранят, и они чужих тоже (protect). Победитель получает банк. Ничья,
-#  кик или перезапуск сервера — ставки возвращаются обоим. Вышел из игры — проиграл.
-#  /duel — pick a rival and a stake, /duel Name 1000 — at once. The rival agrees in the chat, the stake is taken from both, and both are put into the
-#  duel arena, or into a common PvP arena among the others when there is none. Strangers can't hurt them and they can't hurt strangers (protect).
-#  The winner gets the bank. A draw, a kick or a server restart returns both stakes. Leaving the game loses.
+#  Три варианта. kit — на китах сервера: свои вещи на время боя убираются, оба получают одинаковый кит (pvp/duel-kits.yml), после боя киты исчезают, а свои вещи
+#  возвращаются. money — своими вещами, но инвентарь остаётся у обоих, пропадает только потраченное в бою. all — на всё: у проигравшего выпадает инвентарь.
+#  Ставка — в любом варианте, может быть 0. /duel — выбрать соперника, вариант и ставку в окне; /duel Ник киты мечник 1000, /duel Ник деньги 1000,
+#  /duel Ник всё 1000 — сразу (слова — на языке игрока или kit, money, all). Так же — у жителя и голограммы «Дуэли».
+#  Соперник соглашается в чате, ставка снимается с обоих, и оба оказываются на арене для дуэлей; если её нет — на обычной PvP-арене среди других. Чужие их не
+#  ранят, и они чужих тоже (protect). Победитель получает банк. Ничья, кик или перезапуск сервера — ставки возвращаются обоим. Вышел из игры — проиграл.
+#  Three ways. kit — with the server's kits: own things are put away for the fight, both get the same kit (pvp/duel-kits.yml), after the fight the kits vanish and own
+#  things come back. money — with own things, but both keep the inventory, only what was used in the fight is gone. all — for everything: the loser drops his inventory.
+#  A stake in any way, it may be 0. /duel — pick a rival, a way and a stake in the window; /duel Name kits swordsman 1000, /duel Name money 1000,
+#  /duel Name all 1000 — at once (the words are in the player's language or kit, money, all). The "Duels" villager and hologram do the same.
+#  The rival agrees in the chat, the stake is taken from both, and both are put into the duel arena, or into a common PvP arena among the others when there is none.
+#  Strangers can't hurt them and they can't hurt strangers (protect). The winner gets the bank. A draw, a kick or a server restart returns both stakes. Leaving the game loses.
 #
 #  Меняется и мышкой: /ibe editor → страница 2 → «Дуэли». После правки / after editing: /ibe reload
 # ----------------------------------------------------------------------------
@@ -19,13 +25,27 @@ maps: []
 
 # "" — деньги карты. / "" — the map's money.
 currency: ""
+# Наименьшая — для дуэлей на деньги; 0 (без ставки) можно выбрать всегда. / The smallest one is for duels for money; 0 (no stake) can always be chosen.
 min-stake: 0
 max-stake: 100000
-default-stake: 1000
+# Что стоит в окне сначала. / What the window shows at first.
+default-stake: 0
 # Шаг кнопок «больше» и «меньше». / The step of the buttons "more" and "less".
 step: 500
 # Процент с банка в казну. / The percent of the bank that goes to the treasury.
 tax-percent: 5
+
+# Какие варианты можно выбрать. / Which ways can be chosen.
+modes:
+  kit: true
+  money: true
+  all: true
+# Награда от сервера за победу на китах, 0 — нет. / The server's reward for a win with kits, 0 — none.
+kit-reward: 0
+# Столько наград в день одному игроку, 0 — без предела. / So many rewards a day for one player, 0 — no limit.
+kit-reward-per-day: 10
+# Команды, которые работают с китом в руках; остальные — нет, иначе кит можно продать. / The commands that work with a kit in hands; the others don't, or a kit could be sold.
+kit-commands: [duel, duels, arena, arenas, msg, m, tell, w, r, reply]
 
 accept-seconds: 60
 # Отсчёт перед боем, самое долгое время боя и через сколько вернуть с арены. / The countdown, the longest fight, and when they are brought back.

@@ -27,8 +27,9 @@ days: []
 from: "00:00"
 to: "23:59"
 
-# Полоса вверху экрана и её цвет: PINK BLUE RED GREEN YELLOW PURPLE WHITE. / The bar at the top of the screen and its colour.
-boss-bar: true
+# Полоса вверху экрана: время, свой счёт и лидер; сначала выключена, счёт показывает /contest. Цвет: PINK BLUE RED GREEN YELLOW PURPLE WHITE.
+# The bar at the top of the screen: the time, one's score and the leader; off at first, /contest shows the score. Its colour: PINK BLUE RED GREEN YELLOW PURPLE WHITE.
+boss-bar: false
 bar-color: YELLOW
 # Сколько очков нужно хотя бы, чтобы получить приз. / The least points needed for a prize.
 min-score: 1
@@ -48,3 +49,4 @@ prizes:
   1: {money: 5000, currency: "", items: [], commands: []}
   2: {money: 3000, currency: "", items: [], commands: []}
   3: {money: 1500, currency: "", items: [], commands: []}
+# 1.6.2: the bar at the top is off

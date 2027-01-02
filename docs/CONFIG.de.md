@@ -254,7 +254,7 @@ Dateien: `admin/web-panel.yml`
 | `backups.full-keep` | `5` | wie viele davon behalten |
 | `backups.history-days` | `30` | wie viele Tage der Verlauf mitkommt, 0 — alles |
 | `backups.files-in-mysql` | `true` | eine Kopie der Plugin-Dateien in der MySQL-Datenbank halten (1.6.0). [→](GUIDE.de.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: Betrag pro Klick; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: Betrag pro Klick; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — ein Konto für Clan, Stadt oder Team; Mitglieder zahlen ein und ab. |
 | `shared-accounts.max-per-player` | `3` | Wie viele Konten ein Spieler besitzen kann. |
 | `protection.enabled` | `true` | Achtet auf Spieler, die zu schnell zu viel Geld bekommen, und warnt Admins (`ibeconomy.protection.alerts`) und Discord. |
@@ -1433,7 +1433,7 @@ Jede Datei beginnt mit Erklärung und Beispielen auf Englisch und Russisch. In j
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | Schutz vor Schummeln: Dasselbe Opfer zählt 10-mal am Tag, Spieler von einer Adresse zählen gar nicht |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Die Tafel der Arena und TAB. [→](GUIDE.de.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Duelle um einen Einsatz; `maps` — Wo es läuft (1.6.0). [→](GUIDE.de.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Kleinster Einsatz; Höchster Einsatz; Einsatz zu Beginn; Schritt der Tasten; In die Kasse, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | Kleinster Einsatz; Höchster Einsatz; Einsatz zu Beginn; Schritt der Tasten; In die Kasse, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Zeit zum Antworten, Sekunden; Countdown vor dem Kampf, Sekunden; Längster Kampf, Minuten; Zurück aus der Arena nach, Sekunden; Keine Duell-Arena — in normaler kämpfen; Gleiche Adresse erlauben; Fremde greifen nicht ein |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Keiner schlägt: Unentschieden nach, Minuten; Sekunden zum Verlassen vor dem Kampf |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Falle: ein Obsidianwürfel (1.6.0). [→](GUIDE.de.md#trap) |
@@ -1450,12 +1450,14 @@ Jede Datei beginnt mit Erklärung und Beispielen auf Englisch und Russisch. In j
 | `pvp/combat.yml` | `seconds` | `15` | wie viele Sekunden ein Kampf dauert |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | Befehle verbieten; welche erlaubt sind |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | Fliegen ausschalten; Elytren verbieten |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | Zeit über der Leiste; Gesundheit des Gegners oben |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | Zeit über der Leiste; nach deinem Treffer `hit-seconds` Sekunden lang: Name, Herzen und Schaden, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | Wie lange anzeigen, Sekunden |
+| `pvp/combat.yml` | `top-bar` | `false` | Leben des Gegners zusätzlich als Leiste oben; zuerst aus, oben ist Platz für den Boss |
 | `pvp/combat.yml` | `quit-is-death` | `true` | im Kampf gegangen — tot |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | eigene Kill-Nachrichten: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | ein Neuling wird die ersten 30 Minuten seiner Spielzeit nicht geschlagen; er hebt den Schutz mit `/pvp on` auf; 0 — aus |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | ein Neuling wird die ersten 30 Minuten seiner Spielzeit nicht geschlagen; er hebt den Schutz mit `/pvpmode on` auf; 0 — aus |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | Pause zwischen verzauberten Äpfeln 20 Sekunden, zwischen goldenen keine |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | ein Spieler schaltet PvP für sich mit `/pvp off` aus. Aus, nötig ist auch das Recht `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | ein Spieler schaltet PvP für sich mit `/pvpmode off` aus. Aus, nötig ist auch das Recht `ibeconomy.pvp.toggle` |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | Rezept des verzauberten goldenen Apfels: ein Apfel und 8 Goldblöcke. Im Spiel gibt es das nicht, darum ist es zuerst aus |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | Ereignisse: Airdrop; `maps` — Wo es läuft (1.6.0). [→](GUIDE.de.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | von selbst kommen; `false` — nur per Admin-Knopf und Befehl |
@@ -1481,14 +1483,14 @@ Jede Datei beginnt mit Erklärung und Beispielen auf Englisch und Russisch. In j
 | `events/contests.yml` | `list.<id>.type: wood` | | gefälltes Holz |
 | `events/contests.yml` | `list.<id>.type: mobs` | | getötete Mobs |
 | `events/contests.yml` | `list.<id>.type: harvest` | | geerntete reife Pflanzen |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Leiste oben; Preise für drei Plätze |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | Leiste oben; Preise für drei Plätze |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | Ereignisse: Boss; Spieler online, mindestens. [→](GUIDE.de.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | in welchen Arenen: `[all]` – in allen, `[pvp-1, pvp-2]` – in diesen, leer – nirgends |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | welcher Mob, wie viel Gesundheit, wie hart er schlägt, wie schnell er läuft und wie groß er ist |
 | `events/boss.yml` | `list.<id>.money` | `20000` | Geld für alle, nach Schaden geteilt |
 | `events/boss.yml` | `min-damage-percent` | `1` | wer weniger als diesen Prozentsatz Schaden macht, bekommt nichts |
 | `events/boss.yml` | `start-on` | `all` | `all` – in allen markierten gleichzeitig, `random` – jedes Mal in einer davon |
-| `events/boss.yml` | `no-pvp` | `true` | solange der Boss lebt, schlagen sich Spieler in der Arena nicht, damit sie zusammen kämpfen |
+| `events/boss.yml` | `no-pvp` | `false` | solange der Boss lebt, schlagen sich Spieler in der Arena nicht, damit sie zusammen kämpfen; `false` — sie dürfen es wie immer |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | Tricks: Blitze, wegstoßen, heranziehen, anzünden, vergiften, Diener rufen, Wut am Ende des Kampfes |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | alle wie viele Sekunden ein Trick kommt |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Todestruhe; Welche Arenen (1.6.0). [→](GUIDE.de.md#death-chest) |

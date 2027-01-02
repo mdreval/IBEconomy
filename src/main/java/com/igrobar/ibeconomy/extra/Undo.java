@@ -49,7 +49,7 @@ public final class Undo extends Feature {
                 type = TxType.SET;
             }
             if (currency == null) {
-                this.send(sender, "undo-unsupported", "%type%", tx.type());
+                this.send(sender, "undo-unsupported", "%type%", this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "tx-" + tx.type().toLowerCase(java.util.Locale.ROOT)));
                 return;
             }
             String actor = sender.getName();
@@ -57,7 +57,7 @@ public final class Undo extends Feature {
             if (type == TxType.PAY_OUT || type == TxType.PAY_IN) {
                 Rows.TxEntry other = this.storage().counterpart(entry, type == TxType.PAY_OUT ? "PAY_IN" : "PAY_OUT");
                 if (other == null) {
-                    this.send(sender, "undo-unsupported", "%type%", tx.type());
+                    this.send(sender, "undo-unsupported", "%type%", this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "tx-" + tx.type().toLowerCase(java.util.Locale.ROOT)));
                     return;
                 }
                 Rows.TxEntry incoming = type == TxType.PAY_IN ? entry : other;
@@ -80,7 +80,7 @@ public final class Undo extends Feature {
                 this.accounts().deposit(tx.uuid(), currency, tx.group(), tx.amount(), TxType.UNDO, actor, null, reason);
                 this.storage().setMeta("undo:" + id, actor);
             } else {
-                this.send(sender, "undo-unsupported", "%type%", tx.type());
+                this.send(sender, "undo-unsupported", "%type%", this.plugin.lang().raw(this.plugin.lang().languageOf(sender), "tx-" + tx.type().toLowerCase(java.util.Locale.ROOT)));
                 return;
             }
             this.send(sender, "undo-tx-done", "%id%", String.valueOf(id), "%amount%", currency.format(tx.amount()));

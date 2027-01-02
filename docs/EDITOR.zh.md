@@ -58,7 +58,7 @@
 | **出现点** | 点击 — 地图上的位置 | `[]` | `points` |
 | **进入后保护（秒）** | 0 到 600 | `5` | `protect-seconds` |
 | **离开需站立（秒）**<br>0 — 立即离开。战斗中永远不行 | 0 到 600 | `0` | `leave-seconds` |
-| **死亡保留物品**<br>关闭 — 物品归击杀者。 死于首领、怪物或坠落时仍保留 | 开或关 | `false` | `keep-items` |
+| **死亡保留物品**<br>关闭 — 任何死亡都会掉落物品：玩家、首领、怪物或坠落 | 开或关 | `false` | `keep-items` |
 | **死亡保留等级** | 开或关 | `true` | `keep-levels` |
 | **击杀回满生命** | 开或关 | `false` | `heal-on-kill` |
 | **最多玩家** | 0 到 1000 | `0` | `max-players` |
@@ -100,9 +100,9 @@
 | **启用** | 开或关 | `true` | `enabled` |
 | **在哪里生效**<br>没有地图则不生效 | 点击选择地图 | `[]` | `maps` |
 | **货币** | 从列表中选择货币 | `""` | `currency` |
-| **最低赌注** | 数字 | `0` | `min-stake` |
+| **最低赌注**<br>用于金钱决斗。0 （无赌注）始终可选 | 数字 | `0` | `min-stake` |
 | **最高赌注** | 数字 | `100000` | `max-stake` |
-| **初始赌注**<br>/duel 窗口最初显示的赌注 | 数字 | `1000` | `default-stake` |
+| **初始赌注**<br>/duel 窗口最初显示的赌注 | 数字 | `0` | `default-stake` |
 | **按钮步长**<br>每点一次“更多”或“更少”改变多少 | 数字 | `500` | `step` |
 | **上缴国库 %** | 0 到 100 | `5` | `tax-percent` |
 | **回应时间（秒）** | 10 到 3600 | `60` | `accept-seconds` |
@@ -114,6 +114,20 @@
 | **没有决斗场则用普通竞技场**<br>没有空闲的决斗场时在 PvP 竞技场进行 | 开或关 | `true` | `on-common-arena` |
 | **旁人不能插手**<br>在 PvP 竞技场里，决斗双方 只能互相伤害。别人伤不到他们， 他们也伤不到别人 | 开或关 | `true` | `protect` |
 | **允许同一地址**<br>关闭——同一地址的两个账号无法通过决斗转钱 | 开或关 | `false` | `allow-same-ip` |
+| **服务器装备决斗**<br>自己的物品保管后归还 | 开或关 | `true` | `modes.kit` |
+| **金钱决斗**<br>自己的装备，双方保留物品 | 开或关 | `true` | `modes.money` |
+| **全部押上决斗**<br>败者掉落全部物品 | 开或关 | `true` | `modes.all` |
+| **装备决斗胜利奖励**<br>由服务器支付，0 为无 | 数字 | `0` | `kit-reward` |
+| **每天最多奖励次数** | 0 到 10000 | `10` | `kit-reward-per-day` |
+| **持装备时允许的命令** | 点击——逐行编辑 | `[duel, duels, arena, arenas, msg, m, tell, w, r, reply]` | `kit-commands` |
+
+**决斗装备** (`plugins/IBEconomy/pvp/duel-kits.yml`): 穿好并摆放物品： 盔甲、副手、药水、食物。 决斗会原样发放， 你的物品仍归你。 [GUIDE](GUIDE.zh.md#duel-kits)
+
+**用鼠标改数量和物品。** 打开套装卡片，点击显示内容的书。窗口按格子显示套装：上面是护甲和副手，下面是快捷栏。
+
+- 点击物品：加 1。右键：减 1。按住 Shift：每次 16。减到 0 就从套装中移除。
+- 一格最多放 99 个，药水也可以。护甲和武器始终一件一格。
+- 点击下方自己背包里的物品：副本会加入套装，你的物品不变。
 
 <a id="combat"></a>
 ## 战斗模式
@@ -130,17 +144,43 @@
 | **战斗中禁止飞行** | 开或关 | `true` | `no-flight` |
 | **战斗中禁止鞘翅** | 开或关 | `false` | `no-elytra` |
 | **快捷栏上方显示时间** | 开或关 | `true` | `action-bar` |
-| **顶部显示对手生命** | 开或关 | `true` | `health-bar` |
+| **命中后显示对手生命** | 开或关 | `true` | `health-bar` |
+| **显示几秒** | 1 到 30 | `2` | `hit-seconds` |
+| **顶部血条显示对手生命** | 开或关 | `false` | `top-bar` |
 | **退出游戏即死亡** | 开或关 | `true` | `quit-is-death` |
+| **被玩家击杀必掉落**<br>即使世界开启 keepInventory。 不影响竞技场和决斗：它们有自己的规则 | 开或关 | `false` | `always-drop` |
 | **自定义击杀消息** | 开或关 | `true` | `kill-messages` |
 | **击杀消息文本**<br>%killer%, %victim%, %weapon%, %health% | 点击——逐行编辑 | `[{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | `messages` |
 | **新人保护（分钟）** | 0 到 100000 | `30` | `newbie-minutes` |
 | **附魔金苹果间隔（秒）** | 0 到 3600 | `20` | `cooldowns.enchanted-apple` |
 | **金苹果间隔（秒）** | 0 到 3600 | `0` | `cooldowns.golden-apple` |
 | **仅战斗和竞技场内生效** | 开或关 | `true` | `cooldowns.only-in-combat` |
+| **与首领战斗时也有间隔** | 开或关 | `false` | `cooldowns.at-boss` |
 | **附魔金苹果配方**<br>苹果加周围 8 个金块 | 开或关 | `false` | `enchanted-apple-recipe` |
-| **玩家可关闭 PvP：/pvp**<br>还需要权限 ibeconomy.pvp.toggle | 开或关 | `false` | `toggle.enabled` |
+| **玩家可关闭 PvP：/pvpmode**<br>还需要权限 ibeconomy.pvp.toggle | 开或关 | `false` | `toggle.enabled` |
 | **再次切换间隔（分钟）** | 0 到 100000 | `30` | `toggle.cooldown-minutes` |
+
+<a id="powerblocks"></a>
+## 强化方块
+
+文件: `plugins/IBEconomy/game/power-blocks.yml` → `blocks`
+
+这是列表：点击条目打开它的卡片，“添加”会新建一个。
+
+| 按钮 | 如何修改 | 初始值 | 文件中 |
+|---|---|---|---|
+| **名称** | 在聊天中输入 | `{t:pb-super-furnace}` | `name` |
+| **方块** | 点击下方自己背包里的物品 | `FURNACE` | `item` |
+| **速度倍数** | 1 到 100 | `3` | `speed` |
+| **产出倍数** | 1 到 16 | `2` | `luck` |
+| **燃料耐用倍数** | 1 到 100 | `3` | `fuel` |
+| **半径，区块** | 0 到 8 | `4` | `radius` |
+| **点击后工作，小时** | 1 到 100000 | `24` | `hours` |
+| **每位玩家的加载器** | 0 到 1000 | `2` | `loaders.per-player` |
+| **服务器上的加载器** | 0 到 10000 | `20` | `loaders.per-server` |
+| **幸运不翻倍的物品** | 点击——逐行编辑 | `[WET_SPONGE]` | `no-luck` |
+
+[GUIDE](GUIDE.zh.md#power-blocks)
 
 <a id="battle"></a>
 ## 战斗物品
@@ -330,7 +370,7 @@
 | **开始时间**<br>服务器时间：18:00 | 在聊天中输入 | `00:00` | `from` |
 | **结束时间**<br>服务器时间：22:00 | 在聊天中输入 | `23:59` | `to` |
 | **在哪个世界（可选）**<br>不选则在地图的所有世界 | 点击选择地图 | `[]` | `worlds` |
-| **顶部进度条**<br>屏幕上方显示血量或分数 | 开或关 | `true` | `boss-bar` |
+| **顶部进度条**<br>屏幕上方显示血量或分数 | 开或关 | `false` | `boss-bar` |
 | **进度条颜色** | 点击从列表中选择： `PINK` — 粉色; `BLUE` — 蓝色; `RED` — 红色; `GREEN` — 绿色; `YELLOW` — 黄色; `PURPLE` — 紫色; `WHITE` — 白色 | `YELLOW` | `bar-color` |
 | **获奖最低分**<br>分数不足者即使第一名也没有奖励 | 1 到 100000 | `1` | `min-score` |
 
@@ -348,21 +388,26 @@
 | 按钮 | 如何修改 | 初始值 | 文件中 |
 |---|---|---|---|
 | **名称** | 在聊天中输入 | `{t:bon-wither-king}` | `name` |
+| **名字颜色**<br>未选择则与名称中的颜色一致 | 点击从列表中选择 | — | `color` |
 | **图标** | 点击下方自己背包里的物品 | `WITHER_SKELETON_SKULL` | `icon` |
 | **启用** | 开或关 | `true` | `enabled` |
+| **等级**<br>显示在名字和血条颜色中。 强度单独设置 | 点击从列表中选择： `common` — 普通; `rare` — 稀有; `epic` — 史诗; `legendary` — 传说; `mythic` — 神话 | `mythic` | `tier` |
+| **出现几率**<br>每次随机出现一个首领。 数字翻倍则出现翻倍， 0 — 只能用立即开始按钮 | 0 到 1000 | `10` | `chance` |
 | **生物种类** | 点击从列表中选择： `ZOMBIE` — 僵尸; `HUSK` — 尸壳; `SKELETON` — 骷髅; `STRAY` — 流浪者; `WITHER_SKELETON` — 凋灵骷髅; `PIGLIN_BRUTE` — 猪灵蛮兵; `VINDICATOR` — 卫道士; `IRON_GOLEM` — 铁傀儡; `RAVAGER` — 劫掠兽; `BLAZE` — 烈焰人; `SPIDER` — 蜘蛛; `ZOGLIN` — 僵尸疣猪兽; `WARDEN` — 监守者 | `WITHER_SKELETON` | `mob` |
-| **生命值** | 1 到 1000000 | `600` | `health` |
-| **每击伤害** | 0 到 1000 | `9` | `damage` |
+| **生命值** | 1 到 1000000 | `2000` | `health` |
+| **每击伤害** | 0 到 1000 | `40` | `damage` |
 | **速度，僵尸为 0.23** | 0.05 到 1 | `0.28` | `speed` |
 | **体型，1 为正常** | 0.3 到 8 | `2` | `size` |
 | **发光** | 开或关 | `true` | `glow` |
-| **分钟** | 1 到 10000 | `10` | `minutes` |
-| **全体奖金（按伤害）**<br>公共奖池。造成一半伤害得一半奖金，名次奖励另外发放 | 数字 | `20000` | `money` |
+| **分钟** | 1 到 10000 | `12` | `minutes` |
+| **全体奖金（按伤害）**<br>公共奖池。造成一半伤害得一半奖金，名次奖励另外发放 | 数字 | `40000` | `money` |
 | **货币** | 从列表中选择货币 | `""` | `currency` |
-| **技能** | 打开，点击切换每一项： `lightning` — 闪电; `shockwave` — 击退; `pull` — 拉近; `fire` — 点燃; `poison` — 中毒; `minions` — 召唤随从; `rage` — 残血狂暴 | `[lightning, shockwave, minions, rage]` | `abilities` |
-| **技能间隔（秒）**<br>数字越小招式越频繁 | 3 到 600 | `10` | `ability-seconds` |
+| **技能** | 打开，点击切换每一项： `lightning` — 闪电; `shockwave` — 击退; `pull` — 拉近; `fire` — 点燃; `poison` — 中毒; `minions` — 召唤随从; `rage` — 残血狂暴; `leap` — 跳跃砸地; `dash` — 冲向玩家; `freeze` — 冰冻3秒; `blind` — 致盲4秒; `heal` — 自我治疗5%; `shield` — 护盾4秒; `fireballs` — 火球; `blink` — 出现在背后 | `[lightning, shockwave, fireballs, blink, shield, heal, minions, rage]` | `abilities` |
+| **技能间隔（秒）**<br>数字越小招式越频繁 | 3 到 600 | `8` | `ability-seconds` |
 | **随从种类** | 点击从列表中选择： `ZOMBIE` — 僵尸; `HUSK` — 尸壳; `SKELETON` — 骷髅; `STRAY` — 流浪者; `WITHER_SKELETON` — 凋灵骷髅; `PIGLIN_BRUTE` — 猪灵蛮兵; `VINDICATOR` — 卫道士; `IRON_GOLEM` — 铁傀儡; `RAVAGER` — 劫掠兽; `BLAZE` — 烈焰人; `SPIDER` — 蜘蛛; `ZOGLIN` — 僵尸疣猪兽; `WARDEN` — 监守者 | `SKELETON` | `minions.mob` |
 | **随从数量** | 0 到 20 | `3` | `minions.count` |
+| **手持物品**<br>仅外观，伤害不变 | 点击从列表中选择： `AIR`, `IRON_SWORD`, `IRON_AXE`, `MACE`… | `AIR` | `weapon` |
+| **前三名奖励**<br>[GUIDE](GUIDE.zh.md#boss-prizes) | 打开 | — | `prizes` |
 
 **通用设置**
 
@@ -378,7 +423,7 @@
 | **日期**<br>未选择则每天 | 打开，点击切换每一项： `MON` — 周一; `TUE` — 周二; `WED` — 周三; `THU` — 周四; `FRI` — 周五; `SAT` — 周六; `SUN` — 周日 | `[]` | `days` |
 | **开始时间**<br>服务器时间：18:00 | 在聊天中输入 | `00:00` | `from` |
 | **结束时间**<br>服务器时间：22:00 | 在聊天中输入 | `23:59` | `to` |
-| **期间玩家互不攻击** | 开或关 | `true` | `no-pvp` |
+| **期间玩家互不攻击** | 开或关 | `false` | `no-pvp` |
 | **顶部进度条**<br>屏幕上方显示血量或分数 | 开或关 | `true` | `boss-bar` |
 | **进度条颜色** | 点击从列表中选择： `PINK` — 粉色; `BLUE` — 蓝色; `RED` — 红色; `GREEN` — 绿色; `YELLOW` — 黄色; `PURPLE` — 紫色; `WHITE` — 白色 | `PURPLE` | `bar-color` |
 | **获奖最低伤害 %**<br>伤害不足者没有分成也没有奖品 | 0 到 100 | `1` | `min-damage-percent` |
@@ -388,7 +433,7 @@
 
 文件: `plugins/IBEconomy/events/contests.yml` → `prizes`
 
-Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `prizes`。[工作方式与示例](GUIDE.zh.md#boss-prizes)、[命令可用的词](GUIDE.zh.md#command-words)。
+Boss 的按钮相同，文件为 `plugins/IBEconomy/events/boss.yml` → `list.<id>.prizes`。[工作方式与示例](GUIDE.zh.md#boss-prizes)、[命令可用的词](GUIDE.zh.md#command-words)。
 
 文件中的条目，例如 `1`:
 

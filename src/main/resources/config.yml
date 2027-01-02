@@ -431,8 +431,8 @@ backups:
   # 1.6.0: держать копию файлов плагина в самой базе MySQL / keep a copy of the plugin's files in the MySQL database itself
   files-in-mysql: true
 
-# Меню админа (/ibeconomy menu): шаг ЛКМ/ПКМ, с Shift — ×10.
-# Admin menu (/ibeconomy menu): left/right click step, Shift — ×10.
+# Меню админа (/ibeconomy players): шаг ЛКМ/ПКМ, с Shift — ×10.
+# Admin menu (/ibeconomy players): left/right click step, Shift — ×10.
 admin-menu:
   step: 100
 
@@ -3398,7 +3398,7 @@ menu:
         color: "&d"
         symbol: "☰"
       players:
-        command: "ibeconomy menu"
+        command: "ibeconomy players"
         permission: ibeconomy.admin
         icon: PLAYER_HEAD
         color: "&b"

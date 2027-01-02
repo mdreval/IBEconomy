@@ -1,27 +1,27 @@
 # ============================================================================
 #  IB Economy 1.5.4 — инструменты 3×3 / 3×3 tools        (game/big-tools.yml)
 # ============================================================================
-#  Кирка или лопата, которая одним ударом ломает квадрат 3×3 вокруг блока, по которому бьёт игрок.
+#  Кирка или лопата, которая одним ударом ломает куб 3×3×3: квадрат вокруг блока, по которому бьёт игрок, и ещё два ряда вглубь.
 #
 #  Как получить: магазин Анархии (shops/server-shops.yml, строка tool: drill) или команда /ibtool give <игрок> <инструмент>.
 #
 #  Защита:
-#   • приваты — каждый из девяти блоков ломается обычной поломкой от имени игрока, поэтому WorldGuard, блоки-приваты и любой другой
+#   • приваты — каждый из 27 блоков ломается обычной поломкой от имени игрока, поэтому WorldGuard, блоки-приваты и любой другой
 #     плагин приватов сам разрешает или запрещает каждый блок; чужое не сломается, даже если центр снаружи привата;
 #   • шахты — внутри шахты (/ibmine) ломается только один блок (work-in-mines);
-#   • работы (/jobs) и деньги за руду — платят только за блок в центре, а не за девять;
+#   • работы (/jobs) и деньги за руду — платят только за блок в центре, а не за все 27;
 #   • сундуки, печки, таблички, спавнеры и другие блоки с содержимым, блок-приват и сердце клана не ломаются никогда;
 #   • прочность тратится за каждый сломанный блок, чары (Удача, Шёлковое касание) действуют на каждый.
 #
-#  A pickaxe or a shovel that breaks a 3×3 square around the block the player hits with one blow.
+#  A pickaxe or a shovel that breaks a 3×3×3 cube with one blow: the square around the block the player hits and two more rows deep.
 #
 #  How to get one: the Anarchy shop (shops/server-shops.yml, the line tool: drill) or /ibtool give <player> <tool>.
 #
 #  Protection:
-#   • claims — every one of the nine blocks is broken by an ordinary break made by the player, so WorldGuard, privat blocks and any
+#   • claims — every one of the 27 blocks is broken by an ordinary break made by the player, so WorldGuard, privat blocks and any
 #     other claim plugin allow or deny every block themselves; nothing of others breaks even when the centre is outside the claim;
 #   • mines — inside a mine (/ibmine) only one block breaks (work-in-mines);
-#   • jobs (/jobs) and ore money pay for the centre block only, not for nine;
+#   • jobs (/jobs) and ore money pay for the centre block only, not for all 27;
 #   • chests, furnaces, signs, spawners and other blocks with contents, a privat block and a clan heart never break;
 #   • durability is spent for every broken block, enchantments (Fortune, Silk Touch) work on every one.
 #
@@ -42,7 +42,7 @@ maps: []
 # Где не работает никогда. / Where it never works.
 disabled-maps: [hub, lobby, spawn]
 
-# true — 3×3 работает и внутри шахт (/ibmine): шахта будет кончаться в девять раз быстрее. / true — 3×3 works inside mines too: they run out nine times faster.
+# true — 3×3 работает и внутри шахт (/ibmine): шахта будет кончаться в 27 раз быстрее. / true — 3×3 works inside mines too: they run out 27 times faster.
 work-in-mines: false
 
 # true — на Shift ломается один блок (удобно рядом с постройкой). / true — sneaking breaks a single block (handy next to a build).
@@ -61,24 +61,69 @@ never-break:
   - "*_GLASS"
   - BEACON
 
-# Инструменты. name и lore — ваш текст или {t:ключ} из lang (на языке сервера). size: 3 — квадрат 3×3, 5 — 5×5.
-# Tools. name and lore — your text or {t:key} from lang (the server language). size: 3 — a 3×3 square, 5 — 5×5.
+# Инструменты. name и lore — ваш текст или {t:ключ} из lang (на языке сервера). size: 3 — квадрат 3×3, 5 — 5×5, 1 — один блок.
+# depth — сколько рядов вглубь: 3 — куб 3×3×3 (так и без этой строки), 1 — плоско, девять блоков.
+# modes — мультиинструмент: Shift+ПКМ превращает его в следующий из списка, чары и прочность остаются.
+# Tools. name and lore — your text or {t:key} from lang (the server language). size: 3 — a 3×3 square, 5 — 5×5, 1 — one block.
+# depth — how many rows deep: 3 — a 3×3×3 cube (the same without this line), 1 — flat, nine blocks.
+# modes — a multi-tool: Shift + right click turns it into the next one of the list, enchantments and durability stay.
 tools:
   drill:
     item: NETHERITE_PICKAXE
     name: "{t:bt-drill}"
     lore: ["{t:bt-lore}"]
     size: 3
+    depth: 3
     enchants: ["efficiency:5", "unbreaking:3", "fortune:3", "mending:1"]
   drill-silk:
     item: NETHERITE_PICKAXE
     name: "{t:bt-drill-silk}"
     lore: ["{t:bt-lore}"]
     size: 3
+    depth: 3
     enchants: ["efficiency:5", "unbreaking:3", "silk_touch:1", "mending:1"]
   excavator:
     item: NETHERITE_SHOVEL
     name: "{t:bt-excavator}"
     lore: ["{t:bt-lore}"]
     size: 3
+    depth: 3
     enchants: ["efficiency:5", "unbreaking:3", "mending:1"]
+  multi:
+    item: NETHERITE_PICKAXE
+    modes: [NETHERITE_PICKAXE, NETHERITE_SHOVEL, NETHERITE_AXE, NETHERITE_HOE]
+    name: "{t:bt-multi}"
+    lore: ["{t:bt-multi-lore}"]
+    size: 1
+    enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]
+  multi-3x3:
+    item: NETHERITE_PICKAXE
+    modes: [NETHERITE_PICKAXE, NETHERITE_SHOVEL, NETHERITE_AXE, NETHERITE_HOE]
+    name: "{t:bt-multi-3x3}"
+    lore: ["{t:bt-multi-3x3-lore}", "{t:bt-multi-lore}"]
+    size: 3
+    depth: 3
+    enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]
+  god-pickaxe:
+    item: NETHERITE_PICKAXE
+    name: "{t:bt-god-pickaxe}"
+    lore: ["{t:bt-god-lore}"]
+    size: 3
+    depth: 3
+    enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]
+  god-axe:
+    item: NETHERITE_AXE
+    name: "{t:bt-god-axe}"
+    lore: ["{t:bt-god-lore}"]
+    size: 3
+    depth: 3
+    enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]
+  god-shovel:
+    item: NETHERITE_SHOVEL
+    name: "{t:bt-god-shovel}"
+    lore: ["{t:bt-god-lore}"]
+    size: 3
+    depth: 3
+    enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]
+# 1.6.2: + multi, multi-3x3
+# 1.6.2: + god tools

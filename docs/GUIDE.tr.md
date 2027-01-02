@@ -43,7 +43,7 @@ Her ayar ve varsayılan değeri: <a href="CONFIG.tr.md"><b>yapılandırma kılav
 | **61. [Yeni oyuncu yolu](#newbie-path)** | [Menüler ve 9. yuvadaki saat fareyle](#editor-menus) · [Komut yerine pencereler](#windows) · [Bağış mağazası ve koruma bloğu mağazası fareyle](#editor-shops) · [Görevler, işler, ayrıcalıklar ve ödüller fareyle](#editor-rewards) | [Birkaç aynı merkez: haritayı kopyala](#editor-copy) · [Ayarlarda arama](#editor-search) · [Evin, madenin ya da kerestehanenin boyutunu değiştir](#editor-resize) |
 | **62. [Anarşiler arasında eşya taşıma](#item-transfer)** | [Örnek: baştan sona 4 Anarşi](#item-transfer-example) · [Eklentinin altın baltası: nasıl alınır](#golden-axe) | |
 | **63. [1.6.0'daki yenilikler: nereden başlamalı](#v160)** | [Önce haritaları işaretleyin](#work-maps) · [Düzenleyici, sayfa 2](#editor-page-2) · [Yeni pencerelerin kendi görünümü](#window-looks) | **73. [1.6.0: komutlar, izinler, yer tutucular, hologramlar ve köylüler](#v160-lists)** |
-| **64. [PvP arenaları](#pvp-arena)** | [Bir dakikada arena yapmak](#arena-make) · [Arenanın bütün düğmeleri](#arena-settings) · [Arena tablosu ve TAB](#arena-board) · [Sıralama, hologramlar ve heykeller](#arena-tops) | **65. [Bahisli düellolar](#duels)** |
+| **64. [PvP arenaları](#pvp-arena)** | [Bir dakikada arena yapmak](#arena-make) · [Arenanın bütün düğmeleri](#arena-settings) · [Arena tablosu ve TAB](#arena-board) · [Sıralama, hologramlar ve heykeller](#arena-tops) | **65. [Bahisli düellolar](#duels)** · [Üç düello](#duel-modes) · [Düello kitleri](#duel-kits) |
 | **66. [Savaş modu](#combat-mode)** | [DeluxeCombat yerine geçirmek](#replace-deluxecombat) | **72. [Tam yedek](#full-backup)** |
 | **67. [Olaylar: hava yardımı](#airdrop)** · **68. [Olaylar: gizli tüccar](#secret-trader)** | **69. [Olaylar: yarışmalar](#contests)** · **70. [Olaylar: boss](#boss)** · [Takvim: hava yardımı, tüccar, yarışmalar ve boss için aynı](#event-schedule) | **71. [Kurye](#courier)** |
 
@@ -1218,16 +1218,35 @@ Tam liste [README](README.tr.md#placeholders) içinde. Hepsi için kurallar:
 - `/history` (1.6.1): gelen para + işaretiyle yeşil, giden para − işaretiyle kırmızıdır. Alttaki huni neyin gösterileceğini seçer: transferler, banka, mağazalar, meslekler ve ödüller, oyunlar, yönetici, vergiler. Aynısı komutla: `/history shop`.
 - `/eco history <oyuncu>` her satırda `#id` gösterir — tık veya `/eco undo <id>` geri alır (bir ödeme gönderene döner).
 - `/eco stats 7` — türe göre oluşan ve kaldırılan para; web panelinde gün, hafta, ay ve yarım yıl grafikleri var.
-- `/ibe menu` — yönetici menüsü: oyuncular, bakiyeler, geçmiş, tek tıkla verme ve alma.
+- `/ibe players` — yönetici menüsü: oyuncular, bakiyeler, geçmiş, tek tıkla verme ve alma.
+
+Sohbette bir işlem tek satırdır: tarih, işaretli tutar, tür, kiminle, sonraki bakiye. Gerisi için üzerine gel: harita, not, numara. Altta: geri, ileri ve ne gösterileceği.
+
+**Para nereden geldi? `/eco audit` (1.6.2)**
+
+`/eco history` bir oyuncuyu, `/eco audit` herkesi birden gösterir. Yalnızca gösterir, hiçbir şeyi değiştirmez.
+
+```
+/eco audit                 # son bir günün tamamı
+/eco audit 7d admin        # adminlerin bir haftada verip aldıkları
+/eco audit 24h >100000     # yalnızca büyük tutarlar
+/eco audit top 7d          # sunucudan en çok alan
+/eco history Steve shop 2  # tek oyuncu; tür ve sayfa
+```
+
+<p align="center"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" alt="/eco audit: tüm oyuncuların son işlemleri" width="640"></a><br><sub>/eco audit: tüm oyuncuların son işlemleri</sub></p>
+
+<p align="center"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" alt="Sohbette /eco history ve filtreleri: mağazalar, transferler, banka, işler, oyunlar, admin, vergiler" width="800"></a><br><sub>Sohbette /eco history ve filtreleri: mağazalar, transferler, banka, işler, oyunlar, admin, vergiler</sub></p>
+
   - Tıklama başına miktar `admin-menu.step` (varsayılan 100): sol tık — ver, sağ tık — al, Shift ile — ×10.
   - **Harita** düğmesi (sağ alt, 1.4.4): dolarların ve diğer harita paralarının hangi haritada verilip alınacağı. Sol tık — sonraki harita, sağ tık — önceki; açıklama seçileni işaretler. Menüdeki bakiyeler o haritanındır.
   - Hub (`no-income-maps`) asla sunulmaz: oyuncu hubdaysa parası olan ilk harita seçilir. Yakutlar ve diğer genel para birimleri her haritada aynıdır.
-  - Örnek: oyuncu hubda ve Anarchy’de 1000$ gerekiyor → `/ibe menu` → kafası → «Anarchy» olana kadar **Harita** → dolarlara Shift + sol tık.
+  - Örnek: oyuncu hubda ve Anarchy’de 1000$ gerekiyor → `/ibe players` → kafası → «Anarchy» olana kadar **Harita** → dolarlara Shift + sol tık.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
 <a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="380"></a><br>
-<sub>/eco history — tıklayınca geri alır · /ibe menu</sub>
+<sub>/eco history — tıklayınca geri alır · /ibe players</sub>
 </p>
 
 <a id="backups"></a>
@@ -4005,7 +4024,7 @@ Eklentinin tam listeleri tek yerde.
 | `/bank [deposit\|withdraw <miktar\|all>\|upgrade\|info]` | | Banka; argümansız menüyü açar | `ibeconomy.bank` |
 | `/exchange <kaynak> <hedef> <miktar> [harita]` | `convert` | Para birimi değiştir | `ibeconomy.exchange` |
 | `/payrequest <oyuncu> <miktar> [para birimi]` | `requestmoney` | Ödeme iste (tıklanabilir Öde / Reddet) | `ibeconomy.payrequest` |
-| `/history [para birimi] [sayfa] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
+| `/history [para birimi] [sayfa] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Ortak hesaplar: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Ek para biriminin komutu (dosyasında ayarlanır) | `ibeconomy.balance` |
 | `/withdraw <miktar> [para birimi] <oyuncu>` | | Kişiye özel çek: yalnızca o oyuncu bozdurabilir | `ibeconomy.banknote.personal` |
@@ -4070,11 +4089,15 @@ Eklentinin tam listeleri tek yerde.
 | `/arena [id]` (1.6.0) | | arenalar penceresi; `/arena pvp-1` — doğrudan buna | `ibeconomy.arena` |
 | `/arena leave` (1.6.0) | | arenadan çık | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` (1.6.0) | | arena dövüşçüleri sıralaması | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | | `/arena` ile aynı: arenalar penceresi; `/pvp pvp-1` — doğrudan buna, `/pvp leave` — çıkış | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` (1.6.0) | | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | sunucu kitiyle düello: kendi eşyaların saklanır ve geri gelir | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | kendi eşyalarınla parasına düello, envanter ikinizde de kalır | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | her şeyine düello: bahis ve kaybedenin tüm envanteri | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` (1.6.0) | | meydan okumayı kabul et, reddet | `ibeconomy.duel` |
 | `/duel test [arena]` (1.6.0) | | yönetici düello arenasını tek başına dener: noktalar ve tablo, bahissiz; çıkış: `/arena leave` | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
+| `/pvpmode` (1.6.0) | | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` (1.6.0) | | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
 | `/mapevents` (1.6.0) | | harita olayları: şimdi ne var, sıradaki ne zaman | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | olayı başlat ya da durdur | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | yere ışınlanma, yaklaşık 10 blok yakınına | `ibeconomy.mapevents.admin` |
@@ -4099,7 +4122,9 @@ Eklentinin tam listeleri tek yerde.
 |---|---|
 | `/eco give\|take\|set <oyuncu> <miktar> [para birimi] [harita]` | Bakiyeyi değiştir. Bağış mağazaları için `order:<id>` ekle: aynı sipariş asla iki kez teslim edilmez |
 | `/eco reset <oyuncu> [para birimi] [harita]` | Başlangıç bakiyesine döndür |
-| `/eco history <oyuncu> [sayfa] [para birimi]` | İşlem geçmişi |
+| `/eco history <oyuncu> [pay\|bank\|shop\|earn\|game\|admin] [sayfa] [para birimi]` | İşlem geçmişi |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | **Tüm oyuncuların** son işlemleri: süreye, türe (`pay` `bank` `shop` `earn` `game` `admin` `other`) ve tutara göre. Tıklama oyuncunun geçmişini açar |
+| `/eco audit top [24h] [currency]` (1.6.2) | Sunucudan en çok para alanlar |
 | `/rubies give\|take\|set <oyuncu> <miktar>` | Ek para birimi için aynısı |
 | `/ibeconomy reload` | Yapılandırmayı, para birimlerini ve metinleri yeniden yükle |
 | `/ibeconomy info` · `currencies` · `groups` | Durum, para birimi listesi, harita listesi |
@@ -4111,7 +4136,8 @@ Eklentinin tam listeleri tek yerde.
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Kontrat veya canlı müzayede başlat/durdur; başarımları sıfırla |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Ayarları denetle; ekonomi raporu; mağaza aktar |
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
-| `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner; harita düğmesi dolarların nereye gideceğini seçer (asla hub değil) |
+| `/ibeconomy players` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner; harita düğmesi dolarların nereye gideceğini seçer (asla hub değil) |
+| `/ibeconomy menu` (1.6.2) | Bulunduğunuz haritanın menüsünü açar, `/ibm` ile aynı |
 | `/ibeconomy update` | Yeni sürümü hemen kontrol et |
 | `/ibeconomy welcome [oyuncu]` | Giriş karşılamasını göster |
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
@@ -4173,6 +4199,7 @@ Eklentinin tam listeleri tek yerde.
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` ve para birimi komutlarının yönetici alt komutları |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` ve yukarıdaki her şey |
 | `ibeconomy.protection.alerts` | op | Koruma uyarılarını al |
 | `ibeconomy.protection.bypass` | kimse | Asla otomatik dondurulmaz |
@@ -4245,8 +4272,8 @@ Eklentinin tam listeleri tek yerde.
 | `ibeconomy.arena` | herkes | arenalar: giriş, çıkış, sıralama |
 | `ibeconomy.arena.bypass` | hiç kimse | kapalı arenaya girişsiz girmek |
 | `ibeconomy.duel` | herkes | bahisli düellolar |
-| `ibeconomy.pvp` | herkes | `/pvp`: savaş ve yeni oyuncu koruması |
-| `ibeconomy.pvp.toggle` | hiç kimse | `/pvp on` ve `/pvp off`, `toggle.enabled` da gerekir |
+| `ibeconomy.pvp` | herkes | `/pvpmode`: savaş ve yeni oyuncu koruması |
+| `ibeconomy.pvp.toggle` | hiç kimse | `/pvpmode on` ve `/pvpmode off`, `toggle.enabled` da gerekir |
 | `ibeconomy.combat.bypass` | yöneticiler | komutlar savaşta da çalışır |
 | `ibeconomy.mapevents` | herkes | olaylar penceresi |
 | `ibeconomy.mapevents.admin` | yöneticiler | `/mapevents start`, `stop` ve `tp`, sohbetteki ışınlanma düğmesi |
@@ -5241,11 +5268,12 @@ Komutu kopyalayın, adı ve sayıları değiştirin. Yönetici komutları OP vey
 /arena top week               # arena dövüşçüleri sıralaması
 /duel Steve 5000              # düellolar: pencere ya da doğrudan meydan okuma
 /duel accept                  # meydan okumayı kabul et, reddet
-/pvp                          # yönetici düello arenasını tek başına dener: noktalar ve tablo, bahissiz; çıkış: /arena leave
-/mapevents                    # PvP'yi kendiniz için kapatıp açmak
-/mapevents start boss all     # harita olayları: şimdi ne var, sıradaki ne zaman
-/contest                      # olayı başlat ya da durdur
-/courier                      # süren yarışma ve puanınız
+/pvp                          # /arena ile aynı: arenalar penceresi; /pvp pvp-1 — doğrudan buna, /pvp leave — çıkış
+/pvpmode                      # savaşta mısınız, yeni oyuncu koruması
+/mapevents                    # harita olayları: şimdi ne var, sıradaki ne zaman
+/mapevents start boss all     # olayı başlat ya da durdur
+/contest                      # süren yarışma ve puanınız
+/courier                      # paket al
 ```
 
 **Banka ve krediler**
@@ -5405,7 +5433,7 @@ Komutu kopyalayın, adı ve sayıları değiştirin. Yönetici komutları OP vey
 **Oyuncuların parası**
 
 ```
-/ibe menu                               # oyuncular ve bakiyeler fareyle
+/ibe players                             # oyuncular ve bakiyeler fareyle
 /eco give Steve 1000                    # para ver
 /eco give Steve 50 rubies               # başka para birimi ver
 /eco give Steve 1000 dollars anarchy    # belirli bir haritada para ver
@@ -5572,7 +5600,8 @@ Eklentinin bütün komutları. Diğer adlar da aynı işi yapar. `rubies`, herha
 | `/phome` | `/privathome` | — | `ibeconomy.privat.home` |
 | `/privat` | `/privates` | `info` `list` `add` `remove` `view` `toggle` `shop` `home` `sethome` `repair` `upgrade` `shield` `hide` `holo` `effects` `menu` `clan` `give` `delete` `cleanup` | `ibeconomy.privat` |
 | `/promo` | `/promocode` | — | `ibeconomy.promo` |
-| `/pvp` | — | `on` `off` | `ibeconomy.pvp` |
+| `/pvp` | — | `leave` `top` | `ibeconomy.arena` |
+| `/pvpmode` | — | `on` `off` | `ibeconomy.pvp` |
 | `/quests` | `/tasks` | — | `ibeconomy.quests` |
 | `/ranks` | `/privileges` | `my` `prefix` `removeprefix` `removejoin` | `ibeconomy.ranks` |
 | `/realty` | `/estate` `/houses` | `list` `buy` `rent` `extend` `my` `info` `sell` `tp` `add` `remove` `free` `cleanup` | `ibeconomy.realty` |
@@ -5695,8 +5724,8 @@ Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını verme
 | `ibeconomy.arena` | arenalar: giriş, çıkış, sıralama |
 | `ibeconomy.arena.bypass` | kapalı arenaya girişsiz girmek |
 | `ibeconomy.duel` | bahisli düellolar |
-| `ibeconomy.pvp` | `/pvp`: savaş ve yeni oyuncu koruması |
-| `ibeconomy.pvp.toggle` | `/pvp on` ve `/pvp off`, `toggle.enabled` da gerekir |
+| `ibeconomy.pvp` | `/pvpmode`: savaş ve yeni oyuncu koruması |
+| `ibeconomy.pvp.toggle` | `/pvpmode on` ve `/pvpmode off`, `toggle.enabled` da gerekir |
 | `ibeconomy.combat.bypass` | komutlar savaşta da çalışır |
 | `ibeconomy.mapevents` | olaylar penceresi |
 | `ibeconomy.mapevents.admin` | `/mapevents start`, `stop` ve `tp`, sohbetteki ışınlanma düğmesi |
@@ -5720,6 +5749,7 @@ Sıradan oyuncularda gereken her şey zaten var. İzinler daha fazlasını verme
 | `ibeconomy.pay.all` | `/pay * <amount>` |
 | `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
 | `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.eco.audit` | `/eco audit` (1.6.2) |
 | `ibeconomy.protection.alerts` | Koruma uyarılarını al |
 | `ibeconomy.eco.undo` | `/eco undo <id>` |
 | `ibeconomy.eco.stats` | `/eco stats [days]` |
@@ -5998,15 +6028,103 @@ Pencerede sol tık alır, sağ tık bir adet satar, Shift + sağ hepsini satar. 
 <a id="big-tools"></a>
 ### 3×3 aletler
 
-Tek vuruşta 3×3 kıran kazma ya da kürek. Anarşi mağazasında satılır ya da kendin ver:
+Tek vuruşta 3×3×3 küp, 27 blok kıran (3 yükseklik, 3 genişlik, 3 derinlik) kazma ya da kürek. Anarşi mağazasında satılır ya da kendin ver:
 
 ```
 /ibtool give Steve drill
 ```
 
-Korumalı alanlar güvende: dokuz bloğun her biri oyuncu adına normal şekilde kırılır, bu yüzden WorldGuard, koruma blokları ve diğer eklentiler her bloğa ayrı karar verir. Sandıklar, kafesler, tabelalar ve klan kalpleri asla kırılmaz. Madende ve kerestede tek blok kırılır, Shift ile de öyle. İşler dokuz değil bir blok için öder. Nerede çalışacağı: `game/big-tools.yml` içindeki `maps` ve `disabled-maps`.
+Korumalı alanlar güvende: 27 bloğun her biri oyuncu adına normal şekilde kırılır, bu yüzden WorldGuard, koruma blokları ve diğer eklentiler her bloğa ayrı karar verir. Sandıklar, kafesler, tabelalar ve klan kalpleri asla kırılmaz. Madende ve kerestede tek blok kırılır, Shift ile de öyle. İşler 27 değil bir blok için öder. Nerede çalışacağı: `game/big-tools.yml` içindeki `maps` ve `disabled-maps`.
 
 <p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="3×3 aletler" width="800"></a><br><sub>3×3 aletler</sub></p>
+
+<a id="multi-tools"></a>
+#### Çoklu aletler (1.6.2)
+
+Tek eşyada kazma, kürek, balta ve çapa: **Shift + sağ tık** onu bir sonrakine çevirir, büyüler ve dayanıklılık kalır. Verimlilik X, Kırılmazlık V, Servet III. İki tane var: normal ve 3×3. Dükkânda resim her saniye değişir.
+
+<p align="center"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" alt="3×3 çoklu alet: dört alet bir arada" width="640"></a><br><sub>3×3 çoklu alet: dört alet bir arada</sub></p>
+
+```
+/ibtool give Steve multi
+/ibtool give Steve multi-3x3
+```
+
+Anarşi dükkânında satılır: ekipmanda aletler arasında ve 3×3 aletlerde. Fiyatlar `shops/server-shops.yml`, büyüler ve alet listesi (`modes`) `game/big-tools.yml` içinde. Güncellemede kendiliğinden eklenir; değiştirdiğin dükkân satırları olduğu gibi kalır.
+
+<a id="special-goods"></a>
+### Rünler, totemler ve özel ürünler (1.6.2)
+
+Anarşi dükkânında ekipmana silahlardan sonra iki yeni sekme, zırha ise dört kırılmaz kalkan geldi.
+
+<p align="center"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" alt="Anarşi mağazasında ekipman: kalkanlar, rünler ve totemler, özel ürünler" width="800"></a><br><sub>Anarşi mağazasında ekipman: kalkanlar, rünler ve totemler, özel ürünler</sub></p>
+
+**Rünler, totemler ve kalkanlar** ikinci elde durdukça çalışır; ne verdikleri üzerlerinde oyuncunun oyun dilinde yazar. Totem yine bir kez ölümden kurtarır ve o zaman tükenir.
+
+| Ad | Ne verir | Yakut |
+|---|---|---|
+| Güç rünü | +30% hasar, −30% hız | 139 |
+| Direnç rünü | +1 savrulma direnci, +10% hız, +10% hasar, −4 can | 179 |
+| Hız rünü | +6 can, +20% hız, +20% saldırı hızı, −15% hasar | 79 |
+| Emilim rünü | −50% can, +20% hız, +50% hasar | 479 |
+| Göksel rün | +4 can, +120% saldırı hızı | 479 |
+| Tamamlayıcı rün | +20 can, +20% hasar | 479 |
+| Şans rünü | +1 şans, +2 can | 199 |
+| Totem - sağlam can I | +4 can | 49 |
+| Totem - sağlam can II | +20 can | 119 |
+| Totem - güç | +4 hasar, −4 can | 79 |
+| Totem - sağlamlaştırma | +10% hız, +4 zırh, +4 zırh sertliği | 99 |
+| Totem - hız | +6 can, +20% hız, +20% saldırı hızı, −15% hasar | 99 |
+| Totem - dev | +30% hasar, −30% hız | 119 |
+| Totem - denge | +4 can, +8% hız, +8% hasar | 119 |
+| Kırılmaz kalkan | — | 79 |
+| Kırılmaz kalkan - sağlam can | +10 can | 179 |
+| Kırılmaz kalkan - güç | +20% hasar | 239 |
+| Kırılmaz kalkan - avcı | +10% hız, +10% saldırı hızı, −2 zırh | 199 |
+
+**Özel**: kırılmaz netherit zırh ve elitra, gezginin zırhı, 3×3×3 kıran ilahi aletler, farm kılıcı, delicinin parçası (ikinci elden iki kat hızlı kazar), yay, arbalet, üç dişli mızrak, mızrak (mızrağı olan sürümlerde) ve kendi kendine yanan TNT. Güçlü TNT %10 şansla obsidyeni kırar. Korunan alanlar güvende: TNT yasak olan yerde konmaz ve patlamaz.
+
+```
+/ibtool give Steve god-pickaxe
+```
+
+**Özellikli kendi eşyan** `shops/server-shops.yml` içinde: nerede çalışır (`offhand`, `hand`, `head`, `chest`, `legs`, `feet`), ne ve ne kadar.
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+my-rune: {item: AMETHYST_SHARD, item-name: "&eMy rune", attributes: ["offhand attack_damage +10%", "offhand max_health +4"], shine: true, max-stack: 1, price: 100, currency: rubies}
+```
+
+<a id="power-blocks"></a>
+### Geliştirilmiş bloklar (1.6.2)
+
+Anarşi dükkânında, "Geliştirilmiş bloklar" kategorisinde satılır. Bloğu koy ve normal gibi kullan; kazmayla kırılınca aynı özelliklerle düşer. Patlama onu içindekilerle birlikte bütün olarak söker.
+
+<p align="center"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" alt="Geliştirilmiş bloklar: mağazadaki kategori, chunk yükleyici ve süper fırın" width="800"></a><br><sub>Geliştirilmiş bloklar: mağazadaki kategori, chunk yükleyici ve süper fırın</sub></p>
+
+| Blok | Ne yapar | Yakut |
+|---|---|---|
+| Verimli fırın | Normal fırından 3 kat hızlı çalışır! | 12 |
+| Şans fırını | Koyduğunun 2 katını eritir (32 cevher = 64 külçe) | 29 |
+| Tasarruflu fırın | Yakıt normal fırından 3 kat uzun dayanır | 9 |
+| Kombo fırın | 2 fırının özelliklerini taşır: Verimli + Şans | 39 |
+| Süper fırın | Üç fırının da özelliklerini taşır: Verimli + Şans + Tasarruflu | 44 |
+| Verimli simya standı | Normal simya standından 3 kat hızlı çalışır! | 13 |
+| Tasarruflu simya standı | Normalden 3 kat az yakıt harcar | 11 |
+| Kombo simya standı | İki standın da özelliklerini taşır: Verimli + Tasarruflu | 19 |
+| Kırılmaz örs | Bu örs kullanıldıkça asla kırılmaz | 9 |
+| Chunk yükleyici | Yakında olmasan bile chunk'ları yüklü tutar! | 1299 |
+
+**Chunk yükleyici** çevresinde 4 chunk'ı yüklü tutar (toplam 81), yeniden başlatmadan sonra da: yakında kimse yokken huniler, fırınlar ve kızıltaş çalışır. 24 saatte bir sağ tıkla; bitmesine bir saat kala sahibine mesaj gelir. Bir oyuncunun 2 yükleyicisi olabilir, tüm sunucuda 20 tanesi çalışır: çok yükleyici sunucuyu yavaşlatır. Bitkiler yalnızca oyuncuların yakınında büyür ve yaratıklar orada çıkar, Minecraft böyle çalışır.
+
+Kendin vermek için:
+
+```
+/ibtool give Steve super-furnace
+/ibtool give Steve chunk-loader
+```
+
+Hız, şans, yakıt, yarıçap ve sınırlar: `/ibe editor` → sayfa 2 → "Geliştirilmiş bloklar" ya da `game/power-blocks.yml`. Şans ıslak süngeri çoğaltmaz (`no-luck`), yoksa sonsuz kopyalanabilirdi.
 
 <a id="map-menus"></a>
 ### Harita menüleri
@@ -6600,10 +6718,12 @@ CMI sürümündeki izinden emin değil misin? Oyunda: `/cmi checkperm hat`. Araz
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | düello galibiyetleri: `day`, `week`, `wipe`, `all`; düello sıralamasındaki yer |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | oyuncu savaşta mı (`true`/`false`), kaç saniye, kiminle |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | oyuncu düelloda mı, rakip, canı, bahis, süre |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | düello türü ve kit |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | kazanılan ve kaybedilen düellolar |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | şimdi ne var ve sıradaki ne zaman; `trader`, `contest`, `boss`, `deathchest` için de aynı |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | yarışma: puan, yer, ilk üç |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss: adı, canı, tam canı, hasarınız |
+| `%ibeco_boss_tier%` (1.6.2) | boss seviyesi |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | en çok hasar verenler |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | kurye: alıcıya metre, süre, bugün kalan paket |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | oyuncunun iş sayısı, izin verilen, seviye toplamı, sunucudaki çalışan |
@@ -6926,7 +7046,7 @@ Güncellemeden sonra yeniliklerin hiçbiri kendiliğinden açılmaz: önce harit
 |---|---|---|
 | **[PvP arenaları](#pvp-arena)** | `/arena` | yuvarlak ya da dikdörtgen arena, görünmez çit, kendi kuralları, öldürme ödülü, tablo ve sıralama |
 | **[Bahisli düellolar](#duels)** | `/duel` | bir oyuncu diğerine meydan okur, kazanan bütün parayı alır |
-| **[Savaş modu](#combat-mode)** | `/pvp` | vuruştan sonra komutla kaçılmaz, oyundan çıkan ölür |
+| **[Savaş modu](#combat-mode)** | `/pvpmode` | vuruştan sonra komutla kaçılmaz, oyundan çıkan ölür |
 | **[Hava yardımı](#airdrop)** | `/mapevents` | gökten eşya dolu bir sandık düşer, koordinatlar sohbette |
 | **[Gizli tüccar](#secret-trader)** | `/mapevents` | kısa süre için nadir eşyalarla gelir |
 | **[Yarışmalar](#contests)** | `/contest` | kim daha çok balık tutar, kazar, keser |
@@ -7023,7 +7143,7 @@ Dosyada `game/windows.yml`. Boş `title`, her oyuncunun kendi dilinde gördüğ�
 <a id="pvp-arena"></a>
 ## 64. PvP arenaları: `/arena` (1.6.0)
 
-Herkesin herkesle dövüştüğü yer. Arenanın kendi kuralları vardır: sizi bir oyuncu öldürürse eşyalarınız düşer ve kazananın olur, seviyeler kalır, öldürme için para verilir. Boss, moblar veya düşme öldürürse eşyalar her zaman sizde kalır. Kimse yanlışlıkla girip çıkamaz.
+Herkesin herkesle dövüştüğü yer. Her ölümde, oyuncu, boss, yaratık ya da düşme, eşyalar düşer ve toplayanın olur; seviyeler kalır, öldürme için para ödenir. Kimse yanlışlıkla girip çıkamaz.
 
 <p align="center"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" alt="PvP arenası: kubbeli görünmez çit, giriş ve çıkış köylüleri, skor tablosu ve sıralama" width="800"></a><br><sub>PvP arenası: kubbeli görünmez çit, giriş ve çıkış köylüleri, skor tablosu ve sıralama</sub></p>
 
@@ -7091,7 +7211,7 @@ Listede arenaya tıklamak kartını açar. İçeride dövüşülürken bile iste
 |---|---|
 | Çit var mı, görünmüyor | Arenayı açın → **Sınırı göster**. Ya da `/gamemode creative` yazın, ana elinize bir bariyer (`/minecraft:give @s barrier`) alın ve yaklaşın: görünmez bloklar görünür |
 | Oyuncular üstten çıkıyor | **Arenayı çevir** düğmesine tıklayın. **Çitin tavanı** düğmesi de oradadır: düz ya da kubbe. Arena çok mu alçak? Yeri ikinci noktayı daha yukarıda seçerek yeniden işaretleyin |
-| Oyuncular birbirine vuramıyor | Girişten sonraki ilk 5 saniye koruma vardır. Boss yaşarken herkes yalnızca onunla dövüşür: bossun ortak ayarlarında `no-pvp` |
+| Oyuncular birbirine vuramıyor | Girişten sonraki ilk 5 saniye koruma vardır. Boss yaşarken herkes yalnızca onunla dövüşür: bossun ortak ayarlarında `no-pvp: true` |
 | Boss ya da ölüm sandığı gelmiyor | Yalnızca PvP arenalarına gelirler, düello arenalarına gelmezler. Hangi arenaların işaretli olduğuna ve dünyanın zorluğuna bakın: barışçılda mob yoktur |
 
 <a id="arena-board"></a>
@@ -7100,6 +7220,8 @@ Listede arenaya tıklamak kartını açar. İçeride dövüşülürken bile iste
 Tablo oyuncu girince çıkar, ayrılınca kaybolur: önceki kendiliğinden döner. TAB varsa bu sürede yerini bizimkine bırakır. Hiçbir ayar gerekmez.
 
 Satırlar, başlık ve düello için ayrı görünüm “PvP ve düello arenaları” → “Genel ayarlar” içinde ya da dosyada değişir. Altta `server-site` adresi durur.
+
+**Düello tablosu (1.6.2):** rakip ve kalpleri, senin ve onun pingi, bahis ve bitmesine ne kadar kaldığı. Satırlar: `board.duel-lines`; yeni değerler: `%enemy_hearts%`, `%ping%`, `%enemy_ping%`.
 
 ```yaml
 # plugins/IBEconomy/pvp/arenas.yml
@@ -7168,7 +7290,7 @@ Hepsi fareyle de olur: `/ibe editor` → “Hologram ya da düğme koy”, “T�
 <a id="duels"></a>
 ## 65. Bahisli düellolar: `/duel` (1.6.0)
 
-Bir oyuncu başka bir oyuncuya meydan okur ve bahsi söyler. İkisi de kabul eder, para ikisinden alınır, kazanan hepsini alır.
+Bir oyuncu diğerine meydan okur ve **üç düellodan** birini seçer: sunucu kitleriyle, parasına ya da her şeyine. İkisi de kabul eder, bahisler ikisinden de alınır, kazanan bankayı alır. Bahis 0 da olabilir.
 
 <p align="center"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" alt="Düellolar: kubbe altında arena, köylü, dövüşün başlangıcı, skor tablosu ve pencere" width="800"></a><br><sub>Düellolar: kubbe altında arena, köylü, dövüşün başlangıcı, skor tablosu ve pencere</sub></p>
 
@@ -7178,7 +7300,7 @@ Düello süresi `max-minutes`: başta 5, `0` — biri kazanana kadar, tabloda da
 
 **Nasıl olur**
 
-1. `/duel` bir pencere açar: bahis altta, oyuncu kafaları üstte. Kafaya tıklamak meydan okumaktır. Daha hızlısı: `/duel Steve 5000`.
+1. `/duel` oyuncu kafalarının olduğu bir pencere açar. Bir kafaya tıklayın ve üç düellodan birini seçin; bahis de orada ayarlanır, `0` bahissiz demektir. Daha hızlısı: `/duel Steve para 5000`.
 2. Rakip sohbette “kabul” ve “ret” düğmelerini görür. 60 saniyesi vardır. Komutla da olur: `/duel accept` ya da `/duel deny`.
 3. İkisi de düello arenasına götürülür, 5 saniye geri sayım ve dövüş başlar.
 4. Kazanan parayı alır, ikisi de durdukları yere döner.
@@ -7197,7 +7319,7 @@ Düello süresi `max-minutes`: başta 5, `0` — biri kazanana kadar, tabloda da
 2. “Bahisli düello” → “Nerede çalışır” → haritayı işaretleyin.
 3. Köylü koyun: “Köylü: düello”. Şart değil, `/duel` onsuz da çalışır.
 
-Düello arenası yoksa çift, sıradan PvP arenasında diğerlerinin arasında dövüşür. İstemiyorsanız “Düello arenası yoksa normalde” ayarını kapatın. Kaybedenin eşyaları düşer: kazananın toplamak için 10 saniyesi (`return-seconds`) vardır, sonra geri döner; daha erken: “Çıkış” köylüsü veya `/arena leave`. Eşyalar düşmesin isterseniz arenada “Ölünce eşyalar kalır” ayarını açın.
+Düello arenası yoksa çift, normal PvP arenasında diğerlerinin arasında dövüşür. İstemiyor musun? `on-common-arena` ayarını kapat.
 
 ```yaml
 # plugins/IBEconomy/pvp/duels.yml
@@ -7206,6 +7328,9 @@ currency: ""            # boş — haritanın parası, rubies de olur
 min-stake: 0
 max-stake: 100000
 tax-percent: 5          # hazineye giden pay
+modes: {kit: true, money: true, all: true}
+kit-reward: 0
+kit-reward-per-day: 10
 accept-seconds: 60
 start-seconds: 5
 max-minutes: 5
@@ -7216,10 +7341,82 @@ protect: true           # yabancılar düellocuları yaralayamaz; false — yara
 
 Her düğme ve her ayar: [EDITOR](EDITOR.tr.md#duels).
 
+<a id="duel-modes"></a>
+### Üç tür düello (1.6.2)
+
+<p align="center"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" alt="Üç düello türü ve dövüş tablosu" width="800"></a><br><sub>Üç düello türü ve dövüş tablosu</sub></p>
+
+| Düello | Neyle dövüşülür | Kaybeden ne kaybeder |
+|---|---|---|
+| **Sunucu kitleriyle** | ikisi de aynı kiti alır; kendi eşyaları saklanır ve dövüşten sonra geri gelir | yalnızca bahsi |
+| **Parasına** | kendi eşyaları; envanter ikisinde de kalır | bahsi ve dövüşte harcadıklarını: elma, iksir, ok |
+| **Her şeyine** | kendi eşyaları | bahsi ve tüm envanteri: yere düşer, kazanan toplar |
+
+Rakibi `/duel` penceresinden, düello köylüsünden ya da hologramdan seç (`/ibholo set <hologram> click duel`), üç düellonun penceresi açılır. Komutla daha hızlıdır, `Tab` her kelimeyi oyuncunun dilinde önerir:
+
+```
+/duel Steve                      # üç düellodan birini seç
+/duel Steve kitler kılıççı       # sunucu kiti, bahissiz
+/duel Steve kitler kılıççı 1000  # aynı kit ve kişi başı 1000
+/duel Steve para 1000            # kendi eşyaları, ikisinde de kalır
+/duel Steve hepsi 1000           # para ve tüm envanter
+/duel Steve hepsi 0              # yalnızca envanter, parasız
+```
+
+- `kit`, `money` ve `all` kelimeleri her dilde çalışır.
+- **Dövüş sırasında oyundan çıkan kaybeder.** Zafer ve bahisler rakibe gider. Kitli ve parasına düelloda çıkanın envanteri onda kalır, her şeyine düelloda yere düşer.
+- Her şeyine düelloda kazananın eşyaları toplamak için 10 saniyesi (`return-seconds`) var, sonra geri döner.
+- Düellolardan biri gereksiz mi? `/ibe editor` → 2. sayfa → düellolar: kapat. Tek tür kalırsa seçim penceresi çıkmaz.
+- Arenanın eşyaları koruyan düğmesi normal dövüşler içindir: düellonun kendi kuralı var.
+
+<a id="duel-kits"></a>
+### Düello kitleri: hazır ve kendi kitlerin (1.6.2)
+
+Beş kit hazır: **Kılıççı**, **Baltacı** (kalkan ve arbalet), **Okçu**, **İksirler** (güç, hız, şifa) ve **Netherit** (totemler ve büyülü elmalar). Kit yalnızca dövüş sırasında vardır: atılamaz, sandığa konamaz, satılamaz ve dövüş bitince kaybolur. Kendi eşyaların, tecrüben ve etkilerin geri gelir, sunucu dövüşün ortasında çökse bile. Her hazır kitte fırlatılabilir Güç II, Hız II ve Ateşe Dayanıklılık iksirleri (bir yuvada 99'ar adet) ve 3 yığın ender incisi (48) vardır.
+
+**Kendi kitini yap**
+
+1. Eşyaları envanterine dövüşte olması gerektiği gibi yerleştir: zırh giyili, kalkan ya da totem ikinci elde, kılıç, iksir ve yemek yerinde.
+2. `/ibe editor` → 2. sayfa → düellolar → "Düello kitleri". Hazır bir kite tıkla ya da yenisini ekle.
+3. "Envanterimi kit olarak kaydet" düğmesine **Shift+tık**. Eşyaların sende kalır.
+4. Adı, simgeyi ve istersen tüm dövüş boyunca etkileri ayarla. İzin, kiti yalnızca seçilenlere açar, örneğin `group.vip`.
+5. Arkadaşını çağır: `/duel Steve kitler`.
+
+Hazır kiti değiştirmek için: "Kiti al", düzenle ve yeniden kaydet.
+
+**Miktarlar ve eşyalar fareyle.** Kitin kartını açın ve içeriği gösteren kitaba tıklayın. Pencere kiti yuvalara göre gösterir: üstte zırh ve ikinci el, altta hızlı erişim çubuğu.
+
+- Eşyaya tık: bir fazla. Sağ tık: bir eksik. Shift ile: 16'şar. 0 olunca kitten çıkar.
+- Bir yuvaya 99'a kadar sığar, iksirler de. Zırh ve silahlar her zaman tek tek.
+- Aşağıda kendi envanterinizdeki bir eşyaya tık: kopyası kite eklenir, sizinki sizde kalır.
+
+<p align="center"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" alt="Kitin içindekiler: tık — bir fazla, sağ tık — bir eksik" width="420"></a><br><sub>Kitin içindekiler: tık — bir fazla, sağ tık — bir eksik</sub></p>
+
+Kitle zafer için **sunucu ödülü** başta kapalıdır. "Kitle zafer ödülü" tutarı belirler, "Günde en çok ödül" 10'dur, böylece iki arkadaş para basamaz.
+
+```yaml
+# plugins/IBEconomy/pvp/duel-kits.yml
+kits:
+  sword:
+    name: "{t:dkn-sword}"
+    icon: DIAMOND_SWORD
+    enabled: true
+    permission: ""
+    effects: []                 # "speed:1:600"
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2"]}
+      "offhand": {item: SHIELD}
+      "0": {item: DIAMOND_SWORD, enchants: ["sharpness:3"]}
+      "1": {item: GOLDEN_APPLE, amount: 8}
+      "2": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}   # 99 / slot
+      "3-5": {item: ENDER_PEARL, amount: 16}
+      "6-21": {item: SPLASH_POTION, potion: STRONG_HEALING}
+```
+
 ---
 
 <a id="combat-mode"></a>
-## 66. Savaş modu: `/pvp` (1.6.0)
+## 66. Savaş modu: `/pvpmode` (1.6.0)
 
 Bir oyuncuya vuruldu: ikisi için de 15 saniyelik savaş başlar. Sürdüğü sürece komutla kaçılamaz, oyundan çıkan ölür ve eşyaları düşer. Her yeni vuruş sayımı baştan başlatır.
 
@@ -7252,15 +7449,16 @@ Eklentinin PvP arenalarında savaş modu, hiçbir harita işaretli olmasa bile h
 | `seconds` | savaşın kaç saniye sürdüğü |
 | `block-commands` · `allowed-commands` | komutları yasaklamak; hangilerine izin var |
 | `no-flight` · `no-elytra` | uçuşu kapatmak; elitrayı yasaklamak |
-| `action-bar` · `health-bar` | çubuğun üstünde süre; yukarıda rakibin canı |
+| `action-bar` · `health-bar` | çubuğun üstünde süre; vuruşundan sonra `hit-seconds` saniye: isim, kalpler ve hasar, `Steve ❤❤❤❤❤ (-3.5)` |
+| `top-bar` | rakibin canı üstte çubuk olarak da; başta kapalı, üst kısım boss için |
 | `quit-is-death` | savaşta çıktı — öldü |
 | `kill-messages` · `messages` | kendi öldürme mesajlarınız: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `newbie-minutes` | yeni oyuncuya ilk 30 oyun dakikasında vurulamaz; korumayı `/pvp on` ile kendisi kaldırır; 0 — kapalı |
-| `cooldowns` | büyülü elmalar arasında 20 saniye, altın elmalar arasında bekleme yok |
-| `toggle.enabled` | oyuncu PvP'yi kendisi için `/pvp off` ile kapatır. Kapalıdır, `ibeconomy.pvp.toggle` izni de gerekir |
+| `newbie-minutes` | yeni oyuncuya ilk 30 oyun dakikasında vurulamaz; korumayı `/pvpmode on` ile kendisi kaldırır; 0 — kapalı |
+| `cooldowns` | büyülü elmalar arasında 20 saniye, altın elmalar arasında bekleme yok; boss savaşında bekleme yok (`at-boss`) |
+| `toggle.enabled` | oyuncu PvP'yi kendisi için `/pvpmode off` ile kapatır. Kapalıdır, `ibeconomy.pvp.toggle` izni de gerekir |
 | `enchanted-apple-recipe` | büyülü altın elma tarifi: bir elma ve 8 altın blok. Oyunda böyle bir tarif yoktur, bu yüzden başta kapalıdır |
 
-Tek başına `/pvp`, oyuncuya savaşta olup olmadığını ve ne kadar yeni oyuncu koruması kaldığını gösterir.
+Tek başına `/pvpmode`, oyuncuya savaşta olup olmadığını ve ne kadar yeni oyuncu koruması kaldığını gösterir.
 
 <a id="trap"></a>
 ### Tuzak: obsidyen küp: `/trap` (1.6.0)
@@ -7397,6 +7595,8 @@ Her olayın kendi ayarları vardır ama hepsi aynı şekilde kuruludur:
 | Gizli tüccar | kapalı | açarsanız onu ipucuyla aramak gerekmez, ok doğrudan ona götürür |
 | Kurye | açık | kapatırsanız oyuncu çubuk yerine alıcının koordinatlarını sohbette alır |
 
+**1.6.2'den beri ekranın üstündeki etkinlik çubukları başta kapalıdır**, güncellenen sunucularda da: aynı anda birkaç etkinlik ekranı kapatıyordu. Oyuncular etkinlikleri sohbette, etkinlik hologramında, etkinlik köylüsünde ve `/mapevents` içinde görür. Çubuk ister misiniz? Airdrop ve gizli tüccar: `compass`; yarışmalar: "Üstte çubuk" (`events/contests.yml` içinde `boss-bar`). Açarsanız açık kalır.
+
 **Nereden değiştirilir:** `/ibe editor` → sonraki sayfa → airdrop (ortak ayarlar), gizli tüccar (ayarlar) ya da kurye → **"Ekranın üstünde pusula"**. Bir tık açar, bir tık daha kapatır. Sandık çoktan düşmüş olsa bile hemen çalışır. Çubuğun rengi yanındadır.
 
 ```yaml
@@ -7480,7 +7680,7 @@ Her düğme ve her ayar: [EDITOR](EDITOR.tr.md#trader).
 <a id="contests"></a>
 ## 69. Olaylar: yarışmalar: `/contest` (1.6.0)
 
-Bir buçuk saatte bir haritadaki herkes 10 dakika yarışır. Ekranın üstünde süre, kendi puanınız ve lider vardır. İlk üç yer ödül alır; katılmak için oynamak yeter.
+Bir buçuk saatte bir haritadaki herkes 10 dakika yarışır. Süreyi, puanınızı ve lideri `/contest` gösterir. İlk üç yer ödül alır; katılmak için oynamak yeter.
 
 | Tür | Puan neye verilir |
 |---|---|
@@ -7517,7 +7717,9 @@ Dört saatte bir boss çıkar ve herkes ona birlikte vurur. Ekranın üstünde o
 
 <p align="center"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" alt="Arenada yardımcılarıyla iki boss, boss hologramı ve ölüm sandığı" width="700"></a><br><sub>Arenada yardımcılarıyla iki boss, boss hologramı ve ölüm sandığı</sub></p>
 
-İki hazır boss var: “Wither Kralı” ve “Kum Devi”. Her birinin kendi numaraları vardır, kendi bosslarınızı ekleyebilirsiniz. Boss blok kırmaz.
+Zayıftan çok güçlüye beş hazır boss var. Her seferinde **rastgele biri** çıkar: o arenada geçen sefer olan değil; farklı arenalarda aynı anda farklı boss'lar olur. Seviye isimde ve çubuğun renginde görünür. Her birinin kendi numaraları ve ödülleri var, kendi boss'larını da ekleyebilirsin. Boss blok kırmaz.
+
+1.6.0 ya da 1.6.1'den mi güncelledin? Yeni boss'lar kendiliğinden eklenir, eski ikisi yeni güç ve ödül havuzu alır. Kendi yaptığın boss'lara dokunulmaz.
 
 **Nasıl açılır**
 
@@ -7528,39 +7730,56 @@ Dört saatte bir boss çıkar ve herkes ona birlikte vurur. Ekranın üstünde o
 | Ayar | Nedir |
 |---|---|
 | `arenas` | hangi arenalarda: `[all]` — hepsinde, `[pvp-1, pvp-2]` — bunlarda, boş — hiçbirinde |
+| `tier` · `chance` | seviye ve şans: `common`, `rare`, `epic`, `legendary`, `mythic`; iki kat şans iki kat sık çıkar, `0` — yalnızca başlat düğmesiyle |
 | `mob` · `health` · `damage` · `speed` · `size` | hangi yaratık, ne kadar can, ne kadar sert vurduğu, hızı ve boyu. [Boss nasıl daha güçlü ya da daha zayıf yapılır](#boss-strength) |
 | `money` | herkes için para, hasara göre bölünür |
 | `min-damage-percent` | bu yüzdeden az hasar veren ödül alamaz |
 | `start-on` | `all` — seçili hepsinde aynı anda, `random` — her seferinde birinde |
-| `no-pvp` | boss yaşarken arenadaki oyuncular birbirine vuramaz, birlikte dövüşsünler diye |
+| `no-pvp` | boss yaşarken arenadaki oyuncular birbirine vuramaz, birlikte dövüşsünler diye; `false` — her zamanki gibi vurabilirler |
 | `abilities` | numaralar: yıldırım, itme, çekme, yakma, zehir, yardımcı çağırma, savaşın sonunda öfke; yardımcılar boss ile birlikte çıkar |
 | `ability-seconds` | kaç saniyede bir numara |
 
 `/ibholo create b1 boss` hologramı boss'un canını ve en çok hasar verenleri, o yokken de ne kadar bekleneceğini gösterir. Komutlar: `/mapevents start boss all`, `/mapevents start boss pvp-1`, `/mapevents stop boss all`.
 
-| Boss | Can | Hasar | Dakika | Herkes için para |
-|---|---|---|---|---|
-| Wither Kralı | 600 | 9 | 10 | 20000 |
-| Kum Devi | 900 | 12 | 12 | 30000 |
+| Boss | Seviye | Can | Hasar | Dakika | Herkese para |
+|---|---|---|---|---|---|
+| Çürük Kabadayı | Sıradan | 200 | 10 | 8 | 1000 |
+| Örümcek Kraliçe | Nadir | 400 | 15 | 8 | 4000 |
+| Baltalı Reis | Destansı | 1000 | 20 | 10 | 10000 |
+| Kum Devi | Efsanevi | 1500 | 30 | 12 | 20000 |
+| Wither Kralı | Mitik | 2000 | 40 | 12 | 40000 |
+
+<p align="center"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" alt="Beş boss: her birinin rütbesi, canı ve hasarı" width="800"></a><br><sub>Beş boss: her birinin rütbesi, canı ve hasarı</sub></p>
+
+40 hasar zırhsız oyuncuyu tek vuruşta öldürür; Koruma IV'lü netherit zırhta bir vuruş yaklaşık 4 kalp götürür. Numaralar vuruştan zayıftır, iyi zırhlı oyuncuyu uzaktan bir anda öldürmez.
+
+1.6.2'de yeni: `leap` zıplayıp yere vurur, `dash` oyuncuya atılır, `freeze` 3 saniye dondurur, `blind` 4 saniye kör eder, `heal` %5 iyileşir, `shield` 4 saniye kalkan (5 kat az hasar), `fireballs` ateş topları, `blink` arkanda belirir. Hepsi boss kartında tıklamayla açılıp kapanır.
+
+<p align="center"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" alt="Boss kartı: her şey fareyle değiştirilir" width="420"></a><br><sub>Boss kartı: her şey fareyle değiştirilir</sub></p>
 
 Her düğme ve her ayar: [EDITOR](EDITOR.tr.md#boss).
 
 <a id="boss-cmi-bar"></a>
-### CMI eklentisinin ikinci can çubuğu
+### Üstteki CMI can çubuğu: nasıl kapatılır
 
-CMI vurduğunuz her yaratık için kendi can çubuğunu gösterir, bu yüzden boss için iki çubuk olur. Bizimkinde kalp ve hasarınız ⚔, CMI çubuğunda `(-3,33)` gibi parantez içinde bir sayı vardır. CMI çubuğunu gizlemek için boss yaratıklarını listesine ekleyin:
+Sunucuda CMI mi var? Vurduğun herkes için üstte kendi can çubuğunu gösterir: oyuncular, yaratıklar ve boss'lar. Bu yüzden boss'ta aynı isimli iki çubuk olur: bizimki ve resimdeki gibi parantezli sayılı CMI çubuğu. Düelloda ve PvP'de eklentimiz üstte bir şey göstermez: rakibin canı hızlı erişim çubuğunun üstünde ve tabloda yazar.
+
+<p align="center"><img src="images/gallery/1.6.2-two-bars.png" alt="Ekranın üstündeki CMI çubuğu" width="640"><br><sub>Ekranın üstündeki CMI çubuğu</sub></p>
+
+**Nasıl kapatılır**
+
+1. `plugins/CMI/config.yml` dosyasını aç.
+2. Ctrl+F ile `HpBarEnabled` ara. `BossBar` bölümünde.
+3. `true` yerine `false` yaz ve kaydet.
+4. Sunucuda `/cmi reload` yaz.
 
 ```yaml
 # plugins/CMI/config.yml
 BossBar:
-  HpBarEnabled: true
-  HpBarBlackList:
-  - Ender_dragon
-  - Wither_skeleton   # Wither Kralı
-  - Husk              # Kum Devi
+  HpBarEnabled: false
 ```
 
-Sonra `/cmi reload` yazın. Bu türlerin sıradan yaratıklarında da çubuk kaybolur. Kendi boss’unuz mu var? Onun `mob` değerini de ekleyin. CMI çubuğunu tüm yaratıklardan kaldırmak için: `HpBarEnabled: false`.
+CMI çubuğu her yerde kaybolur, bizimki kalır. Sıradan yaratıklarda kalsın mı istiyorsun? `true` bırak ve boss yaratıklarını `HpBarBlackList` listesine ekle: `Zombie`, `Spider`, `Vindicator`, `Husk`, `Wither_skeleton`. Düellolarda CMI çubuğu kalır: bu liste yalnızca yaratıklar içindir.
 
 <a id="boss-prizes"></a>
 ### Boss ödülleri: ortak havuz ve ilk üç sıra
@@ -7570,13 +7789,13 @@ Bir boss için iki ayrı ödül vardır ve ikisi toplanır:
 | Ödül | Kime | Nerede değişir |
 |---|---|---|
 | **Ortak havuz** | hasarın en az %1’ini veren herkese (`min-damage-percent`). Hasara göre bölünür | boss kartı → «Herkese para, hasara göre» |
-| **Sıra ödülleri** | en çok hasar veren ilk üçe, paylarına ek olarak | **Boss** → **İlk üç ödülü** |
+| **Sıra ödülleri** | en çok hasar veren ilk üçe, paylarına ek olarak | boss kartı → **İlk üç ödülü** |
 
 **Örnek.** Havuz 30 000. Hasarın yarısını verdiniz ve birinci oldunuz: havuzdan 15 000 ve ayrıca birincilik ödülünü alırsınız.
 
 **Sıra ödülleri nasıl ayarlanır**
 
-1. `/ibe editor` → **Sonraki sayfa** → **Boss** → **İlk üç ödülü**.
+1. `/ibe editor` → **Sonraki sayfa** → **Boss** → boss kartı → **İlk üç ödülü**.
 2. Birinci, ikinci ya da üçüncü sıraya tıklayın.
 3. Gerekenleri doldurun, kalanı boş kalabilir:
 
@@ -7590,13 +7809,16 @@ Bir boss için iki ayrı ödül vardır ve ikisi toplanır:
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
-prizes:
-  1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "3 günlük VIP"}
-  2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
-  3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+list:
+  wither-king:
+    prizes:
+      1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "3 günlük VIP"}
+      2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
+      3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
 ```
 
-- Ödüller bütün bosslar için aynıdır.
+- Her boss'un kendi ödülleri vardır, hazır olanların da sizin yaptıklarınızın da. Boş bırakılan sıra hiçbir şey vermez; havuz parası yine gelir.
+- Eski sürümden mi güncellediniz? Ortak ödüller, kendi ödülü olmayan her boss'un kartına taşındı, hiçbir şey kaybolmadı.
 - Kazanan çıktı ya da başka haritaya mı geçti? Para hemen gelir, eşyalar ve komutlar onu arenanın haritasında bekler. Envanterde yer yoksa eşyalar `/ibmail` içine gelir.
 - [Yarışma](#contests) ödülleri de aynı şekilde ayarlanır: **Yarışmalar** → **İlk üç ödülü**.
 - Komutların anladığı sözcükler ve hazır örnekler: [burada](#command-words).
@@ -7617,7 +7839,7 @@ Her bossun kendi ayarları vardır ve hepsi fareyle değişir. 15 kişi vuruyor 
 | Düğme | Neyi değiştirir |
 |---|---|
 | **Can** | ne kadar vurmak gerektiği; en çok 1.000.000 |
-| **Vuruş hasarı** | ne kadar sert vurduğu. Yetenekleri bunun yaklaşık yarısını götürür. Canı %30 altına inince 1,4 kat sert vurur |
+| **Vuruş hasarı** | ne kadar sert vurduğu. Yetenekleri bunun yaklaşık yarısını götürür. Canı %30 altına inince 1,25 kat sert vurur |
 | **Hız, zombi: 0.23** | ne kadar hızlı koştuğu; 0.35 üstünde kaçmak zordur |
 | **Boyut, 1 — normal** | ne kadar büyük olduğu; başının üstündeki ad kendiliğinden yükselir |
 | **Yetenekler** | neler yapabildiği: yıldırım, itme, çekme, yakma, zehirleme, yardımcı çağırma, sonda öfke. Tık — istediklerinizi seçin |
@@ -7636,7 +7858,7 @@ Her bossun kendi ayarları vardır ve hepsi fareyle değişir. 15 kişi vuruyor 
 
 Kaç oyuncu vurursa vursun, oyun bir moba saniyede yaklaşık iki vuruş sayar. İyi kılıçlarla 900 can aralıksız yaklaşık yarım dakika, 6000 can ise 4–5 dakika vuruş demektir. Gerçekte daha uzun sürer: insanlar uzaklaşır, iyileşir ve yardımcılarla dövüşür.
 
-**Kendi bossunuz:** boss listesinde **Yeni ekle** düğmesine tıklayın; mobu, adı, canı ve hasarı seçin. Yalnızca o çıksın isterseniz diğerlerinde **Çalışıyor** ayarını kapatın.
+**Kendi bossunuz:** boss listesinde **Yeni ekle** düğmesine tıklayın; mobu, adı, canı ve hasarı seçin. Yalnızca o çıksın isterseniz diğerlerinde **Çalışıyor** ayarını kapatın. Eklerken adı istediğiniz dilde yazın: boss'un adı bu olur, dosyadaki iç adı eklenti kendisi yapar. İsim rengi ayrı bir düğmedir.
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
@@ -7777,11 +7999,15 @@ backups:
 | `/arena [id]` | arenalar penceresi; `/arena pvp-1` — doğrudan buna | `ibeconomy.arena` |
 | `/arena leave` | arenadan çık | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` | arena dövüşçüleri sıralaması | `ibeconomy.arena` |
-| `/duel [player] [stake]` | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | `/arena` ile aynı: arenalar penceresi; `/pvp pvp-1` — doğrudan buna, `/pvp leave` — çıkış | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | sunucu kitiyle düello: kendi eşyaların saklanır ve geri gelir | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | kendi eşyalarınla parasına düello, envanter ikinizde de kalır | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | her şeyine düello: bahis ve kaybedenin tüm envanteri | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` | meydan okumayı kabul et, reddet | `ibeconomy.duel` |
 | `/duel test [arena]` | yönetici düello arenasını tek başına dener: noktalar ve tablo, bahissiz; çıkış: `/arena leave` | `ibeconomy.admin` |
-| `/pvp` | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
+| `/pvpmode` | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
 | `/mapevents` | harita olayları: şimdi ne var, sıradaki ne zaman | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | olayı başlat ya da durdur | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` | yere ışınlanma, yaklaşık 10 blok yakınına | `ibeconomy.mapevents.admin` |
@@ -7801,8 +8027,8 @@ backups:
 | `ibeconomy.arena` | herkes | arenalar: giriş, çıkış, sıralama |
 | `ibeconomy.arena.bypass` | hiç kimse | kapalı arenaya girişsiz girmek |
 | `ibeconomy.duel` | herkes | bahisli düellolar |
-| `ibeconomy.pvp` | herkes | `/pvp`: savaş ve yeni oyuncu koruması |
-| `ibeconomy.pvp.toggle` | hiç kimse | `/pvp on` ve `/pvp off`, `toggle.enabled` da gerekir |
+| `ibeconomy.pvp` | herkes | `/pvpmode`: savaş ve yeni oyuncu koruması |
+| `ibeconomy.pvp.toggle` | hiç kimse | `/pvpmode on` ve `/pvpmode off`, `toggle.enabled` da gerekir |
 | `ibeconomy.combat.bypass` | yöneticiler | komutlar savaşta da çalışır |
 | `ibeconomy.mapevents` | herkes | olaylar penceresi |
 | `ibeconomy.mapevents.admin` | yöneticiler | `/mapevents start`, `stop` ve `tp`, sohbetteki ışınlanma düğmesi |
@@ -7827,10 +8053,12 @@ backups:
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | düello galibiyetleri: `day`, `week`, `wipe`, `all`; düello sıralamasındaki yer |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | oyuncu savaşta mı (`true`/`false`), kaç saniye, kiminle |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | oyuncu düelloda mı, rakip, canı, bahis, süre |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | düello türü ve kit |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | kazanılan ve kaybedilen düellolar |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | şimdi ne var ve sıradaki ne zaman; `trader`, `contest`, `boss`, `deathchest` için de aynı |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | yarışma: puan, yer, ilk üç |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | boss: adı, canı, tam canı, hasarınız |
+| `%ibeco_boss_tier%` (1.6.2) | boss seviyesi |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | en çok hasar verenler |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | kurye: alıcıya metre, süre, bugün kalan paket |
 

@@ -49,8 +49,13 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public final class Boss extends MapEvent implements ArenaEvent {
     static final String FILE = "boss.yml";
-    static final List<String> ABILITIES = List.of("lightning", "shockwave", "pull", "fire", "poison", "minions", "rage");
+    static final List<String> ABILITIES = List.of("lightning", "shockwave", "pull", "fire", "poison", "minions", "rage", "leap", "dash", "freeze", "blind", "heal", "shield", "fireballs", "blink");
+    /** 1.6.2: уровни, от слабого к сильному, и цвет их полосы. / The tiers, from the weakest to the strongest, and the colour of their bar. */
+    static final List<String> TIERS = List.of("common", "rare", "epic", "legendary", "mythic");
+    private static final Map<String, String> TIER_BARS = Map.of("common", "WHITE", "rare", "BLUE", "epic", "PURPLE", "legendary", "YELLOW", "mythic", "RED");
     static final List<String> MOBS = List.of("ZOMBIE", "HUSK", "SKELETON", "STRAY", "WITHER_SKELETON", "PIGLIN_BRUTE", "VINDICATOR", "IRON_GOLEM", "RAVAGER", "BLAZE", "SPIDER", "ZOGLIN", "WARDEN");
+    /** Что в руке, только вид: AIR — как у обычного моба. / What is in the hand, looks only: AIR — as the usual mob has. */
+    static final List<String> WEAPONS = List.of("AIR", "WOODEN_SWORD", "IRON_SWORD", "DIAMOND_SWORD", "NETHERITE_SWORD", "IRON_AXE", "DIAMOND_AXE", "NETHERITE_AXE", "MACE", "TRIDENT", "STICK", "BONE");
     /** Больше ванильная сущность не держит: остальное считает плагин. / A vanilla entity can't hold more: the plugin counts the rest. */
     private static final double MOST = 1000;
 
@@ -83,6 +88,8 @@ public final class Boss extends MapEvent implements ArenaEvent {
         final Map<UUID, Double> hits = new java.util.LinkedHashMap<>();
         long nextTrick;
         boolean rage;
+        /** Щит: до этого времени урон по боссу меньше. / The shield: until then the boss takes less damage. */
+        volatile long shield;
         boolean over;
         /** Имя над головой: сменили язык или имя — обновится. / The name above the head: a changed language or name refreshes it. */
         String shown;
@@ -184,8 +191,25 @@ public final class Boss extends MapEvent implements ArenaEvent {
         return this.config.getBoolean("no-pvp", true) && this.inArena(arena);
     }
 
+    /** Уровень и имя: «Мифический · Король визеров». / The tier and the name: "Mythic · Wither King". */
     private String name(Fight fight, CommandSender viewer) {
-        return Text.color(this.plugin.extras().shop().localize(fight.cfg.getString("name", fight.id), viewer));
+        String tier = tier(fight.cfg);
+        return (tier.isEmpty() ? "" : this.text(viewer, "bo-tier-" + tier) + Text.color(" &7· ")) + this.bare(fight, viewer);
+    }
+
+    private String bare(Fight fight, CommandSender viewer) {
+        return named(this.plugin.extras().shop().localize(fight.cfg.getString("name", fight.id), viewer), fight.cfg);
+    }
+
+    /** Свой цвет имени, если выбран. / The name's own colour, when chosen. */
+    private static String named(String name, ConfigurationSection cfg) {
+        String color = cfg.getString("color", "");
+        return color.startsWith("&") ? Text.color(color) + Text.strip(Text.color(name)) : Text.color(name);
+    }
+
+    private static String tier(ConfigurationSection cfg) {
+        String tier = lower(cfg.getString("tier", ""));
+        return TIERS.contains(tier) ? tier : "";
     }
 
     private String where(Fight fight, CommandSender viewer) {
@@ -262,16 +286,56 @@ public final class Boss extends MapEvent implements ArenaEvent {
         here.forEach(arena -> this.start(arena, what, by));
     }
 
+    /** Кто выходил на арене последним. / Who came out in the arena last. */
+    private final Map<String, String> came = new ConcurrentHashMap<>();
+
+    /**
+     * Случайный босс по шансам: не тот, что был здесь в прошлый раз, и не тот, что сейчас на другой арене. Выбора не осталось — любой.
+     * A random boss by chance: not the one who was here last time and not one who is in another arena now. Nobody left to choose from — any.
+     */
+    private String pick(String arena) {
+        Map<String, Double> chances = new java.util.LinkedHashMap<>();
+        for (String id : this.ids()) {
+            double chance = this.config.getDouble("list." + id + ".chance", 10);
+            if (chance > 0) {
+                chances.put(id, chance);
+            }
+        }
+        java.util.Set<String> busy = new java.util.HashSet<>();
+        this.fights.values().forEach(fight -> busy.add(fight.id));
+        this.searching.forEach(other -> busy.add(this.came.getOrDefault(other, "")));
+        if (!busy.containsAll(chances.keySet())) {
+            chances.keySet().removeAll(busy);
+        }
+        if (chances.size() > 1) {
+            chances.remove(this.came.getOrDefault(arena, ""));
+        }
+        double left = ThreadLocalRandom.current().nextDouble() * chances.values().stream().mapToDouble(Double::doubleValue).sum();
+        String last = null;
+        for (Map.Entry<String, Double> one : chances.entrySet()) {
+            last = one.getKey();
+            left -= one.getValue();
+            if (left < 0) {
+                break;
+            }
+        }
+        return last;
+    }
+
     void start(Arenas.Arena arena, String what, CommandSender by) {
         ConfigurationSection list = this.config.getConfigurationSection("list");
-        String id = what != null && !what.isBlank() && list != null && list.isConfigurationSection(what) ? what : Spot.any(this.ids());
+        if (this.inArena(arena.id) || this.searching.contains(arena.id)) {
+            return;
+        }
+        String id = what != null && !what.isBlank() && list != null && list.isConfigurationSection(what) ? what : this.pick(arena.id);
         if (id == null) {
             this.say(by, "bo-none");
             return;
         }
-        if (this.inArena(arena.id) || !this.searching.add(arena.id)) {
+        if (!this.searching.add(arena.id)) {
             return;
         }
+        this.came.put(arena.id, id);
         ConfigurationSection cfg = list.getConfigurationSection(id);
         this.plugin.extras().arenas().spot(arena, null, at -> this.begin(this.plugin.extras().arenas().group(arena), id, cfg, at, arena, by));
     }
@@ -425,6 +489,10 @@ public final class Boss extends MapEvent implements ArenaEvent {
                     living.setCanPickupItems(false);
                     living.setGlowing(cfg.getBoolean("glow", true));
                     if (living.getEquipment() != null) {
+                        Material weapon = Menu.material(cfg.getString("weapon", ""), null);
+                        if (weapon != null && weapon.isItem() && !weapon.isAir()) {
+                            living.getEquipment().setItemInMainHand(new org.bukkit.inventory.ItemStack(weapon));
+                        }
                         living.getEquipment().setHelmetDropChance(0);
                         living.getEquipment().setItemInMainHandDropChance(0);
                     }
@@ -522,7 +590,7 @@ public final class Boss extends MapEvent implements ArenaEvent {
 
     private boolean fighter(Fight fight, Player player) {
         Arenas.Session session = this.plugin.extras().arenas().session(player.getUniqueId());
-        return session != null && session.arena.id.equals(fight.arena.id) && session.safeUntil < System.currentTimeMillis();
+        return session != null && session.arena.id.equals(fight.arena.id) && !this.plugin.extras().duels().kitted(player.getUniqueId()) && session.safeUntil < System.currentTimeMillis();
     }
 
     private void tick(Fight fight) {
@@ -617,7 +685,7 @@ public final class Boss extends MapEvent implements ArenaEvent {
 
     private void fury(Fight fight, LivingEntity entity) {
         Attributes.set(entity, "movement_speed", Math.min(1, fight.cfg.getDouble("speed", 0.28) * 1.3));
-        Attributes.set(entity, "attack_damage", fight.cfg.getDouble("damage", 8) * 1.4);
+        Attributes.set(entity, "attack_damage", fight.cfg.getDouble("damage", 8) * 1.25);
     }
 
     /** Босс или слуга, оставшийся в чанке от прошлого раза, не нужен. / A boss or a minion left in the chunk from before isn't needed. */
@@ -647,6 +715,8 @@ public final class Boss extends MapEvent implements ArenaEvent {
         List<String> all = fight.cfg.getStringList("abilities").stream().map(Feature::lower).filter(one -> ABILITIES.contains(one) && !one.equals("rage")).toList();
         fight.minions.removeIf(one -> !one.isValid());
         long now = System.currentTimeMillis();
+        // здоров — лечиться незачем; щит ещё держится — второй не нужен / healthy — no need to heal; the shield still holds — no second one
+        all = all.stream().filter(one -> !one.equals("heal") || fight.left < fight.max * 0.7).filter(one -> !one.equals("shield") || now > fight.shield).toList();
         boolean calls = all.contains("minions") && fight.cfg.getInt("minions.count", 3) > 0;
         // все помощники живы — звать некого; никого не осталось — зовёт новых, но не чаще раза в 20 с
         // all the helpers are alive — nobody to call; none left — calls new ones, but not more often than every 20 s
@@ -656,7 +726,7 @@ public final class Boss extends MapEvent implements ArenaEvent {
             return;
         }
         Location at = boss.getLocation();
-        double hurt = Math.max(1, fight.cfg.getDouble("damage", 8) * 0.6);
+        double hurt = magic(fight);
         List<Player> close = near.stream().filter(player -> player.getLocation().distanceSquared(at) < 144).toList();
         switch (trick) {
             case "lightning" -> {
@@ -685,7 +755,120 @@ public final class Boss extends MapEvent implements ArenaEvent {
                 effect(at.clone().add(0, 1, 0), Particle.WITCH, 60, 2);
                 close.forEach(player -> player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.POISON, 100, 0)));
             }
+            case "leap" -> { // прыгнул к игроку и ударил о землю / jumped at a player and hit the ground
+                Player aim = Spot.any(near);
+                org.bukkit.util.Vector way = aim.getLocation().toVector().subtract(at.toVector()).setY(0);
+                double far = way.length();
+                boss.setVelocity((far < 0.1 ? way : way.normalize().multiply(Math.min(1.6, far * 0.12))).setY(0.9));
+                sound(at, "entity.ravager.attack", 1.5f);
+                this.after(fight, boss, 20L, place -> {
+                    effect(place, Particle.CLOUD, 100, 2.5);
+                    sound(place, "entity.generic.explode", 1.5f);
+                    for (Player player : this.near(fight, place, 6)) {
+                        push(player, player.getLocation().toVector().subtract(place.toVector()), 0.8, 0.7);
+                        this.hurt(fight, player, hurt, boss);
+                    }
+                });
+            }
+            case "dash" -> { // рывок: сбивает тех, кто рядом / a dash: knocks those near off their feet
+                Player aim = Spot.any(near);
+                org.bukkit.util.Vector way = aim.getLocation().toVector().subtract(at.toVector()).setY(0);
+                if (way.lengthSquared() > 0.01) {
+                    boss.setVelocity(way.normalize().multiply(1.8).setY(0.25));
+                }
+                sound(at, "entity.ravager.step", 2f);
+                this.after(fight, boss, 9L, place -> {
+                    effect(place.clone().add(0, 1, 0), Particle.CRIT, 60, 1.5);
+                    for (Player player : this.near(fight, place, 4)) {
+                        push(player, player.getLocation().toVector().subtract(place.toVector()), 1.3, 0.35);
+                        this.hurt(fight, player, hurt, boss);
+                    }
+                });
+            }
+            case "freeze" -> {
+                effect(at.clone().add(0, 1, 0), Particle.SNOWFLAKE, 120, 3);
+                sound(at, "block.glass.break", 1.5f);
+                close.forEach(player -> player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS, 60, 4)));
+            }
+            case "blind" -> {
+                effect(at.clone().add(0, 1, 0), Particle.SQUID_INK, 80, 2.5);
+                sound(at, "entity.elder_guardian.curse", 1f);
+                close.forEach(player -> player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 80, 0)));
+            }
+            case "heal" -> {
+                this.count(fight, boss.getHealth()); // сначала досчитать удары / count the hits first
+                boss.setHealth(Math.min(fight.full, boss.getHealth() + fight.full * 0.05));
+                fight.seen = boss.getHealth();
+                fight.left = Math.min(fight.max, fight.seen * fight.max / fight.full);
+                effect(at.clone().add(0, 1.5, 0), Particle.HEART, 20, 1.5);
+                sound(at, "entity.witch.drink", 1.5f);
+            }
+            case "shield" -> {
+                fight.shield = now + 4000L;
+                effect(at.clone().add(0, 1, 0), Particle.ENCHANTED_HIT, 120, 2);
+                sound(at, "item.shield.block", 2f);
+            }
+            case "fireballs" -> {
+                sound(at, "entity.blaze.shoot", 2f);
+                for (Player player : near.subList(0, Math.min(3, near.size()))) {
+                    this.fireball(fight, boss, player);
+                }
+            }
+            case "blink" -> { // появился за спиной / appeared behind the back
+                Player aim = Spot.any(near);
+                Location behind = aim.getLocation().clone();
+                behind.add(behind.getDirection().setY(0).multiply(-2));
+                if (behind.getBlock().getType().isSolid() || behind.clone().add(0, 1, 0).getBlock().getType().isSolid() || !fight.arena.contains(behind)) {
+                    return;
+                }
+                effect(at.clone().add(0, 1, 0), Particle.PORTAL, 80, 1.5);
+                remove(fight.label); // с пассажиром телепорт не сработает / a teleport fails with a passenger
+                fight.label = null;
+                if (com.igrobar.ibeconomy.platform.Tasks.isFolia()) {
+                    boss.teleportAsync(behind);
+                } else {
+                    boss.teleport(behind);
+                }
+                sound(behind, "entity.enderman.teleport", 1.5f);
+            }
             default -> this.minions(fight, at);
+        }
+    }
+
+    /** Урон приёма растёт медленнее удара: издалека одним приёмом не убивает. / An ability's damage grows slower than the hit: it doesn't kill from afar at one go. */
+    private static double magic(Fight fight) {
+        double damage = Math.max(0, fight.cfg.getDouble("damage", 8));
+        return Math.max(1, Math.min(damage * 0.6, 6 + damage * 0.25));
+    }
+
+    private void after(Fight fight, LivingEntity boss, long ticks, java.util.function.Consumer<Location> then) {
+        this.plugin.tasks().locationLater(boss.getLocation(), () -> {
+            if (!fight.over && fight.entity == boss && boss.isValid()) {
+                then.accept(boss.getLocation());
+            }
+        }, ticks);
+    }
+
+    /** Огненный шар: блоки не ломает и не поджигает. / A fireball: breaks and burns no blocks. */
+    private void fireball(Fight fight, LivingEntity boss, Player aim) {
+        Location from = boss.getEyeLocation();
+        org.bukkit.util.Vector way = aim.getEyeLocation().toVector().subtract(from.toVector());
+        if (way.lengthSquared() < 0.01) {
+            return;
+        }
+        way.normalize();
+        try {
+            org.bukkit.entity.LargeFireball ball = from.getWorld().spawn(from.add(way.clone().multiply(1 + Math.max(0.3, Math.min(8, fight.cfg.getDouble("size", 2))) * 0.5)), org.bukkit.entity.LargeFireball.class, one -> {
+                one.setPersistent(false);
+                one.setShooter(boss);
+                one.setYield(0);
+                one.setIsIncendiary(false);
+                one.setDirection(way);
+                one.getPersistentDataContainer().set(this.key, PersistentDataType.STRING, "minion:" + fight.arena.id);
+            });
+            this.plugin.tasks().locationLater(from, () -> remove(ball), 100L);
+        } catch (RuntimeException | LinkageError exception) {
+            this.plugin.getLogger().fine("boss: " + exception.getMessage());
         }
     }
 
@@ -752,9 +935,10 @@ public final class Boss extends MapEvent implements ArenaEvent {
                 }
                 continue;
             }
-            String title = this.text(online, "bo-bar", "%name%", this.name(fight, online), "%health%", whole(fight.left), "%max%", whole(fight.max), "%time%", time, "%damage%", whole(fight.damage.getOrDefault(uuid, 0D)));
+            String title = this.text(online, "bo-bar", "%name%", this.name(fight, online), "%health%", whole(fight.left), "%max%", whole(fight.max), "%time%", time, "%damage%", whole(fight.damage.getOrDefault(uuid, 0D)))
+                    + (fight.shield > System.currentTimeMillis() ? this.text(online, "bo-shield") : "");
             if (bar == null) {
-                bar = Bukkit.createBossBar(title, Contests.color(this.config.getString("bar-color", "PURPLE")), BarStyle.SEGMENTED_20);
+                bar = Bukkit.createBossBar(title, Contests.color(TIER_BARS.getOrDefault(tier(fight.cfg), this.config.getString("bar-color", "PURPLE"))), BarStyle.SEGMENTED_20);
                 if (bar == null) {
                     return;
                 }
@@ -824,9 +1008,13 @@ public final class Boss extends MapEvent implements ArenaEvent {
         }
         // удар босса — ровно damage из настроек: оружие в руке и сложность мира не прибавляются (броня защищает как обычно)
         // the boss's hit is exactly damage from the settings: the weapon in hand and the world's difficulty add nothing (armour works as usual)
-        Fight fight = event.getEntity() instanceof Player && by == event.getDamager() ? this.of(by) : null;
-        if (fight != null && !fight.casting) {
-            event.setDamage(Math.max(0, fight.cfg.getDouble("damage", 8)) * (fight.rage ? 1.4 : 1));
+        Fight fight = event.getEntity() instanceof Player ? this.of(by) : null;
+        if (fight != null && by != event.getDamager()) {
+            if (event.getDamager() instanceof org.bukkit.entity.Fireball) {
+                event.setDamage(magic(fight)); // 1.6.2: огненный шар бьёт как приём / a fireball hurts like an ability
+            }
+        } else if (fight != null && !fight.casting) {
+            event.setDamage(Math.max(0, fight.cfg.getDouble("damage", 8)) * (fight.rage ? 1.25 : 1));
         }
     }
 
@@ -839,6 +1027,10 @@ public final class Boss extends MapEvent implements ArenaEvent {
         }
         fight.names.put(player.getUniqueId(), player.getName());
         LivingEntity boss = (LivingEntity) event.getEntity();
+        if (fight.shield > System.currentTimeMillis()) {
+            event.setDamage(event.getDamage() * 0.2);
+            effect(boss.getLocation().add(0, 1, 0), Particle.ENCHANTED_HIT, 20, 1);
+        }
         if (fight.max > fight.full) {
             // здоровья больше, чем держит игра: каждый удар снимает долю / more health than the game can hold: every hit takes a share
             event.setDamage(event.getDamage() * fight.full / fight.max);
@@ -905,7 +1097,7 @@ public final class Boss extends MapEvent implements ArenaEvent {
             this.send(online, "bo-dead", "%name%", this.name(fight, online));
             for (int i = 0; i < Math.min(3, order.size()); i++) {
                 UUID uuid = order.get(i);
-                Prize prize = this.prize(i + 1);
+                Prize prize = this.prize(fight, i + 1);
                 String got = shares.get(uuid).signum() > 0 ? currency.format(shares.get(uuid)) + (prize.empty() ? "" : " + " + prize.describe(this.plugin, online)) : prize.describe(this.plugin, online);
                 this.raw(online, "bo-place", "%place%", String.valueOf(i + 1), "%player%", fight.names.getOrDefault(uuid, "?"), "%damage%", whole(fight.damage.get(uuid)), "%prize%", got);
             }
@@ -921,15 +1113,17 @@ public final class Boss extends MapEvent implements ArenaEvent {
                     this.accounts().deposit(uuid, currency, currency.storageGroup(fight.group), shares.get(uuid), TxType.EVENT_PRIZE, "boss", null, "boss " + fight.id);
                 }
                 if (i < 3) {
-                    this.prize(i + 1).give(this.plugin, uuid, fight.names.getOrDefault(uuid, "?"), fight.group, TxType.EVENT_PRIZE, "boss " + fight.id + " place " + (i + 1));
+                    this.prize(fight, i + 1).give(this.plugin, uuid, fight.names.getOrDefault(uuid, "?"), fight.group, TxType.EVENT_PRIZE, "boss " + fight.id + " place " + (i + 1));
                 }
                 this.plugin.extras().quests().progress(uuid, "boss", fight.id, 1);
             }
         });
     }
 
-    private Prize prize(int place) {
-        return Prize.read(this.config.getConfigurationSection("prizes." + place));
+    /** Приз за место: свой у босса, а нет своего — общий. / The prize of a place: the boss's own, else the common one. */
+    private Prize prize(Fight fight, int place) {
+        ConfigurationSection own = fight == null ? null : fight.cfg.getConfigurationSection("prizes." + place);
+        return Prize.read(own != null ? own : this.config.getConfigurationSection("prizes." + place));
     }
 
     /** Убрать босса, слуг и полосы. / Remove the boss, its minions and the bars. */
@@ -965,6 +1159,105 @@ public final class Boss extends MapEvent implements ArenaEvent {
     @Override
     protected void reloaded() {
         this.older();
+        this.tiers();
+        this.ownPrizes();
+    }
+
+    /** 1.6.2: призы настраиваются у каждого босса; общие переходят тем, у кого своих нет. / Prizes are set for every boss; the common ones go to those without their own. */
+    private void ownPrizes() {
+        java.io.File file = this.plugin.file(FILE);
+        ConfigurationSection common = this.config.getConfigurationSection("prizes");
+        ConfigurationSection list = this.config.getConfigurationSection("list");
+        if (!file.isFile() || common == null) {
+            return;
+        }
+        try {
+            String text = DataFile.read(file).replace("\r\n", "\n");
+            for (String id : list == null ? List.<String>of() : List.copyOf(list.getKeys(false))) {
+                if (list.isConfigurationSection(id) && !list.isSet(id + ".prizes")) {
+                    text = this.changed(text, YamlCards.deep(common), List.of("list", id, "prizes"));
+                }
+            }
+            text = this.changed(text, null, List.of("prizes")).replaceFirst("(?m)^# Призы первым трём[^\\n]*\\n(?:#[^\\n]*\\n)*", "");
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(text);
+            DataFile.save(this.plugin, file, text);
+            this.config = yaml;
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning("boss.yml: " + exception.getMessage());
+        }
+    }
+
+    /**
+     * 1.6.2: пять уровней боссов. В файле прошлых версий два готовых босса получают новые силу и банк, три новых дописываются; свои боссы админа и
+     * остальные настройки не меняются. Один раз: потом в файле есть строка levels.
+     * 1.6.2: five tiers of bosses. In a file of an older version the two ready bosses get the new strength and pool, three new ones are added; the
+     * admin's own bosses and the other settings stay. Once only: after that the file has the levels line.
+     */
+    private void tiers() {
+        java.io.File file = this.plugin.file(FILE);
+        if (!file.isFile() || this.config.isSet("levels")) {
+            return;
+        }
+        try (java.io.InputStream in = this.plugin.getResource(FILE)) {
+            if (in == null) {
+                return;
+            }
+            org.bukkit.configuration.file.YamlConfiguration fresh = new org.bukkit.configuration.file.YamlConfiguration();
+            String jar = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+            fresh.loadFromString(jar);
+            String text = DataFile.read(file).replace("\r\n", "\n");
+            int from = text.indexOf("\n# mob — моб");
+            int to = text.indexOf("\nlist:");
+            if (from >= 0 && to > from) { // пояснения к новым настройкам / notes on the new settings
+                text = text.substring(0, from) + jar.substring(jar.indexOf("\n# Каждый раз выходит"), jar.indexOf("\nlist:")) + text.substring(to);
+            }
+            boolean prizes = this.oldPrizes(); // общие призы админ менял — у боссов своих не заводим / the admin changed the common prizes — no own ones for the bosses
+            ConfigurationSection ready = fresh.getConfigurationSection("list");
+            for (String id : ready.getKeys(false)) {
+                Map<String, Object> all = YamlCards.deep(ready.getConfigurationSection(id));
+                if (!prizes) {
+                    all.remove("prizes");
+                }
+                boolean old = id.equals("wither-king") || id.equals("sand-giant");
+                if (!old && !this.config.isSet("list." + id)) {
+                    text = this.changed(text, all, List.of("list", id));
+                } else if (old && this.config.isConfigurationSection("list." + id)) {
+                    for (String key : List.of("tier", "chance", "health", "damage", "money", "abilities", "prizes")) {
+                        if (all.containsKey(key)) {
+                            text = this.changed(text, all.get(key), List.of("list", id, key));
+                        }
+                    }
+                }
+            }
+            text = this.changed(text, 5, List.of("levels"));
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(text);
+            DataFile.save(this.plugin, file, text);
+            this.config = yaml;
+            this.plugin.getLogger().info("boss.yml: five tiers of bosses have been added (1.6.2).");
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning("boss.yml: " + exception.getMessage());
+        }
+    }
+
+    private String changed(String text, Object value, List<String> path) throws java.io.IOException {
+        String next = YamlCards.set(text, value, path);
+        if (next == null) {
+            throw new java.io.IOException(String.join(".", path));
+        }
+        return next;
+    }
+
+    private boolean oldPrizes() {
+        List<String> ready = List.of("ENCHANTED_GOLDEN_APPLE", "GOLDEN_APPLE:4", "GOLDEN_APPLE:2");
+        for (int i = 1; i <= 3; i++) {
+            ConfigurationSection one = this.config.getConfigurationSection("prizes." + i);
+            if (one == null || one.getDouble("money", 0) != 0 || !one.getStringList("items").equals(List.of(ready.get(i - 1))) || !one.getStringList("commands").isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Пробные сборки 1.6.0: босс выходил и вне арен. Теперь — только на PvP-аренах, лишнее из файла уходит. / The test builds of 1.6.0: the boss came out outside arenas too. Now only in PvP arenas, what isn't needed leaves the file. */
@@ -1094,20 +1387,38 @@ public final class Boss extends MapEvent implements ArenaEvent {
                 menu.set(10 + i, Menu.head(uuid, Text.color("&e#" + (i + 1) + " &f") + fight.names.getOrDefault(uuid, "?"), List.of(this.text(player, "bo-damage", "%damage%", whole(fight.damage.get(uuid))))), null);
             }
         }
-        for (int i = 1; i <= 3; i++) {
-            Prize prize = this.prize(i);
+        if (fight == null) { // никого нет — показать, кто может прийти и что за него дают / nobody here — show who may come and what he gives
+            List<String> ids = this.ids();
+            for (int i = 0; i < Math.min(7, ids.size()); i++) {
+                ConfigurationSection one = this.config.getConfigurationSection("list." + ids.get(i));
+                Look look = new Look(this.plugin, player).gap();
+                if (!tier(one).isEmpty()) {
+                    look.text("bo-tier-" + tier(one));
+                }
+                look.text("bo-strength", "%health%", whole(one.getDouble("health", 500)), "%damage%", whole(one.getDouble("damage", 8))).text("bo-pool", "%amount%", this.currency(one.getString("currency", "")).format(this.money(one, "money", "0")));
+                for (int place = 1; place <= 3; place++) {
+                    Prize prize = Prize.read(one.getConfigurationSection("prizes." + place));
+                    if (!prize.empty()) {
+                        look.raw(this.text(player, "bo-prize-place", "%place%", String.valueOf(place)) + Text.color("&7: &f") + prize.describe(this.plugin, player));
+                    }
+                }
+                menu.set(Windows.place(2, i, Math.min(7, ids.size())), look.on(Menu.material(one.getString("icon"), Material.WITHER_SKELETON_SKULL), named(this.plugin.extras().shop().localize(one.getString("name", ids.get(i)), player), one)), null);
+            }
+        }
+        for (int i = 1; fight != null && i <= 3; i++) {
+            Prize prize = this.prize(fight, i);
             menu.set(20 + i, new Look(this.plugin, player).gap().text("ct-prize", "%prize%", prize.empty() ? "-" : prize.describe(this.plugin, player)).on(i == 1 ? Material.GOLD_BLOCK : i == 2 ? Material.IRON_BLOCK : Material.COPPER_BLOCK, this.text(player, "bo-prize-place", "%place%", String.valueOf(i))), null);
         }
         looks.open(player, menu, "boss");
     }
 
-    /** boss_name, boss_health, boss_max_health, boss_damage, boss_top_1_name, boss_top_1_damage. */
+    /** boss_name, boss_tier, boss_health, boss_max_health, boss_damage, boss_top_1_name, boss_top_1_damage. */
     @Override
     public String placeholder(OfflinePlayer player, String params) {
-        if (List.of("boss_name", "boss_health", "boss_max_health", "boss_damage").contains(params) || params.matches("boss_top_\\d+_(name|damage)")) {
+        if (List.of("boss_name", "boss_health", "boss_max_health", "boss_damage").contains(params) || params.equals("boss_tier") || params.matches("boss_top_\\d+_(name|damage)")) {
             Fight fight = player == null ? null : this.of(player);
             if (fight == null) {
-                return params.endsWith("name") ? "-" : "0";
+                return params.endsWith("name") || params.endsWith("tier") ? "-" : "0";
             }
             if (params.startsWith("boss_top_")) {
                 String[] parts = params.split("_");
@@ -1116,7 +1427,8 @@ public final class Boss extends MapEvent implements ArenaEvent {
                 return place < 1 || place > order.size() ? params.endsWith("name") ? "-" : "0" : params.endsWith("name") ? fight.names.getOrDefault(order.get(place - 1), "?") : whole(fight.damage.get(order.get(place - 1)));
             }
             return switch (params) {
-                case "boss_name" -> this.name(fight, player.getPlayer() == null ? Bukkit.getConsoleSender() : player.getPlayer());
+                case "boss_name" -> this.bare(fight, player.getPlayer() == null ? Bukkit.getConsoleSender() : player.getPlayer());
+                case "boss_tier" -> tier(fight.cfg).isEmpty() ? "-" : this.text(player.getPlayer() == null ? Bukkit.getConsoleSender() : player.getPlayer(), "bo-tier-" + tier(fight.cfg));
                 case "boss_health" -> whole(fight.left);
                 case "boss_max_health" -> whole(fight.max);
                 default -> whole(fight.damage.getOrDefault(player.getUniqueId(), 0D));

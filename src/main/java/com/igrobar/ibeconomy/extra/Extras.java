@@ -104,6 +104,7 @@ public final class Extras {
     private final WebManage webManage;
     // 1.5.4
     private final BigTools bigTools;
+    private final PowerBlocks powerBlocks;
     private final ServerShop serverShop;
     private final Ranks ranks;
     private final Stickers stickers;
@@ -223,6 +224,7 @@ public final class Extras {
         this.wipeSchedule = new WipeSchedule(plugin);
         this.webManage = new WebManage(plugin);
         this.bigTools = new BigTools(plugin);
+        this.powerBlocks = new PowerBlocks(plugin);
         this.serverShop = new ServerShop(plugin);
         this.ranks = new Ranks(plugin);
         this.stickers = new Stickers(plugin);
@@ -257,7 +259,7 @@ public final class Extras {
                 this.auction, this.donationMarket, this.activityTops, this.activityRewards, this.quests, this.pass, this.events, this.mainMenu, this.customMenus, this.boosters, this.jobs, this.statues, this.menuItems, this.joinKits,
                 this.orders, this.market, this.playerShops, this.sellChests, this.commandCosts, this.votes, this.autoBalance, this.dupeWatch,
                 this.achievements, this.collections, this.contracts, this.liveAuction, this.myStats, this.gifts, this.dailyReport, this.wipeSchedule, this.webManage,
-                this.bigTools, this.serverShop, this.ranks, this.stickers, this.zones, this.buyer, this.winScreen, this.topsMenu, this.helpers,
+                this.bigTools, this.powerBlocks, this.serverShop, this.ranks, this.stickers, this.zones, this.buyer, this.winScreen, this.topsMenu, this.helpers,
                 this.storages, this.smith, this.announce, this.drinks, this.newbiePath, this.itemTransfer,
                 this.combat, this.arenas, this.duels, this.airdrop, this.secretTrader, this.contests, this.boss, this.courier, this.liveEvents, this.trap, this.battleItems, this.deathChest);
     }
@@ -287,6 +289,7 @@ public final class Extras {
         this.plugin.getServer().getPluginManager().registerEvents(this.chatInput, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.quickEdit, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(new Spawners(this.plugin), this.plugin);
+        this.plugin.getServer().getPluginManager().registerEvents(new SpecialTnt(this.plugin), this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.vaults, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.bases, this.plugin);
         this.plugin.getServer().getPluginManager().registerEvents(this.clanSystem.wars, this.plugin);
@@ -436,6 +439,7 @@ public final class Extras {
         this.duels.shutdown(); // ставки — обратно / the stakes go back
         this.trap.shutdown(); // кубы исчезают, всё как было / the cubes go, everything is as it was
         this.battleItems.shutdown();
+        this.powerBlocks.shutdown();
         this.deathChest.shutdown();
         this.airdrop.shutdown();
         this.secretTrader.shutdown();
@@ -484,6 +488,7 @@ public final class Extras {
 
     public ServerShop serverShop() { return this.serverShop; }
     BigTools bigTools() { return this.bigTools; }
+    PowerBlocks powerBlocks() { return this.powerBlocks; }
     public Ranks ranks() { return this.ranks; }
     public PersonalStorage storages() { return this.storages; }
     public Smith smith() { return this.smith; }

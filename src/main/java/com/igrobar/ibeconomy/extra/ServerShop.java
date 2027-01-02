@@ -84,6 +84,9 @@ public final class ServerShop extends Feature {
         this.shops.clear();
         this.minimum.clear();
         this.samePrices();
+        this.multiTools();
+        this.specialTabs();
+        this.powerCategory();
         this.vapes();
         ConfigurationSection shops = this.config.getConfigurationSection("shops");
         if (!this.enabled || shops == null) {
@@ -166,6 +169,159 @@ public final class ServerShop extends Feature {
         } catch (java.io.IOException exception) {
             this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
         }
+    }
+
+    private static final String MULTI = "# 1.6.2: + multi-tools";
+
+    /**
+     * 1.6.2, один раз: мультиинструменты в магазине Анархии: в «Снаряжении» вместо трёх инструментов 3×3, в «Инструментах 3×3» — рядом с ними. Строки, которые правил админ, не трогаются.
+     * 1.6.2, once: multi-tools in the Anarchy shop: in Gear instead of the three 3×3 tools, in 3×3 tools next to them. Lines the admin has edited stay.
+     */
+    private void multiTools() {
+        java.io.File file = this.plugin.file(FILE);
+        try {
+            String old = file.isFile() ? DataFile.read(file) : "";
+            int anarchy = old.indexOf("\n  anarchy:");
+            if (old.contains(MULTI) || anarchy < 0) {
+                return;
+            }
+            String end = old.contains("\r\n") ? "\r\n" : "\n";
+            String shop = old.substring(anarchy);
+            String gear = "              drill: {slot: 23, item: NETHERITE_PICKAXE, tool: drill, price: 760, currency: rubies, glow: true}" + end
+                    + "              drill-silk: {slot: 24, item: NETHERITE_PICKAXE, tool: \"drill-silk\", price: 760, currency: rubies, glow: true}" + end
+                    + "              excavator: {slot: 25, item: NETHERITE_SHOVEL, tool: excavator, price: 480, currency: rubies, glow: true}" + end;
+            String last = "          excavator: {slot: 15, item: NETHERITE_SHOVEL, tool: excavator, price: 480, currency: rubies, glow: true}" + end;
+            if (!shop.contains("tool: multi")) {
+                shop = shop.replace(gear, good("              ", "multi", 23, 199, end) + good("              ", "multi-3x3", 24, 879, end));
+                shop = shop.replace(end + last, end + last + good("          ", "multi", 21, 199, end) + good("          ", "multi-3x3", 23, 879, end));
+            }
+            String fresh = (old.substring(0, anarchy) + shop).stripTrailing() + end + MULTI + end;
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(fresh);
+            DataFile.save(this.plugin, file, fresh);
+            this.config = yaml;
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
+        }
+    }
+
+    private static final String SPECIAL = "# 1.6.2: + runes, totems, special";
+    /** Начало строки, старая цена, новая: вещи слабее новых не стоят дороже их. / The line's start, the old price, the new one: goods weaker than the new ones don't cost more. */
+    private static final String[][] CHEAPER = {
+            {"netherite-helmet: {slot: 12, item: NETHERITE_HELMET, color: red,", "390", "160"},
+            {"netherite-chestplate: {slot: 21, item: NETHERITE_CHESTPLATE, color: red,", "440", "180"},
+            {"netherite-leggings: {slot: 30, item: NETHERITE_LEGGINGS, color: red,", "420", "170"},
+            {"netherite-boots: {slot: 39, item: NETHERITE_BOOTS, color: red,", "390", "160"},
+            {"elytra-plain: {slot: 23, item: ELYTRA, color: yellow,", "300", "150"},
+            {"elytra-strong: {slot: 24, item: ELYTRA, color: red,", "330", "180"},
+            {"elytra-best: {slot: 25, item: ELYTRA, color: red,", "380", "210"},
+            {"netherite-sword: {slot: 12, item: NETHERITE_SWORD, color: red,", "420", "290"},
+            {"netherite-axe: {slot: 21, item: NETHERITE_AXE, color: red,", "390", "120"},
+            {"netherite-spear: {slot: 30, item: NETHERITE_SPEAR, color: red,", "420", "300"},
+            {"bow-best: {slot: 16, item: BOW, color: red,", "110", "65"},
+            {"crossbow-best: {slot: 24, item: CROSSBOW, color: red,", "120", "70"},
+            {"trident: {slot: 25, item: TRIDENT, color: red,", "360", "150"},
+            {"netherite-pickaxe: {slot: 12, item: NETHERITE_PICKAXE, color: red,", "460", "95"},
+            {"netherite-pickaxe-silk: {slot: 21, item: NETHERITE_PICKAXE, color: red,", "430", "95"},
+            {"netherite-shovel: {slot: 30, item: NETHERITE_SHOVEL, color: red,", "270", "70"},
+            {"netherite-hoe: {slot: 39, item: NETHERITE_HOE, color: red,", "250", "60"},
+            {"tool: drill,", "760", "320"},
+            {"tool: \"drill-silk\",", "760", "320"},
+            {"tool: excavator,", "480", "260"},
+            {"tool: multi,", "690", "199"},
+            {"tool: multi-3x3,", "1490", "879"}};
+
+    /**
+     * 1.6.2, один раз: в «Снаряжении» Анархии — «Руны и тотемы» и «Особое» после оружия, щиты в «Броне»; фейерверки и броня волка — в «Для боя». Строки и цены, которые правил админ, не трогаются.
+     * 1.6.2, once: in Anarchy's Gear — Runes and totems and Special after the weapons, shields in Armour; fireworks and wolf armour go to For fights. Lines and prices edited by the admin stay.
+     */
+    private void specialTabs() {
+        java.io.File file = this.plugin.file(FILE);
+        try (java.io.InputStream in = this.plugin.getResource(FILE)) {
+            String old = file.isFile() ? DataFile.read(file).replace("\r\n", "\n") : "";
+            int anarchy = old.indexOf("\n  anarchy:");
+            if (in == null || anarchy < 0 || old.contains(SPECIAL)) {
+                return;
+            }
+            String sample = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+            sample = sample.substring(sample.indexOf("\n  anarchy:"));
+            String shop = old.substring(anarchy);
+            for (String[] one : CHEAPER) {
+                shop = shop.replace(one[0] + " price: " + one[1] + ", currency: rubies", one[0] + " price: " + one[2] + ", currency: rubies");
+            }
+            shop = shop.replace("item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies, price2: 6500, currency2: dollars", "item: TOTEM_OF_UNDYING, amount: 1, price: 40, currency: rubies, price2: 4300, currency2: dollars");
+            String tools = "\n          tools:\n            slot: 49\n";
+            String battle = "\n          battle:\n            slot: 50\n";
+            String potions = "\n          potions:\n            slot: 51\n";
+            if (shop.contains(tools) && shop.contains(battle) && shop.contains(potions) && !shop.contains("\n          runes:") && !shop.contains("\n          special:")) {
+                String fresh = sample.substring(sample.indexOf("\n          runes:"), sample.indexOf("\n          tools:"));
+                shop = shop.replace(tools, fresh + tools.replace("49", "51")).replace(battle, battle.replace("50", "52")).replace(potions, potions.replace("51", "53"));
+                String space = "\n              ";
+                String rockets = space + "rockets: {slot: 33, item: FIREWORK_ROCKET, amount: 64, price: 2200}";
+                String wolf = space + "wolf: {slot: 34, item: WOLF_ARMOR, color: green, price: 400, lore: [\"{t:ss-wolf}\"]}";
+                String exp = space + "exp: {slot: 25, item: EXPERIENCE_BOTTLE, amount: 64, price: 4000, price2: 36, currency2: rubies}";
+                String turtle = space + "turtle: {slot: 16, item: TURTLE_HELMET,";
+                if (shop.contains(rockets) && shop.contains(wolf) && shop.contains(exp) && shop.contains(turtle)) {
+                    shop = shop.replace(rockets, "").replace(wolf, "").replace(exp, exp + rockets.replace("33", "28") + wolf.replace("34", "29"));
+                    String shields = sample.substring(sample.indexOf(space + "shield-solid:"), sample.indexOf("\n", sample.indexOf(space + "shield-hunter:") + 2));
+                    shop = shop.replace(turtle, shields + turtle);
+                }
+            }
+            String fresh = (old.substring(0, anarchy) + shop).stripTrailing() + "\n" + SPECIAL + "\n";
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(fresh);
+            DataFile.save(this.plugin, file, fresh);
+            this.config = yaml;
+            this.plugin.getLogger().info(FILE + ": the Anarchy shop has runes, totems, special goods and new shields now; weaker goods cost less.");
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
+        }
+    }
+
+    private static final String POWER = "# 1.6.2: + power-blocks";
+
+    /** 1.6.2, один раз: категория «Прокачанные блоки» в магазине Анархии, между стикерами и китами; место занято — на первое свободное. Удалили — не вернётся. / Once: the category "Upgraded blocks" in the Anarchy shop. Deleted — it doesn't come back. */
+    private void powerCategory() {
+        java.io.File file = this.plugin.file(FILE);
+        try (java.io.InputStream in = this.plugin.getResource(FILE)) {
+            String old = file.isFile() ? DataFile.read(file).replace("\r\n", "\n") : "";
+            ConfigurationSection mine = this.config.getConfigurationSection("shops.anarchy.categories");
+            if (in == null || old.isEmpty() || old.contains(POWER) || mine == null) {
+                return;
+            }
+            String text = old;
+            int anarchy = old.indexOf("\n  anarchy:");
+            int list = anarchy < 0 ? -1 : old.indexOf("\n    categories:\n", anarchy);
+            if (list >= 0 && !mine.contains("power-blocks")) {
+                String sample = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+                int from = sample.indexOf("\n      power-blocks:\n");
+                String fresh = sample.substring(from, sample.indexOf("\n      kits:\n", from));
+                java.util.Set<Integer> taken = new java.util.HashSet<>();
+                mine.getKeys(false).forEach(key -> taken.add(mine.getInt(key + ".slot", -1)));
+                int slot = 31;
+                for (int next = 10; taken.contains(slot) && next < this.config.getInt("shops.anarchy.rows", 6) * 9 - 9; next++) {
+                    slot = next % 9 == 0 || next % 9 == 8 ? slot : next;
+                }
+                int kits = old.indexOf("\n      kits:\n", list);
+                int at = kits >= 0 ? kits : list + "\n    categories:".length();
+                text = old.substring(0, at) + fresh.replace("\n        slot: 31\n", "\n        slot: " + slot + "\n") + old.substring(at);
+            }
+            if (anarchy >= 0) { // обычная наковальня не дороже нерушимой / an ordinary anvil doesn't cost more than the everlasting one
+                text = text.substring(0, anarchy) + text.substring(anarchy).replace("anvil: {item: ANVIL, amount: 1, price: 18, currency: rubies, price2: 2000, currency2: dollars}",
+                        "anvil: {item: ANVIL, amount: 1, price: 6, currency: rubies, price2: 650, currency2: dollars}");
+            }
+            text = text.stripTrailing() + "\n" + POWER + "\n";
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(text);
+            DataFile.save(this.plugin, file, text);
+            this.config = yaml;
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
+        }
+    }
+
+    private static String good(String space, String tool, int slot, int price, String end) {
+        return space + tool + ": {slot: " + slot + ", item: NETHERITE_PICKAXE, tool: " + tool + ", price: " + price + ", currency: rubies, glow: true}" + end;
     }
 
     private static final String VAPES = "# 1.6.0: + vapes category";
@@ -759,6 +915,7 @@ public final class ServerShop extends Feature {
                 refresh[0].run();
             });
         } else if (good instanceof Goods.Good own) {
+            menu.turns(slot, this.plugin.extras().bigTools().modes(own.item()));
             menu.set(slot, this.look(player, own), click -> {
                 this.click(click, category, own);
                 refresh[0].run();
@@ -818,7 +975,13 @@ public final class ServerShop extends Feature {
         } else {
             look.click("look-buy");
         }
-        return look.on(icon, good.name() == null ? null : Look.text(this.plugin, player, good.name()));
+        ItemStack done = look.on(icon, good.name() == null ? null : Look.text(this.plugin, player, good.name()));
+        org.bukkit.inventory.meta.ItemMeta meta = done.getItemMeta();
+        if (meta != null && meta.hasAttributeModifiers()) { // 1.6.2: «Во второй руке: +30% урона» — игра сама пишет это на языке игрока / the game itself writes it in the player's language
+            meta.removeItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+            done.setItemMeta(meta);
+        }
+        return done;
     }
 
     /** Цена своего товара: незачарованный предмет не дешевле скупки. / An own good's price: a plain item never below what it sells for. */

@@ -34,6 +34,26 @@ final class PvpEditor {
         cards.inside.put("duels", (player, menu, id, again) -> {
             this.npc(player, menu, 2, "pe-npc-duel", "duelist", "");
             this.look(player, menu, 3, "duel", Material.DIAMOND_SWORD, again);
+            menu.set(5, this.placed.item(player, Material.IRON_CHESTPLATE, "pe-duel-kits"), click -> this.cards.list(click.player(), MoreBooks.duelKits(), 0, again));
+        });
+        cards.inside.put("duelkits", (player, menu, id, again) -> {
+            if (id == null) {
+                return;
+            }
+            DuelKits kits = this.plugin.extras().duels().kits();
+            menu.set(2, this.placed.item(player, Material.LIME_DYE, "pe-kit-save"), click -> {
+                Map<String, Object> mine = click.shift() ? kits.snapshot(click.player()) : Map.of();
+                if (click.shift() && mine.isEmpty()) {
+                    this.plugin.lang().send(click.player(), "pe-kit-empty");
+                } else if (click.shift()) {
+                    this.cards.write(click.player(), DuelKits.FILE, id, "edit", Map.of(List.of("kits", id, "items"), mine));
+                    again.accept(click.player());
+                }
+            });
+            List<String> inside = new ArrayList<>(kits.lines(id));
+            inside.addAll(this.placed.lines(player, "pe-kit-inside-lore"));
+            menu.set(3, Menu.item(Material.BOOK, Text.color(this.plugin.lang().get(player, "pe-kit-inside")), inside), click -> this.kit(click.player(), id, kits.raw(id), again));
+            menu.set(5, this.placed.item(player, Material.CHEST, "pe-kit-take"), click -> kits.hand(click.player(), id));
         });
         cards.inside.put("trap", (player, menu, id, again) -> {
             menu.set(2, this.placed.item(player, Material.CRAFTING_TABLE, "pe-recipe"), click -> this.recipe(click.player(), Trap.FILE, List.of("recipe", "grid"), this.plugin.extras().trap().item(1), -1, again));
@@ -77,6 +97,64 @@ final class PvpEditor {
         }
     }
 
+    /** 1.6.2: вещи кита по местам: количество, убрать, добавить. / The kit's items in their places: the amount, remove, add. */
+    private void kit(Player player, String id, Map<Integer, Map<String, Object>> now, Consumer<Player> back) {
+        DuelKits kits = this.plugin.extras().duels().kits();
+        Menu menu = new Menu(6, Menu.fit(Text.strip(this.placed.text(player, "pe-kit-inside")) + ": " + Text.strip(Text.color(kits.name(id, player))))).admin();
+        now.forEach((slot, raw) -> {
+            org.bukkit.inventory.ItemStack icon = kits.one(raw);
+            if (icon == null) {
+                return;
+            }
+            Material material = icon.getType();
+            int most = material.getMaxDurability() > 0 ? 1 : 99;
+            int amount = icon.getAmount();
+            org.bukkit.inventory.meta.ItemMeta meta = icon.getItemMeta();
+            if (meta != null) {
+                List<String> lore = new ArrayList<>(meta.hasLore() && meta.getLore() != null ? meta.getLore() : List.of());
+                lore.addAll(this.placed.lines(player, most == 1 ? "pe-kit-one-lore" : "pe-kit-slot-lore", "%amount%", String.valueOf(amount)));
+                meta.setLore(lore);
+                icon.setItemMeta(meta);
+            }
+            menu.set(cell(slot), icon, click -> {
+                int step = click.shift() ? 16 : 1;
+                int next = click.right() ? amount - step : Math.min(most, amount == 1 && step > 1 ? step : amount + step);
+                if (next == amount) {
+                    return;
+                }
+                if (next <= 0) {
+                    now.remove(slot);
+                } else {
+                    raw.put("amount", next);
+                    if (next > material.getMaxStackSize()) {
+                        raw.put("max-stack", 99);
+                    }
+                }
+                this.saveKit(click.player(), id, now, back);
+            });
+        });
+        menu.set(8, this.placed.item(player, Material.BOOK, "pe-kit-help"), null);
+        menu.set(45, Menu.item(Material.ARROW, this.placed.text(player, "ah-back"), List.of()), click -> back.accept(click.player()));
+        menu.onInventory(item -> {
+            int free = java.util.stream.IntStream.range(0, 36).filter(i -> !now.containsKey(i)).findFirst().orElse(-1);
+            if (free >= 0 && !this.plugin.extras().menuItems().ours(item)) {
+                now.put(free, DuelKits.write(item));
+                this.saveKit(player, id, now, back);
+            }
+        });
+        menu.open(player);
+    }
+
+    /** Ячейка инвентаря → место в окне: броня и вторая рука вверху, нижний ряд внизу. / A slot → the place in the window: armour and the second hand on top, the hotbar below. */
+    private static int cell(int slot) {
+        return slot < 9 ? 36 + slot : slot < 36 ? slot : slot == 40 ? 4 : 39 - slot;
+    }
+
+    private void saveKit(Player player, String id, Map<Integer, Map<String, Object>> now, Consumer<Player> back) {
+        this.cards.write(player, DuelKits.FILE, id, "edit", Map.of(List.of("kits", id, "items"), DuelKits.places(now)));
+        this.kit(player, id, now, back);
+    }
+
     private void npc(Player player, Menu menu, int slot, String key, String preset, String action) {
         menu.set(slot, this.placed.item(player, Material.VILLAGER_SPAWN_EGG, key), click -> {
             click.player().closeInventory();
@@ -101,6 +179,9 @@ final class PvpEditor {
             this.boss(player, menu, boss, what, again);
             this.npc(player, menu, 6, "pe-npc-events", "event-keeper", "");
             this.look(player, menu, 7, kind, LiveEvents.icon(kind), again);
+            if (kind.equals("boss") && !what.isBlank()) { // 1.6.2: призы — в карточке босса / the prizes are in the boss's card
+                menu.set(3, this.placed.item(player, Material.GOLD_BLOCK, "me2-boss-prizes"), click -> this.cards.list(click.player(), MoreBooks.bossPlaces(what), 0, again));
+            }
             return;
         }
         List<String> maps = event.eventMaps();

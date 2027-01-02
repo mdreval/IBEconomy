@@ -54,7 +54,7 @@ public final class UsageStats {
     private static final Map<String, String> FILES = Map.ofEntries(Map.entry("server-shops.yml", "category-shop"), Map.entry("buyer.yml", "buyer"),
             Map.entry("storage.yml", "personal-storage"), Map.entry("smith.yml", "blacksmith"), Map.entry("drinks.yml", "drinks"), Map.entry("announce.yml", "paid-announcements"),
             Map.entry("ranks.yml", "privileges"), Map.entry("stickers.yml", "stickers"), Map.entry("quest-npcs.yml", "quest-villagers"), Map.entry("zones.yml", "sawmill-and-mine-levels"),
-            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"), Map.entry("newbie-path.yml", "newbie-path"), Map.entry("item-transfer.yml", "item-transfer"),
+            Map.entry("big-tools.yml", "3x3-tools"), Map.entry("power-blocks.yml", "power-blocks"), Map.entry("tops.yml", "tops-window"), Map.entry("win-screen.yml", "win-screen"), Map.entry("newbie-path.yml", "newbie-path"), Map.entry("item-transfer.yml", "item-transfer"),
             Map.entry("combat.yml", "combat"), Map.entry("arenas.yml", "arenas"), Map.entry("duels.yml", "duels"), Map.entry("airdrop.yml", "airdrop"), Map.entry("secret-trader.yml", "secret-trader"), Map.entry("contests.yml", "contests"),
             Map.entry("boss.yml", "boss"), Map.entry("courier.yml", "courier"), Map.entry("trap.yml", "trap"), Map.entry("battle-items.yml", "battle-items"), Map.entry("death-chest.yml", "death-chest"));
 

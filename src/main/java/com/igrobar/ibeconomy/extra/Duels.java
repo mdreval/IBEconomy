@@ -25,6 +25,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
+ * 1.6.2: три варианта: kit — на китах сервера, свой инвентарь убран и возвращается; money — своими вещами, вещи остаются у обоих; all — и на инвентарь тоже.
+ * Ставка — в любом, может быть 0. / Three ways: kit — with the server's kits, own things are put away and come back; money — with own things, both keep them;
+ * all — for the inventory too. A stake in any of them, it may be 0.
  * 1.6.0: дуэли на ставку (pvp/duels.yml): спор двух игроков. Идут на арене для дуэлей, а если её нет — на обычной арене вместе со всеми. Победил только тот,
  * кто сам убил соперника: вмешался чужой — ставки возвращаются. Ничья, кик, остановка сервера — тоже.
  * 1.6.0: duels for a stake (pvp/duels.yml): a bet between two players. Fought in a duel arena, or in a common arena among the others when there is none. Only the
@@ -34,7 +37,9 @@ public final class Duels extends Feature implements Listener {
     static final String FILE = "duels.yml";
     private static final String DATA = "duels-data.yml";
 
-    private record Call(UUID from, UUID to, BigDecimal stake, String currency, long until) {
+    static final List<String> MODES = List.of("kit", "money", "all");
+
+    private record Call(UUID from, UUID to, BigDecimal stake, String currency, String mode, String kit, long until) {
     }
 
     static final class Duel {
@@ -50,6 +55,9 @@ public final class Duels extends Feature implements Listener {
         final long ends;
         /** Админ пробует арену один: без соперника, ставок и топов. / An admin tries the arena alone: no rival, stakes or tops. */
         final boolean test;
+        /** kit, money, all; у пробы — "". / kit, money, all; a try has "". */
+        final String mode;
+        final String kit;
         boolean over;
         /** Кто-то из двоих уже попал: выйти со ставкой больше нельзя. / One of the two has already landed a hit: no leaving with the stake any more. */
         volatile boolean fought;
@@ -69,9 +77,11 @@ public final class Duels extends Feature implements Listener {
             this.own = arena.duel;
             this.ends = ends;
             this.test = true;
+            this.mode = "";
+            this.kit = "";
         }
 
-        Duel(Player one, Player two, BigDecimal stake, Currency currency, String group, Arenas.Arena arena, long ends) {
+        Duel(Player one, Player two, String mode, String kit, BigDecimal stake, Currency currency, String group, Arenas.Arena arena, long ends) {
             this.one = one.getUniqueId();
             this.two = two.getUniqueId();
             this.nameOne = one.getName();
@@ -83,6 +93,8 @@ public final class Duels extends Feature implements Listener {
             this.own = arena.duel;
             this.ends = ends;
             this.test = false;
+            this.mode = mode;
+            this.kit = kit == null ? "" : kit;
         }
 
         UUID other(UUID uuid) {
@@ -103,6 +115,51 @@ public final class Duels extends Feature implements Listener {
 
     public Duels(IBEconomy plugin) {
         super(plugin);
+        this.kits = new DuelKits(plugin, this);
+    }
+
+    private final DuelKits kits;
+    private boolean listening;
+
+    DuelKits kits() {
+        return this.kits;
+    }
+
+    /** Дерётся китом сервера. / Fights with a server kit. */
+    boolean kitted(UUID uuid) {
+        return this.kits.kitted(uuid);
+    }
+
+    /** Вариант дуэли игрока; null — не в дуэли или проба. / The way of the player's duel; null — not in a duel or a try. */
+    String mode(UUID uuid) {
+        Duel duel = this.duels.get(uuid);
+        return duel == null || duel.test ? null : duel.mode;
+    }
+
+    /** Без регистра, ё = е. / Case is ignored. */
+    static String plain(String text) {
+        return Text.strip(Text.color(text)).trim().toLowerCase(java.util.Locale.ROOT).replace('ё', 'е');
+    }
+
+    /** Включённые варианты; киты — когда есть хоть один кит. / The ways that are on; kits — when there is at least one. */
+    private List<String> modes(Player player) {
+        return MODES.stream().filter(mode -> this.config.getBoolean("modes." + mode, true) && (!mode.equals("kit") || !this.kits.ids(player).isEmpty())).toList();
+    }
+
+    /** Вариант по слову команды: kit, киты… / The way by the command's word. */
+    private String modeOf(Player player, String typed) {
+        String word = plain(typed);
+        return MODES.stream().filter(mode -> mode.equals(word) || plain(this.plugin.lang().get(player, "du-word-" + mode)).equals(word)).findFirst().orElse(null);
+    }
+
+    /** На что дерутся — словами: «киты сервера «Мечник», ставка 1000». / What the fight is for, in words. */
+    private String what(CommandSender viewer, String mode, String kit, BigDecimal stake) {
+        return this.plugin.lang().get(viewer, "du-what-" + mode + (stake.signum() > 0 ? "" : "-free"), "%stake%", this.currency().format(stake), "%kit%", mode.equals("kit") ? Text.strip(Text.color(this.kits.name(kit, viewer))) : "");
+    }
+
+    boolean commandAllowed(String command) {
+        String bare = command.contains(":") ? command.substring(command.indexOf(':') + 1) : command;
+        return this.list("kit-commands").stream().anyMatch(one -> one.replace("/", "").trim().equalsIgnoreCase(bare));
     }
 
     @Override
@@ -117,6 +174,11 @@ public final class Duels extends Feature implements Listener {
 
     @Override
     protected void reloaded() {
+        this.kits.load();
+        if (!this.listening) {
+            this.listening = true;
+            Bukkit.getPluginManager().registerEvents(this.kits, this.plugin);
+        }
         if (!this.completed) {
             this.completed = true;
             this.complete();
@@ -136,9 +198,15 @@ public final class Duels extends Feature implements Listener {
     private void complete() {
         File file = this.plugin.file(FILE);
         try (var defaults = this.plugin.getResource(FILE)) {
-            com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, file, List.of("leave-seconds", "idle-minutes"));
+            com.igrobar.ibeconomy.config.ConfigUpgrade.appendMissing(defaults, file, List.of("leave-seconds", "idle-minutes", "modes", "kit-reward", "kit-reward-per-day", "kit-commands"));
             // пробные сборки: 5 секунд — мало, чтобы собрать вещи / the test builds: 5 seconds is too short to pick the items up
             String text = file.isFile() ? DataFile.read(file) : "";
+            YamlConfiguration now = YamlConfiguration.loadConfiguration(file);
+            for (String key : List.of("modes", "kit-reward", "kit-reward-per-day", "kit-commands")) {
+                if (!this.config.isSet(key) && now.isSet(key)) {
+                    this.config.set(key, now.get(key));
+                }
+            }
             if (!text.contains("собрать вещи")) {
                 String next = text.replaceFirst("(?m)^return-seconds: 5[ \\t]*$", "# Победителю — столько секунд собрать вещи, потом возвращает. / The winner has so many seconds to pick the items up, then goes back.\nreturn-seconds: 10");
                 if (!next.equals(text)) {
@@ -277,27 +345,30 @@ public final class Duels extends Feature implements Listener {
         WindowLooks looks = this.plugin.extras().windowLooks();
         boolean small = others.size() <= 7;
         Menu menu = looks.menu(player, "duel", small ? 4 : 6, "du-title");
-        BigDecimal stake = this.stake(player);
         menu.set(4, new Look(this.plugin, player).gap().text("du-help").on(Material.BOOK, this.plugin.lang().get(player, "du-help-name")), null);
         if (others.isEmpty()) {
             menu.set(13, new Look(this.plugin, player).gap().text("du-nobody-lore").on(Material.GRAY_DYE, this.plugin.lang().get(player, "du-nobody")), null);
         }
         for (int i = 0; i < (small ? 7 : Auction.INNER.length) && at * Auction.INNER.length + i < others.size(); i++) {
             Player rival = others.get(at * Auction.INNER.length + i);
-            Look look = new Look(this.plugin, player).gap().text("du-stake-now", "%stake%", this.currency().format(stake)).click(this.busy(rival.getUniqueId()) ? "du-he-busy" : "du-call-click");
+            Look look = new Look(this.plugin, player).gap().click(this.busy(rival.getUniqueId()) ? "du-he-busy" : "du-pick-click");
             menu.set(small ? Windows.place(1, i, others.size()) : Auction.INNER[i], Menu.head(rival.getUniqueId(), Text.color("&e") + rival.getName(), look.lines()), click -> {
-                click.player().closeInventory();
-                this.call(click.player(), rival, this.stake(click.player()));
+                this.ways(click.player(), rival);
             });
         }
         int bottom = small ? 27 : 45;
         if (!small) {
             Paging.buttons(this.plugin, player, menu, at, Editor.pages(others.size()), next -> this.open(player, next));
         }
+        looks.open(player, menu, "duel");
+    }
+
+    /** Кнопки ставки: меньше, сколько, больше. / The stake's buttons: less, how much, more. */
+    private void stakes(Player player, Menu menu, int bottom, boolean small, BigDecimal stake, java.util.function.Consumer<Player> again) {
         BigDecimal step = this.money("step", "500");
         menu.set(bottom + 2, new Look(this.plugin, player).click("du-less-click").on(Material.RED_DYE, this.plugin.lang().get(player, "du-less", "%step%", this.currency().format(step))), click -> {
-            this.choose(click.player(), this.stake(click.player()).subtract(step));
-            this.open(click.player(), at);
+            this.choose(click.player(), stake.subtract(step));
+            again.accept(click.player());
         });
         menu.set(bottom + 3, new Look(this.plugin, player).gap().text("du-limits", "%min%", this.currency().format(this.money("min-stake", "0")), "%max%", this.currency().format(this.money("max-stake", "100000"))).click("du-type-click")
                 .on(Material.GOLD_INGOT, this.plugin.lang().get(player, "du-stake", "%stake%", this.currency().format(stake))), click -> {
@@ -307,22 +378,87 @@ public final class Duels extends Feature implements Listener {
                         if (value != null) {
                             this.choose(player, value);
                         }
-                        this.open(player, at);
+                        again.accept(player);
                     });
                 });
         if (!small) {
             // листать — в 48 и 50, ставка — левее / pages are at 48 and 50, the stake is to the left
             menu.set(bottom + 1, new Look(this.plugin, player).click("du-more-click").on(Material.LIME_DYE, this.plugin.lang().get(player, "du-more", "%step%", this.currency().format(step))), click -> {
-                this.choose(click.player(), this.stake(click.player()).add(step));
-                this.open(click.player(), at);
+                this.choose(click.player(), stake.add(step));
+                again.accept(click.player());
             });
         } else {
             menu.set(bottom + 5, new Look(this.plugin, player).click("du-more-click").on(Material.LIME_DYE, this.plugin.lang().get(player, "du-more", "%step%", this.currency().format(step))), click -> {
-                this.choose(click.player(), this.stake(click.player()).add(step));
-                this.open(click.player(), at);
+                this.choose(click.player(), stake.add(step));
+                again.accept(click.player());
             });
         }
+    }
+
+    /** Соперник выбран — какая дуэль. Включён один вариант — сразу он. / The rival is chosen — which duel. Only one way is on — straight to it. */
+    void ways(Player player, Player rival) {
+        List<String> modes = this.modes(player);
+        if (modes.isEmpty()) {
+            this.send(player, "du-no-modes");
+            return;
+        }
+        if (modes.size() == 1) {
+            this.chosen(player, rival, modes.get(0));
+            return;
+        }
+        WindowLooks looks = this.plugin.extras().windowLooks();
+        Menu menu = looks.menu(player, "duel", 4, "du-mode-title");
+        menu.set(4, Menu.head(rival.getUniqueId(), Text.color("&e") + rival.getName(), List.of()), null);
+        for (int i = 0; i < modes.size(); i++) {
+            String mode = modes.get(i);
+            Look look = new Look(this.plugin, player).gap().text("du-mode-" + mode + "-lore").gap().text("du-stake-now", "%stake%", this.currency().format(this.stake(player)));
+            menu.set(Windows.place(1, i, modes.size()), look.click(mode.equals("kit") ? "du-kit-click" : "du-call-click")
+                    .on(mode.equals("kit") ? Material.IRON_CHESTPLATE : mode.equals("money") ? Material.GOLD_INGOT : Material.NETHERITE_SWORD, this.plugin.lang().get(player, "du-mode-" + mode)), click -> this.chosen(click.player(), rival, mode));
+        }
+        menu.set(27, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-back"), List.of()), click -> this.open(click.player(), 0));
+        this.stakes(player, menu, 27, true, this.stake(player), who -> this.ways(who, rival));
         looks.open(player, menu, "duel");
+    }
+
+    private void chosen(Player player, Player rival, String mode) {
+        if (mode.equals("kit")) {
+            List<String> ids = this.kits.ids(player);
+            if (ids.size() > 1) {
+                this.pickKit(player, rival);
+                return;
+            }
+            player.closeInventory();
+            this.call(player, rival, mode, ids.isEmpty() ? null : ids.get(0), this.stake(player));
+            return;
+        }
+        player.closeInventory();
+        this.call(player, rival, mode, null, this.stake(player));
+    }
+
+    /** Какой кит: в описании — всё, что в нём. / Which kit: the description holds all that is in it. */
+    private void pickKit(Player player, Player rival) {
+        List<String> ids = this.kits.ids(player);
+        WindowLooks looks = this.plugin.extras().windowLooks();
+        boolean small = ids.size() <= 7;
+        Menu menu = looks.menu(player, "duel", small ? 4 : 6, "du-kit-title");
+        int bottom = small ? 27 : 45;
+        BigDecimal stake = this.stake(player);
+        for (int i = 0; i < Math.min(ids.size(), Auction.INNER.length); i++) {
+            String id = ids.get(i);
+            menu.set(small ? Windows.place(1, i, ids.size()) : Auction.INNER[i], new Look(this.plugin, player).gap().raw(this.kits.lines(id)).gap().text("du-stake-now", "%stake%", this.currency().format(stake)).click("du-call-click")
+                    .on(this.kits.icon(id), this.kits.name(id, player)), click -> {
+                        click.player().closeInventory();
+                        this.call(click.player(), rival, "kit", id, this.stake(click.player()));
+                    });
+        }
+        menu.set(bottom, Menu.item(Material.ARROW, this.plugin.lang().get(player, "ah-back"), List.of()), click -> this.ways(click.player(), rival));
+        this.stakes(player, menu, bottom, true, stake, who -> this.pickKit(who, rival));
+        looks.open(player, menu, "duel");
+    }
+
+    /** Команда без суммы: на китах — просто так, иначе — ставка из окна. / A command without a sum: with kits — just for fun, otherwise — the window's stake. */
+    private BigDecimal stake(Player player, String mode) {
+        return mode.equals("kit") ? this.within(BigDecimal.ZERO) : this.stake(player);
     }
 
     private BigDecimal stake(Player player) {
@@ -331,7 +467,10 @@ public final class Duels extends Feature implements Listener {
 
     private BigDecimal within(BigDecimal value) {
         BigDecimal max = this.money("max-stake", "100000");
-        BigDecimal out = value.max(this.money("min-stake", "0")).max(BigDecimal.ZERO);
+        if (value.signum() <= 0) {
+            return this.currency().scale(BigDecimal.ZERO); // 1.6.2: без ставки — всегда можно; наименьшая — для тех, кто играет на деньги / no stake is always possible; the smallest one is for those who play for money
+        }
+        BigDecimal out = value.max(this.money("min-stake", "0"));
         return this.currency().scale(max.signum() > 0 ? out.min(max) : out);
     }
 
@@ -347,7 +486,7 @@ public final class Duels extends Feature implements Listener {
         return !own.isEmpty() || !this.config.getBoolean("on-common-arena", true) ? own : all.on(group, false);
     }
 
-    void call(Player player, Player rival, BigDecimal wanted) {
+    void call(Player player, Player rival, String mode, String kit, BigDecimal wanted) {
         UUID uuid = player.getUniqueId();
         String group = this.group(uuid);
         if (!this.works(group)) {
@@ -364,6 +503,10 @@ public final class Duels extends Feature implements Listener {
         }
         if (this.arenas(group).isEmpty()) {
             this.send(player, "du-no-arena");
+            return;
+        }
+        if (!this.modes(player).contains(mode) || mode.equals("kit") && !this.kits.ids(player).contains(kit)) {
+            this.send(player, "du-no-modes");
             return;
         }
         if (this.blocked(player) || this.plugin.extras().combat().stop(player)) {
@@ -384,15 +527,15 @@ public final class Duels extends Feature implements Listener {
         }
         long wait = Math.max(10, this.config.getLong("accept-seconds", 60)) * 1000L;
         Call old = this.calls.get(rival.getUniqueId());
-        if (old != null && old.from().equals(uuid) && old.until() > System.currentTimeMillis() && old.stake().compareTo(stake) == 0) {
+        if (old != null && old.from().equals(uuid) && old.until() > System.currentTimeMillis() && old.stake().compareTo(stake) == 0 && old.mode().equals(mode) && java.util.Objects.equals(old.kit(), kit)) {
             this.send(player, "du-sent-already", "%player%", rival.getName());
             return;
         }
-        this.calls.put(rival.getUniqueId(), new Call(uuid, rival.getUniqueId(), stake, this.currency().id(), System.currentTimeMillis() + wait));
+        this.calls.put(rival.getUniqueId(), new Call(uuid, rival.getUniqueId(), stake, this.currency().id(), mode, kit, System.currentTimeMillis() + wait));
         String shown = this.currency().format(stake);
-        this.send(player, "du-sent", "%player%", rival.getName(), "%stake%", shown);
+        this.send(player, "du-sent", "%player%", rival.getName(), "%what%", this.what(player, mode, kit, stake), "%stake%", shown);
         String command = this.commandName("duel");
-        this.send(rival, "du-called", "%player%", player.getName(), "%stake%", shown, "%seconds%", String.valueOf(wait / 1000));
+        this.send(rival, "du-called", "%player%", player.getName(), "%what%", this.what(rival, mode, kit, stake), "%stake%", shown, "%seconds%", String.valueOf(wait / 1000));
         try {
             net.md_5.bungee.api.chat.TextComponent accept = new net.md_5.bungee.api.chat.TextComponent(net.md_5.bungee.api.chat.TextComponent.fromLegacyText(this.plugin.lang().get(rival, "trade-button-accept")));
             accept.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, "/" + command + " accept"));
@@ -426,10 +569,10 @@ public final class Duels extends Feature implements Listener {
             this.send(from, "du-he-declined", "%player%", player.getName());
             return;
         }
-        this.begin(from, player, call.stake());
+        this.begin(from, player, call.mode(), call.kit(), call.stake());
     }
 
-    private void begin(Player one, Player two, BigDecimal stake) {
+    private void begin(Player one, Player two, String mode, String kit, BigDecimal stake) {
         String group = this.group(two.getUniqueId());
         if (!group.equalsIgnoreCase(this.group(one.getUniqueId())) || this.busy(one.getUniqueId()) || this.busy(two.getUniqueId()) || !this.works(group)) {
             this.send(two, "du-not-here");
@@ -443,7 +586,7 @@ public final class Duels extends Feature implements Listener {
             }
         }
         Arenas arenas = this.plugin.extras().arenas();
-        Arenas.Arena arena = this.arenas(group).stream().filter(each -> !each.duel && !this.plugin.extras().boss().noPvp(each.id) || each.duel && arenas.fighters(each) == 0 && !this.reserved.contains(each.id)).findFirst().orElse(null);
+        Arenas.Arena arena = this.arenas(group).stream().filter(each -> !each.duel && !this.plugin.extras().boss().inArena(each.id) || each.duel && arenas.fighters(each) == 0 && !this.reserved.contains(each.id)).findFirst().orElse(null);
         if (arena == null) {
             this.send(one, "du-arena-busy");
             this.send(two, "du-arena-busy");
@@ -457,12 +600,12 @@ public final class Duels extends Feature implements Listener {
                 this.send(two, "ar-no-spot");
                 return;
             }
-            arenas.spot(arena, first, second -> this.plugin.tasks().async(() -> this.pay(one, two, stake, group, arena, first, second == null ? first : second)));
+            arenas.spot(arena, first, second -> this.plugin.tasks().async(() -> this.pay(one, two, mode, kit, stake, group, arena, first, second == null ? first : second)));
         });
     }
 
     /** Ставки снимаются сразу с обоих; не вышло у второго — первому вернуть. / The stakes are taken from both at once; failed with the second — the first gets his back. */
-    private void pay(Player one, Player two, BigDecimal stake, String group, Arenas.Arena arena, Location first, Location second) {
+    private void pay(Player one, Player two, String mode, String kit, BigDecimal stake, String group, Arenas.Arena arena, Location first, Location second) {
         Currency currency = this.currency();
         String where = currency.storageGroup(group);
         if (stake.signum() > 0) {
@@ -481,7 +624,7 @@ public final class Duels extends Feature implements Listener {
             }
         }
         int start = Math.max(0, this.config.getInt("start-seconds", 5));
-        Duel duel = new Duel(one, two, stake, currency, group, arena, this.ends(start));
+        Duel duel = new Duel(one, two, mode, kit, stake, currency, group, arena, this.ends(start));
         duel.hitAt += start * 1000L; // отсчёт перед боем не в счёт / the countdown before the fight doesn't count
         this.duels.put(duel.one, duel);
         this.duels.put(duel.two, duel);
@@ -494,7 +637,11 @@ public final class Duels extends Feature implements Listener {
             this.place(one, arena, first, second, start, duel);
             this.place(two, arena, second, first, start, duel);
             this.reserved.remove(arena.id);
-            this.sayMap(group, "du-begins", "%one%", one.getName(), "%two%", two.getName(), "%stake%", currency.format(stake));
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (group.equalsIgnoreCase(this.group(online.getUniqueId()))) {
+                    this.send(online, "du-begins", "%one%", one.getName(), "%two%", two.getName(), "%what%", this.what(online, mode, kit, stake), "%stake%", currency.format(stake));
+                }
+            }
         });
     }
 
@@ -515,7 +662,15 @@ public final class Duels extends Feature implements Listener {
                 }
                 arenas.put(player, arena, to, start);
             }
-            player.sendTitle(this.plugin.lang().get(player, "du-vs", "%player%", duel.name(duel.other(player.getUniqueId()))), this.plugin.lang().get(player, "du-vs-sub", "%seconds%", String.valueOf(start), "%stake%", duel.currency.format(duel.stake)), 5, 50, 10);
+            if (duel.mode.equals("kit")) {
+                // после телепорта: плагины отдельных инвентарей уже сделали своё / after the teleport: plugins of separate inventories have done their part
+                this.plugin.tasks().playerLater(player, () -> {
+                    if (!duel.over && player.isOnline() && !player.isDead() && !this.kits.equip(player, duel.kit)) {
+                        this.end(duel, null, "du-cancelled");
+                    }
+                }, 3L);
+            }
+            player.sendTitle(this.plugin.lang().get(player, "du-vs", "%player%", duel.name(duel.other(player.getUniqueId()))), this.plugin.lang().get(player, "du-vs-sub", "%seconds%", String.valueOf(start), "%what%", duel.test ? "-" : this.what(player, duel.mode, duel.kit, duel.stake), "%stake%", duel.currency.format(duel.stake)), 5, 50, 10);
         });
     }
 
@@ -653,6 +808,14 @@ public final class Duels extends Feature implements Listener {
         }
         this.duels.remove(duel.one, duel);
         this.duels.remove(duel.two, duel);
+        for (UUID uuid : List.of(duel.one, duel.two)) { // киты — обратно серверу, своё — игрокам / the kits go back to the server, own things — to the players
+            Player player = this.kits.kitted(uuid) ? Bukkit.getPlayer(uuid) : null;
+            if (player != null && this.plugin.isEnabled() && com.igrobar.ibeconomy.platform.Tasks.isFolia()) {
+                this.plugin.tasks().player(player, () -> this.kits.giveBack(player));
+            } else if (player != null) {
+                this.kits.giveBack(player);
+            }
+        }
         String where = duel.currency.storageGroup(duel.group);
         Runnable money = () -> {
             if (winner != null) {
@@ -669,7 +832,8 @@ public final class Duels extends Feature implements Listener {
                 UUID loser = duel.other(winner);
                 this.data(loser, "duel_losses", String.valueOf(number(this.data(loser, "duel_losses"), 0) + 1));
                 this.plugin.extras().quests().progress(winner, "duel-win", null, 1);
-                this.sayMap(duel.group, "du-won", "%winner%", duel.name(winner), "%loser%", duel.name(loser), "%amount%", duel.currency.format(won));
+                this.reward(duel, winner);
+                this.sayMap(duel.group, won.signum() > 0 ? "du-won" : "du-won-free", "%winner%", duel.name(winner), "%loser%", duel.name(loser), "%amount%", duel.currency.format(won));
             } else if (duel.stake.signum() > 0) {
                 this.accounts().deposit(duel.one, duel.currency, where, duel.stake, TxType.DUEL_REFUND, "duel", null, "duel refund");
                 this.accounts().deposit(duel.two, duel.currency, where, duel.stake, TxType.DUEL_REFUND, "duel", null, "duel refund");
@@ -691,14 +855,14 @@ public final class Duels extends Feature implements Listener {
                 this.send(player, why, "%player%", duel.name(duel.other(uuid)));
             }
             if (uuid.equals(winner)) {
-                player.sendTitle(this.plugin.lang().get(player, "du-win-title"), this.plugin.lang().get(player, "du-win-sub"), 5, 50, 10);
+                player.sendTitle(this.plugin.lang().get(player, "du-win-title"), this.plugin.lang().get(player, duel.stake.signum() > 0 ? "du-win-sub" : "du-win-free"), 5, 50, 10);
             }
             Arenas.Session session = this.plugin.extras().arenas().session(uuid);
             if (session == null) {
                 continue;
             }
             int seconds = Math.max(0, this.config.getInt("return-seconds", 10));
-            boolean loot = uuid.equals(winner); // ничья или отмена — собирать нечего / a draw or a cancel — nothing to pick up
+            boolean loot = uuid.equals(winner) && duel.mode.equals("all"); // ничья или отмена — собирать нечего / a draw or a cancel — nothing to pick up
             if (!loot) {
                 seconds = Math.min(5, seconds);
             }
@@ -712,6 +876,25 @@ public final class Duels extends Feature implements Listener {
                     this.plugin.extras().arenas().out(player, "ar-left");
                 }
             }, Math.max(1, seconds * 20L));
+        }
+    }
+
+    /** Награда сервера за победу на китах: только за настоящий бой и не больше стольких раз в день. / The server's reward for a win with kits: only for a real fight and so many times a day at most. */
+    private void reward(Duel duel, UUID winner) {
+        BigDecimal reward = duel.currency.scale(this.money("kit-reward", "0"));
+        if (!duel.mode.equals("kit") || reward.signum() <= 0 || !duel.fought || !this.config.getBoolean("allow-same-ip", false) && this.plugin.extras().altGuard().sameIp(winner, duel.other(winner))) {
+            return;
+        }
+        long limit = this.config.getLong("kit-reward-per-day", 10);
+        String raw = this.data(winner, "duel_rewards");
+        long before = raw != null && raw.startsWith(today() + ":") ? number(raw.substring(raw.indexOf(':') + 1), 0) : 0;
+        if (limit > 0 && before >= limit) {
+            this.tell(winner, "du-reward-limit", "%limit%", String.valueOf(limit));
+            return;
+        }
+        if (this.accounts().deposit(winner, duel.currency, duel.currency.storageGroup(duel.group), reward, TxType.DUEL_WIN, "duel", null, "kit duel reward").success()) {
+            this.data(winner, "duel_rewards", today() + ":" + (before + 1));
+            this.tell(winner, "du-reward", "%amount%", duel.currency.format(reward));
         }
     }
 
@@ -818,7 +1001,12 @@ public final class Duels extends Feature implements Listener {
         return switch (key) {
             case "enemy" -> duel.name(rival);
             case "enemy_health" -> other == null ? "0" : (int) Math.ceil(other.getHealth()) + "/" + (int) Math.round(MapEvent.health(other));
-            case "stake" -> duel.currency.format(duel.stake);
+            case "enemy_hearts" -> String.format(java.util.Locale.ROOT, "%.1f", other == null ? 0 : other.getHealth() + other.getAbsorptionAmount()) + "❤"; // с золотыми / with the golden ones
+            case "ping" -> String.valueOf(player.getPing());
+            case "enemy_ping" -> other == null ? "-" : String.valueOf(other.getPing());
+            case "stake" -> duel.test || duel.stake.signum() > 0 ? duel.currency.format(duel.stake) : Text.strip(this.plugin.lang().get(player, "du-mode-" + duel.mode));
+            case "mode" -> duel.test ? "-" : Text.strip(this.plugin.lang().get(player, "du-mode-" + duel.mode));
+            case "kit" -> duel.kit.isEmpty() ? "-" : Text.strip(Text.color(this.kits.name(duel.kit, player)));
             case "time" -> duel.ends == Long.MAX_VALUE ? this.plugin.lang().get(player, "du-no-limit") : Airdrop.clock(duel.ends - System.currentTimeMillis());
             default -> "";
         };
@@ -840,13 +1028,7 @@ public final class Duels extends Feature implements Listener {
                 } else if (args[0].equalsIgnoreCase("test") && player.hasPermission(MoreEditor.PERMISSION) && Bukkit.getPlayerExact(args[0]) == null) {
                     Duels.this.test(player, args.length > 1 ? args[1] : null);
                 } else {
-                    Player rival = Bukkit.getPlayerExact(args[0]);
-                    BigDecimal stake = args.length > 1 ? com.igrobar.ibeconomy.util.Money.parse(args[1]) : Duels.this.stake(player);
-                    if (stake == null) {
-                        this.send(sender, "du-usage", "%label%", label);
-                        return;
-                    }
-                    Duels.this.call(player, rival, stake);
+                    Duels.this.command(player, label, args);
                 }
             }
 
@@ -860,12 +1042,68 @@ public final class Duels extends Feature implements Listener {
                     Bukkit.getOnlinePlayers().stream().filter(one -> !one.equals(sender)).forEach(one -> names.add(one.getName()));
                     return names;
                 }
-                return args.length == 2 ? List.of("500", "1000", "5000") : List.of();
+                return sender instanceof Player player ? Duels.this.hints(player, args) : List.of();
             }
         });
     }
 
-    /** duel, duel_enemy, duel_enemy_health, duel_stake, duel_time, duel_wins, duel_losses. */
+    /** /duel Ник [вариант] [кит] [ставка], порядок любой; без варианта — окно. / /duel Name [way] [kit] [stake] in any order; without a way — the window. */
+    private void command(Player player, String label, String[] args) {
+        Player rival = Bukkit.getPlayerExact(args[0]);
+        String mode = null;
+        String kit = null;
+        BigDecimal stake = null;
+        for (int i = 1; i < args.length; i++) {
+            BigDecimal number = com.igrobar.ibeconomy.util.Money.parse(args[i]);
+            String way = mode == null ? this.modeOf(player, args[i]) : null;
+            String found = way == null && number == null ? this.kits.find(player, args[i]) : null;
+            if (way != null) {
+                mode = way;
+            } else if (found != null) {
+                kit = found;
+            } else if (number != null && number.signum() >= 0) {
+                stake = number;
+            } else {
+                this.send(player, "du-usage", "%label%", label);
+                return;
+            }
+        }
+        if (kit != null && mode == null) {
+            mode = "kit";
+        }
+        if (rival == null || rival.equals(player) || !this.group(player.getUniqueId()).equalsIgnoreCase(this.group(rival.getUniqueId()))) {
+            this.send(player, "du-not-here");
+            return;
+        }
+        if (mode == null || mode.equals("kit") && kit == null) {
+            if (!this.works(this.group(player.getUniqueId())) || this.busy(player.getUniqueId()) || this.arenas(this.group(player.getUniqueId())).isEmpty()) {
+                this.open(player, 0); // там и скажут, в чём дело / it says what is wrong
+                return;
+            }
+            if (stake != null) {
+                this.choose(player, stake);
+            }
+            if (mode == null) {
+                this.ways(player, rival);
+            } else {
+                this.chosen(player, rival, mode);
+            }
+            return;
+        }
+        this.call(player, rival, mode, mode.equals("kit") ? kit : null, stake != null ? stake : this.stake(player, mode));
+    }
+
+    private List<String> hints(Player player, String[] args) {
+        if (args.length == 2 && !List.of("accept", "deny", "test").contains(args[0].toLowerCase(java.util.Locale.ROOT))) {
+            return this.modes(player).stream().map(mode -> Text.strip(this.plugin.lang().get(player, "du-word-" + mode))).toList();
+        }
+        if (args.length == 3 && "kit".equals(this.modeOf(player, args[1]))) {
+            return this.kits.ids(player).stream().map(id -> this.kits.word(id, player)).toList();
+        }
+        return args.length == 3 || args.length == 4 && "kit".equals(this.modeOf(player, args[1])) ? List.of("0", "500", "1000", "5000") : List.of();
+    }
+
+    /** duel, duel_mode, duel_kit, duel_enemy, duel_enemy_health, duel_stake, duel_time, duel_wins, duel_losses. */
     @Override
     public String placeholder(OfflinePlayer player, String params) {
         if (player == null || !params.equals("duel") && !params.startsWith("duel_")) {
@@ -874,7 +1112,7 @@ public final class Duels extends Feature implements Listener {
         return switch (params) {
             case "duel" -> String.valueOf(this.busy(player.getUniqueId()));
             case "duel_wins", "duel_losses" -> String.valueOf(number(this.data(player.getUniqueId(), params), 0));
-            case "duel_enemy", "duel_enemy_health", "duel_stake", "duel_time" -> player.getPlayer() == null ? "-" : this.value(player.getPlayer(), params.substring(5));
+            case "duel_mode", "duel_kit", "duel_enemy", "duel_enemy_health", "duel_stake", "duel_time" -> player.getPlayer() == null ? "-" : this.value(player.getPlayer(), params.substring(5));
             default -> null;
         };
     }

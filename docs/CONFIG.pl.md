@@ -254,7 +254,7 @@ Pliki: `admin/web-panel.yml`
 | `backups.full-keep` | `5` | ile takich trzymać |
 | `backups.history-days` | `30` | z ilu dni brać historię operacji, 0 — całą |
 | `backups.files-in-mysql` | `true` | trzymać kopię plików pluginu w samej bazie MySQL (1.6.0). [→](GUIDE.pl.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: kwota jednego kliknięcia; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: kwota jednego kliknięcia; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — konto klanu, miasta lub drużyny; członkowie wpłacają i wypłacają. |
 | `shared-accounts.max-per-player` | `3` | Ile kont może mieć jeden gracz. |
 | `protection.enabled` | `true` | Pilnuje graczy, którzy za szybko dostają za dużo pieniędzy, i ostrzega adminów (`ibeconomy.protection.alerts`) oraz Discord. |
@@ -1433,7 +1433,7 @@ Każdy plik zaczyna się od objaśnienia i przykładów po angielsku i rosyjsku.
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | ochrona przed nabijaniem: ta sama ofiara liczy się 10 razy dziennie, gracze z jednego adresu wcale |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | Tablica areny i TAB. [→](GUIDE.pl.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Pojedynki o stawkę; `maps` — Gdzie działa (1.6.0). [→](GUIDE.pl.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | Najmniejsza stawka; Największa stawka; Stawka na początku; Krok przycisków; Do skarbca, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | Najmniejsza stawka; Największa stawka; Stawka na początku; Krok przycisków; Do skarbca, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Czas na odpowiedź, sekund; Odliczanie przed walką, sekund; Najdłuższa walka, minut; Powrót z areny po, sekund; Brak areny pojedynków — zwykła; Zezwól na ten sam adres; Obcy się nie wtrącają |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Nikt nie bije: remis po, minut; Sekund na wyjście przed walką |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Pułapka: sześcian z obsydianu (1.6.0). [→](GUIDE.pl.md#trap) |
@@ -1450,12 +1450,14 @@ Każdy plik zaczyna się od objaśnienia i przykładów po angielsku i rosyjsku.
 | `pvp/combat.yml` | `seconds` | `15` | ile sekund trwa walka |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | zakaz komend; które są dozwolone |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | wyłączać latanie; zakazać elytry |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | czas nad paskiem; zdrowie rywala na górze |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | czas nad paskiem; po twoim ciosie przez `hit-seconds` sekund: nick, serca i obrażenia, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | Jak długo pokazywać, sekundy |
+| `pvp/combat.yml` | `top-bar` | `false` | zdrowie rywala także na pasku u góry; na początku wyłączone, góra jest dla bossa |
 | `pvp/combat.yml` | `quit-is-death` | `true` | wyszedł w walce — zginął |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | własne wiadomości o zabójstwie: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | nowicjusza nie biją przez pierwsze 30 minut jego gry; sam zdejmuje ochronę komendą `/pvp on`; 0 — wyłączone |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | nowicjusza nie biją przez pierwsze 30 minut jego gry; sam zdejmuje ochronę komendą `/pvpmode on`; 0 — wyłączone |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | przerwa między zaklętymi jabłkami 20 sekund, między złotymi żadna |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | gracz sam wyłącza sobie PvP komendą `/pvp off`. Wyłączone, potrzebne też uprawnienie `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | gracz sam wyłącza sobie PvP komendą `/pvpmode off`. Wyłączone, potrzebne też uprawnienie `ibeconomy.pvp.toggle` |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | przepis na zaklęte złote jabłko: jabłko i 8 bloków złota. W grze go nie ma, więc na początku wyłączone |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | Wydarzenia: zrzut; `maps` — Gdzie działa (1.6.0). [→](GUIDE.pl.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | przychodzić samo; `false` — tylko przyciskiem admina i komendą |
@@ -1481,14 +1483,14 @@ Każdy plik zaczyna się od objaśnienia i przykładów po angielsku i rosyjsku.
 | `events/contests.yml` | `list.<id>.type: wood` | | ścięte drewno |
 | `events/contests.yml` | `list.<id>.type: mobs` | | zabite moby |
 | `events/contests.yml` | `list.<id>.type: harvest` | | zebrane dojrzałe plony |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | Pasek u góry; Nagrody za trzy miejsca |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | Pasek u góry; Nagrody za trzy miejsca |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | Wydarzenia: boss; Graczy online, co najmniej. [→](GUIDE.pl.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | na których arenach: `[all]` – na wszystkich, `[pvp-1, pvp-2]` – na tych, puste – nigdzie |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | jaki mob, ile zdrowia, jak bije, jak szybko chodzi i jaki jest duży |
 | `events/boss.yml` | `list.<id>.money` | `20000` | pieniądze dla wszystkich, dzielone według obrażeń |
 | `events/boss.yml` | `min-damage-percent` | `1` | kto zadał mniej niż ten procent, nagrody nie dostanie |
 | `events/boss.yml` | `start-on` | `all` | `all` – na wszystkich zaznaczonych naraz, `random` – za każdym razem na jednej z nich |
-| `events/boss.yml` | `no-pvp` | `true` | póki boss żyje, gracze na arenie się nie biją, żeby walczyć z nim razem |
+| `events/boss.yml` | `no-pvp` | `false` | póki boss żyje, gracze na arenie się nie biją, żeby walczyć z nim razem; `false` — mogą, jak zawsze |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | sztuczki: pioruny, odrzut, przyciąganie, podpalenie, trucizna, słudzy, szał pod koniec walki |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | co ile sekund sztuczka |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Skrzynia śmierci; Na których arenach (1.6.0). [→](GUIDE.pl.md#death-chest) |

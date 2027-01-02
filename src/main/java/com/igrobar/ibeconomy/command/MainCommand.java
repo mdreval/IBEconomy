@@ -177,7 +177,16 @@ public final class MainCommand extends BaseCommand {
                     this.plugin.extras().setup().open(player);
                 }
             }
-            case "menu" -> {
+            case "menu" -> { // 1.6.2: меню карты, как /ibm; игроки — /ibe players / the map's menu, as /ibm; the players are /ibe players
+                if (sender instanceof Player player) {
+                    if (!this.plugin.extras().customMenus().openHome(player)) {
+                        this.plugin.extras().mainMenu().open(player, false);
+                    }
+                } else {
+                    this.send(sender, "players-only");
+                }
+            }
+            case "players" -> {
                 if (sender instanceof Player player) {
                     com.igrobar.ibeconomy.feature.AdminMenu.openPlayers(this.plugin, player);
                 } else {
@@ -784,7 +793,7 @@ public final class MainCommand extends BaseCommand {
     @Override
     protected List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload", "info", "network", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "search", "setup", "language", "doctor", "report");
+            return List.of("help", "reload", "info", "network", "currencies", "groups", "reset", "confirm", "cancel", "startbalance", "import", "history", "hide", "unhide", "menu", "players", "backup", "backups", "restore", "freeze", "unfreeze", "frozen", "open", "holo", "update", "welcome", "editor", "search", "setup", "language", "doctor", "report");
         }
         if (args[0].equalsIgnoreCase("holo")) {
             return this.plugin.extras().holograms().complete(java.util.Arrays.copyOfRange(args, 1, args.length));

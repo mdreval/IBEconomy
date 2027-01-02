@@ -31,6 +31,7 @@
 
 | 章节 | 包含内容 |
 |---|---|
+| **[1.6.2 新增：三种决斗与五个首领](GUIDE.zh.md#duel-modes)** | [三种决斗](GUIDE.zh.md#duel-modes) · [决斗装备](GUIDE.zh.md#duel-kits) · [首领](GUIDE.zh.md#boss) · [两条血条](GUIDE.zh.md#boss-cmi-bar) |
 | **[1.6.1 新内容：设置放在各自的文件里](GUIDE.zh.md#settings-files)** | [什么在哪里](GUIDE.zh.md#settings-files) · [每个部分及其文件](CONFIG.zh.md#config-files) |
 | **[1.6.0 新功能：从哪里开始](GUIDE.zh.md#v160)** | [先勾选地图](GUIDE.zh.md#work-maps) · [PvP 竞技场](GUIDE.zh.md#pvp-arena) · [押注决斗](GUIDE.zh.md#duels) · [战斗模式](GUIDE.zh.md#combat-mode) · [事件：空投](GUIDE.zh.md#airdrop) · [事件：神秘商人](GUIDE.zh.md#secret-trader) · [事件：比赛](GUIDE.zh.md#contests) · [事件：Boss](GUIDE.zh.md#boss) · [快递](GUIDE.zh.md#courier) · [完整备份](GUIDE.zh.md#full-backup) · [编辑器，第 2 页](GUIDE.zh.md#editor-page-2) · [1.6.0：命令、权限、占位符、全息图和村民](GUIDE.zh.md#v160-lists) |
 | **[1.5.8 新功能：在无政府地图之间转移物品](GUIDE.zh.md#item-transfer)** | [在无政府地图之间转移物品](GUIDE.zh.md#item-transfer) · [示例：4 张无政府地图，从头到尾](GUIDE.zh.md#item-transfer-example) · [插件的金斧：怎么拿](GUIDE.zh.md#golden-axe) · [自带名称和图标的菜单按钮](GUIDE.zh.md#menu-buttons) |
@@ -88,6 +89,15 @@
 <summary><b>显示 113 张截图</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" width="560"></a><br><sub>三种决斗与战斗侧边栏 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" width="560"></a><br><sub>五个首领：各自的等级、生命与伤害 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" width="560"></a><br><sub>无政府商店的装备：盾牌、符文与图腾、特殊商品 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" width="560"></a><br><sub>强化方块：商店中的分类、区块加载器与超级熔炉 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" width="560"></a><br><sub>3×3 多功能工具：四种工具合一 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" width="560"></a><br><sub>聊天中的 /eco history 及筛选：商店、转账、银行、工作、游戏、管理员、税 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" width="560"></a><br><sub>/eco audit：所有玩家的最新操作 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" width="380"></a><br><sub>套装内容：点击加一个，右键减一个 (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" width="380"></a><br><sub>首领卡片：一切都用鼠标修改 (1.6.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>PvP 竞技场：带穹顶的隐形围栏、入口和出口村民、计分板和排行榜 (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>编辑器中的竞技场：列表、PvP 竞技场和决斗竞技场的按钮 (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>决斗：穹顶下的竞技场、村民、战斗开始、计分板和窗口 (1.6.0)</sub></td></tr>
@@ -212,7 +222,7 @@
 | `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
 | `/exchange <从> <到> <金额> [地图]` | `convert` | 兑换货币 | `ibeconomy.exchange` |
 | `/payrequest <玩家> <金额> [货币]` | `requestmoney` | 请求付款（可点击的 支付 / 拒绝） | `ibeconomy.payrequest` |
-| `/history [货币] [页] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
+| `/history [货币] [页] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
 | `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |
@@ -293,11 +303,15 @@
 | `/arena [id]`（1.6.0） | | 竞技场窗口；`/arena pvp-1` 直接进这个 | `ibeconomy.arena` |
 | `/arena leave`（1.6.0） | | 离开竞技场 | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]`（1.6.0） | | 竞技场战士排行榜 | `ibeconomy.arena` |
-| `/duel [player] [stake]`（1.6.0） | | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/pvp [id]`（1.6.2） | | 与 `/arena` 相同：竞技场窗口；`/pvp pvp-1` 直接进这个，`/pvp leave` 离开 | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]`（1.6.0） | | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | 使用服务器装备决斗：自己的物品先保管再归还 | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | 用自己的物品进行金钱对决，双方保留物品 | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | 全部押上：赌注和败者的全部物品 | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny`（1.6.0） | | 接受挑战，拒绝 | `ibeconomy.duel` |
 | `/duel test [arena]`（1.6.0） | | 管理员单人试用决斗场：出生点和侧边栏，无赌注；退出：`/arena leave` | `ibeconomy.admin` |
-| `/pvp`（1.6.0） | | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off`（1.6.0） | | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode`（1.6.0） | | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off`（1.6.0） | | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents`（1.6.0） | | 地图事件：现在有什么，下一个什么时候 | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]`（1.6.0） | | 开始或停止事件 | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]`（1.6.0） | | 传送到该地点附近约 10 格处 | `ibeconomy.mapevents.admin` |
@@ -323,7 +337,9 @@
 |---|---|
 | `/eco give\|take\|set <玩家> <金额> [货币] [地图]` | 修改余额。赞助商店可加 `order:<id>`：同一订单永远不会发放两次 |
 | `/eco reset <玩家> [货币] [地图]` | 恢复为初始余额 |
-| `/eco history <玩家> [页] [货币]` | 操作记录 |
+| `/eco history <玩家> [pay\|bank\|shop\|earn\|game\|admin] [页] [货币]` | 操作记录 |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | **所有玩家**的最近操作：按时间、按类型（`pay` `bank` `shop` `earn` `game` `admin` `other`）、按最低金额。点击打开该玩家的记录 |
+| `/eco audit top [24h] [currency]` (1.6.2) | 谁从服务器获得的钱最多 |
 | `/rubies give\|take\|set <玩家> <金额>` | 附加货币的同类操作 |
 | `/ibeconomy reload` | 重新加载配置、货币和文本 |
 | `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
@@ -335,7 +351,8 @@
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | 开始或停止合同、现场拍卖；重置成就 |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | 检查设置；经济报告；导入商店 |
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
-| `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表；地图按钮选择美元发放到哪张地图（不会是大厅） |
+| `/ibeconomy players` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表；地图按钮选择美元发放到哪张地图（不会是大厅） |
+| `/ibeconomy menu` (1.6.2) | 打开你所在地图的菜单，与 `/ibm` 相同 |
 | `/ibeconomy update` | 立即检查新版本 |
 | `/ibeconomy welcome [玩家]` | 显示进入欢迎信息 |
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
@@ -399,6 +416,7 @@
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` 及货币命令的管理子命令 |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` 及以上全部 |
 | `ibeconomy.protection.alerts` | op | 接收保护提醒 |
 | `ibeconomy.protection.bypass` | 无人 | 永不被自动冻结 |
@@ -470,8 +488,8 @@
 | `ibeconomy.arena` | 所有人 | 竞技场：进入、离开、排行榜 |
 | `ibeconomy.arena.bypass` | 没有人 | 不走入口进入封闭的竞技场 |
 | `ibeconomy.duel` | 所有人 | 押注决斗 |
-| `ibeconomy.pvp` | 所有人 | `/pvp`：战斗和新手保护 |
-| `ibeconomy.pvp.toggle` | 没有人 | `/pvp on` 和 `/pvp off`，还需要 `toggle.enabled` |
+| `ibeconomy.pvp` | 所有人 | `/pvpmode`：战斗和新手保护 |
+| `ibeconomy.pvp.toggle` | 没有人 | `/pvpmode on` 和 `/pvpmode off`，还需要 `toggle.enabled` |
 | `ibeconomy.combat.bypass` | 管理员 | 战斗中也能用命令 |
 | `ibeconomy.mapevents` | 所有人 | 事件窗口 |
 | `ibeconomy.mapevents.admin` | 管理员 | `/mapevents start`、`stop` 和 `tp`，聊天中的传送按钮 |
@@ -602,10 +620,12 @@
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%`（1.6.0） | 决斗击杀：`day`、`week`、`wipe`、`all`；决斗榜名次 |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%`（1.6.0） | 玩家是否在战斗中（`true`/`false`）、还剩几秒、和谁 |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%`（1.6.0） | 玩家是否在决斗、对手、对手血量、赌注、时间 |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | 决斗方式和装备 |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%`（1.6.0） | 赢和输的决斗次数 |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%`（1.6.0） | 现在有什么、下一个多久后；`trader`、`contest`、`boss`、`deathchest` 也一样 |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%`（1.6.0） | 比赛：分数、名次、前三名 |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%`（1.6.0） | Boss：名字、血量、满血、您的伤害 |
+| `%ibeco_boss_tier%` (1.6.2) | 首领等级 |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%`（1.6.0） | 伤害最高的人 |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%`（1.6.0） | 快递：离收件人多少米、时间、今天还剩几个包裹 |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | 今日已售、上限、自动出售是否开启 |
@@ -633,7 +653,7 @@ jar 会出现在 `build/libs/`。版本只在一个地方设置：`gradle.proper
 
 ## 许可证
 
-Copyright © 2026 Igrobar。保留所有权利。IB Economy 免费使用，源代码公开：可以阅读、检查和学习。不得修改后作为自己的插件发布。完整文本：[LICENSE](../LICENSE)。
+Copyright © 2026–2027 Igrobar。保留所有权利。IB Economy 免费使用，源代码公开：可以阅读、检查和学习。不得修改后作为自己的插件发布。完整文本：[LICENSE](../LICENSE)。
 
 - **允许：** 从 GitHub、SpigotMC 或 Hangar 下载插件，并在任意数量的服务器上使用（包括收费服务器）；修改其配置、语言和货币文件；编写并出售通过其 [API](API.md)、Vault 或 PlaceholderAPI 使用它的插件；在 GitHub 上 fork 仓库，通过 pull request 提交修改建议。
 - **未经作者书面许可禁止：** 在其他地方发布插件、其代码或修改版，冒充为自己的作品，出售或放入收费整合包，删除作者名称。

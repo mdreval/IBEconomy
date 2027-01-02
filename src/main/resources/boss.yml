@@ -1,5 +1,5 @@
 # ============================================================================
-#  IB Economy 1.6.0 — босс / the boss                                                             (events/boss.yml)
+#  IB Economy 1.6.2 — босс / the boss                                                             (events/boss.yml)
 # ============================================================================
 #  По расписанию на PvP-аренах (/arena) выходит босс — на любой карте, где есть арена, даже если на сервере никого. Он там, пока его не убьют или не кончится время. Бьют его все вместе, награда делится по нанесённому урону,
 #  первые три места получают ещё и призы. Блоки босс и его слуги не ломают, вещи с них не падают. На мирной сложности мобов нет — и босса тоже.
@@ -26,57 +26,145 @@ days: []
 from: "00:00"
 to: "23:59"
 
-# Пока босс жив, игроки на арене друг друга не бьют (дуэли — можно). / While the boss is alive, players in the arena can't hit each other (duels can).
-no-pvp: true
+# true — пока босс жив, игроки на арене друг друга не бьют. false — бьют, как всегда. / true — while the boss is alive, players in the arena can't hit each other. false — they can, as always.
+no-pvp: false
 boss-bar: true
+# Цвет полосы у босса без уровня; у остальных — по уровню. / The bar's colour of a boss without a tier; the others have the tier's one.
 bar-color: PURPLE
 # Награда — тем, кто нанёс хотя бы столько процентов урона. / The prize goes to those who dealt at least this percent of the damage.
 min-damage-percent: 1
 
-# mob — моб, health — здоровье, damage — урон, speed — скорость (зомби 0.23), size — размер (1 — обычный), glow — светится, minutes — сколько ждёт,
-# money — банк на всех, делится по урону. abilities: lightning — молнии, shockwave — отбрасывает, pull — притягивает, fire — поджигает,
-# poison — яд, minions — зовёт слуг: первые выходят вместе с боссом, погибших он зовёт снова, rage — ярость, когда осталось меньше 30% здоровья. ability-seconds — раз в сколько секунд приём.
-# mob, health, damage, speed (a zombie's is 0.23), size (1 is normal), glow, minutes — how long it stays, money — the pool shared by damage.
-# abilities: lightning, shockwave — throws back, pull, fire, poison, minions — helpers: the first come out with the boss, he calls new ones for the dead, rage — when less than 30% health is left.
+# Каждый раз выходит случайный босс: не тот, что был на этой арене в прошлый раз, а на разных аренах одновременно — разные.
+# tier — уровень: common обычный, rare редкий, epic эпический, legendary легендарный, mythic мифический; он виден в имени и в цвете полосы, "" — без уровня.
+# chance — шанс: у кого число вдвое больше, тот выходит вдвое чаще; 0 — сам не выходит, только кнопкой «Начать сейчас».
+# mob — моб, weapon — что в руке (только вид), health — здоровье, damage — урон удара (ровно столько, броня защищает как обычно), speed — скорость (зомби 0.23),
+# size — размер (1 — обычный), glow — светится, minutes — сколько ждёт, money — банк на всех, делится по урону, prizes — призы первым трём по урону сверх доли банка:
+# деньги, вещи и команды (выполняет консоль, %player% — игрок; text — как назвать приз-команду в чате): 1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"],
+# commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP"}. color — цвет имени, "&c"; нет — как в названии.
+# abilities: lightning — молнии, shockwave — отбрасывает, pull — притягивает, fire — поджигает, poison — яд, minions — зовёт слуг: первые выходят вместе с боссом,
+# погибших он зовёт снова, rage — ярость, когда осталось меньше 30% здоровья: быстрее, урон +25%, leap — прыгает и бьёт о землю, dash — рывок к игроку,
+# freeze — замораживает на 3 секунды, blind — ослепляет на 4, heal — лечит себе 5%, shield — щит на 4 секунды: урон по нему в 5 раз меньше,
+# fireballs — огненные шары, blink — появляется за спиной. ability-seconds — раз в сколько секунд приём.
+# Every time a random boss comes out: not the one who was in this arena last time, and different ones in different arenas at once.
+# tier: common, rare, epic, legendary, mythic; it is seen in the name and the bar's colour, "" — no tier. chance — twice the number comes out twice as often; 0 — never
+# by itself, only with the "Start now" button. mob, weapon — what is in the hand (looks only), health, damage — of a hit (exactly so much, armour protects as usual),
+# speed (a zombie's is 0.23), size (1 is normal), glow, minutes — how long it stays, money — the pool shared by damage, prizes — for the first three by damage on top of the
+# share: money, items and commands (run by the console, %player% — the player; text — how to call a command prize in the chat). color — of the name, "&c"; none — as in the name.
+# abilities: lightning, shockwave — throws back, pull, fire, poison, minions — helpers: the first come out with the boss, he calls new ones for the dead, rage — when less than 30%
+# health is left: faster, +25% damage, leap — jumps and hits the ground, dash — rushes at a player, freeze — for 3 seconds, blind — for 4, heal — 5% of his health, shield — for
+# 4 seconds he takes 5 times less damage, fireballs, blink — appears behind the back. ability-seconds — how often an ability is used.
 list:
-  wither-king:
-    name: "{t:bon-wither-king}"
+  zombie-brute:
+    name: "{t:bon-zombie-brute}"
     enabled: true
-    icon: WITHER_SKELETON_SKULL
-    mob: WITHER_SKELETON
-    health: 600
-    damage: 9
-    speed: 0.28
+    tier: common
+    chance: 10
+    icon: ZOMBIE_HEAD
+    mob: ZOMBIE
+    health: 200
+    damage: 10
+    speed: 0.25
+    size: 1.6
+    glow: true
+    minutes: 8
+    money: 1000
+    currency: ""
+    abilities: [shockwave, dash]
+    ability-seconds: 10
+    minions: {mob: ZOMBIE, count: 2}
+    prizes:
+      1: {money: 0, currency: "", items: ["GOLDEN_APPLE:3"], commands: []}
+      2: {money: 0, currency: "", items: ["GOLDEN_APPLE:2"], commands: []}
+      3: {money: 0, currency: "", items: ["GOLDEN_APPLE"], commands: []}
+  spider-queen:
+    name: "{t:bon-spider-queen}"
+    enabled: true
+    tier: rare
+    chance: 10
+    icon: SPIDER_EYE
+    mob: SPIDER
+    health: 400
+    damage: 15
+    speed: 0.32
     size: 2
     glow: true
-    minutes: 10
-    money: 20000
+    minutes: 8
+    money: 4000
     currency: ""
-    abilities: [lightning, shockwave, minions, rage]
+    abilities: [poison, leap, minions]
     ability-seconds: 10
-    minions: {mob: SKELETON, count: 3}
+    minions: {mob: SPIDER, count: 3}
+    prizes:
+      1: {money: 0, currency: "", items: ["GOLDEN_APPLE:5", "DIAMOND:3"], commands: []}
+      2: {money: 0, currency: "", items: ["GOLDEN_APPLE:3"], commands: []}
+      3: {money: 0, currency: "", items: ["GOLDEN_APPLE:2"], commands: []}
+  axe-chief:
+    name: "{t:bon-axe-chief}"
+    enabled: true
+    tier: epic
+    chance: 10
+    icon: IRON_AXE
+    mob: VINDICATOR
+    weapon: IRON_AXE
+    health: 1000
+    damage: 20
+    speed: 0.34
+    size: 1.8
+    glow: true
+    minutes: 10
+    money: 10000
+    currency: ""
+    abilities: [dash, shockwave, blind, minions, rage]
+    ability-seconds: 9
+    minions: {mob: VINDICATOR, count: 2}
+    prizes:
+      1: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE", "DIAMOND:8"], commands: []}
+      2: {money: 0, currency: "", items: ["GOLDEN_APPLE:6"], commands: []}
+      3: {money: 0, currency: "", items: ["GOLDEN_APPLE:3"], commands: []}
   sand-giant:
     name: "{t:bon-sand-giant}"
     enabled: true
+    tier: legendary
+    chance: 10
     icon: SANDSTONE
     mob: HUSK
-    health: 900
-    damage: 12
+    health: 1500
+    damage: 30
     speed: 0.24
     size: 3
     glow: true
     minutes: 12
-    money: 30000
+    money: 20000
     currency: ""
-    abilities: [shockwave, pull, poison, minions, rage]
+    abilities: [shockwave, pull, poison, leap, freeze, minions, rage]
     ability-seconds: 9
     minions: {mob: HUSK, count: 4}
+    prizes:
+      1: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE:2", "DIAMOND:16"], commands: []}
+      2: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE"], commands: []}
+      3: {money: 0, currency: "", items: ["GOLDEN_APPLE:6"], commands: []}
+  wither-king:
+    name: "{t:bon-wither-king}"
+    enabled: true
+    tier: mythic
+    chance: 10
+    icon: WITHER_SKELETON_SKULL
+    mob: WITHER_SKELETON
+    health: 2000
+    damage: 40
+    speed: 0.28
+    size: 2
+    glow: true
+    minutes: 12
+    money: 40000
+    currency: ""
+    abilities: [lightning, shockwave, fireballs, blink, shield, heal, minions, rage]
+    ability-seconds: 8
+    minions: {mob: SKELETON, count: 3}
+    prizes:
+      1: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE:3", "NETHERITE_INGOT:2"], commands: []}
+      2: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE:2"], commands: []}
+      3: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE"], commands: []}
 
-# Призы первым трём по урону, сверх доли банка; одни на всех боссов. commands выполняет консоль, %player% — игрок; text — как назвать приз-команду в чате.
-# Prizes for the first three by damage, on top of the share of the pool; the same for every boss. commands are run by the console, %player% — the player;
-# text — how to call a command prize in the chat.
-#   1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP"}
-prizes:
-  1: {money: 0, currency: "", items: ["ENCHANTED_GOLDEN_APPLE"], commands: []}
-  2: {money: 0, currency: "", items: ["GOLDEN_APPLE:4"], commands: []}
-  3: {money: 0, currency: "", items: ["GOLDEN_APPLE:2"], commands: []}
+# Служебное: пять уровней уже добавлены, не удаляйте. / Service: the five tiers are already added, don't remove.
+levels: 5

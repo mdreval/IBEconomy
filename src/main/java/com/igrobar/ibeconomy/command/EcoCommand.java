@@ -49,6 +49,9 @@ public final class EcoCommand extends BaseCommand {
         if (cleaned.size() == 1 && cleaned.get(0).equalsIgnoreCase("stats")) {
             cleaned.add("1");
         }
+        if (cleaned.size() == 1 && cleaned.get(0).equalsIgnoreCase("audit")) {
+            cleaned.add("24h");
+        }
         String[] args = cleaned.toArray(new String[0]);
         String orderId = order;
         if (args.length < 2) {
@@ -81,7 +84,7 @@ public final class EcoCommand extends BaseCommand {
                         return;
                     }
                     lang.send(sender, "undo-pick", "%player%", target.name());
-                    History.print(plugin, sender, target.uuid(), target.name(), null, 1);
+                    History.print(plugin, sender, target.uuid(), target.name(), null, "all", 1);
                 });
                 return;
             }
@@ -107,12 +110,21 @@ public final class EcoCommand extends BaseCommand {
             plugin.tasks().async(() -> plugin.extras().stats().print(sender, chosen));
             return;
         }
+        if (action.equals("audit")) { // 1.6.2: операции всех игроков / operations of every player
+            if (!sender.hasPermission("ibeconomy.eco.audit")) {
+                lang.send(sender, "no-permission");
+                return;
+            }
+            plugin.tasks().async(() -> History.audit(plugin, sender, args, fixed));
+            return;
+        }
         if (action.equals("history")) {
             if (!sender.hasPermission("ibeconomy.eco.history") && !sender.hasPermission("ibeconomy.eco")) {
                 lang.send(sender, "no-permission");
                 return;
             }
             int page = 1;
+            String kind = "all";
             Currency filter = fixed;
             for (int i = 2; i < args.length; i++) {
                 try {
@@ -121,9 +133,12 @@ public final class EcoCommand extends BaseCommand {
                     Currency currency = plugin.service().currencyManager().get(args[i]);
                     if (currency != null) {
                         filter = currency;
+                    } else if (com.igrobar.ibeconomy.account.TxType.KINDS.contains(args[i].toLowerCase(Locale.ROOT))) {
+                        kind = args[i].toLowerCase(Locale.ROOT);
                     }
                 }
             }
+            String chosenKind = kind;
             int chosenPage = page;
             Currency chosenFilter = filter;
             plugin.tasks().async(() -> {
@@ -132,7 +147,7 @@ public final class EcoCommand extends BaseCommand {
                     lang.send(sender, "player-not-found", "%player%", args[1]);
                     return;
                 }
-                History.print(plugin, sender, target.uuid(), target.name(), chosenFilter, chosenPage);
+                History.print(plugin, sender, target.uuid(), target.name(), chosenFilter, chosenKind, chosenPage);
             });
             return;
         }
@@ -226,7 +241,18 @@ public final class EcoCommand extends BaseCommand {
 
     static List<String> completeEco(IBEconomy plugin, CommandSender sender, String[] args, Currency fixed) {
         if (args.length == 1) {
-            return List.of("give", "take", "set", "reset", "history", "undo", "stats");
+            return List.of("give", "take", "set", "reset", "history", "audit", "undo", "stats");
+        }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("audit")) {
+            List<String> all = new ArrayList<>(List.of("1h", "24h", "7d", "30d", "top", ">100000"));
+            all.addAll(com.igrobar.ibeconomy.account.TxType.KINDS);
+            all.addAll(plugin.service().currencyManager().ids());
+            return all;
+        }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("history")) {
+            List<String> all = new ArrayList<>(com.igrobar.ibeconomy.account.TxType.KINDS);
+            all.addAll(plugin.service().currencyManager().ids());
+            return all;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("stats")) {
             return List.of("1", "7", "30");

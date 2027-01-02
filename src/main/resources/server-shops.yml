@@ -47,6 +47,10 @@
 #   spawner: ZOMBIE — спавнер, который помнит моба. tool: drill — инструмент 3×3 из game/big-tools.yml.
 #   levels: 30 — уровни опыта. commands: ["..."] — команды от консоли (%player%). icon — значок для них.
 #   name — название в меню (без него — обычное название на языке игрока), color — цвет названия (green, yellow, red, "#55ffaa").
+#   attributes: ["offhand attack_damage +30%", "offhand max_health -4"] — свойства: где (offhand, hand, head, chest, legs, feet), что, сколько.
+#   unbreakable: true — неразрушаемый, shine: true — блеск, trim: "wayfinder:amethyst" — узор брони, max-stack — сколько в ячейке, item-lore — описание
+#   на самом предмете, self-igniting: true — динамит поджигается сам, obsidian-chance: 10 — и ломает обсидиан с шансом 10%.
+#   power: super-furnace — прокачанный блок из game/power-blocks.yml.
 #   item-name — имя на самом предмете. lore — строки описания. slot — место в окне. permission — кому виден. glow: true — блеск.
 #
 #  /shop opens the shop of the map the player is on, /shop blocks — a category at once. Buttons, holograms, NPCs: the action store,
@@ -61,6 +65,9 @@
 #  guard — never cheaper than what the item brings right now × guard. min-buy — the lowest buy price (villagers trade these for emeralds).
 #  Own goods: price2 / currency2 — a second price (left click — the first, right click — the second); spawner: ZOMBIE — a spawner that
 #  remembers its mob; tool: drill — a 3×3 tool from game/big-tools.yml; levels — XP levels; commands — console commands (%player%).
+#
+#  attributes — properties: where, what, how much; unbreakable, shine, trim, max-stack, item-lore — the text on the item itself, self-igniting — TNT lights
+#  itself, power: super-furnace — an upgraded block from game/power-blocks.yml, obsidian-chance — and breaks obsidian with this chance, %.
 #
 #  После правки / after editing: /ibe reload
 # ----------------------------------------------------------------------------
@@ -419,7 +426,7 @@ shops:
         name: "&6&l{t:ss-cat-valuables}"
         lore: ["{t:ss-lore-valuables}"]
         items:
-          totem: {item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies, price2: 6500, currency2: dollars}
+          totem: {item: TOTEM_OF_UNDYING, amount: 1, price: 40, currency: rubies, price2: 4300, currency2: dollars}
           god-apple: {item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies, price2: 10000, currency2: dollars}
           apples: {item: GOLDEN_APPLE, amount: 16, price: 20, currency: rubies, price2: 6500, currency2: dollars}
           pearls: {item: ENDER_PEARL, amount: 16, price: 20, currency: rubies, price2: 2200, currency2: dollars}
@@ -443,7 +450,7 @@ shops:
           shulker-lime: {item: LIME_SHULKER_BOX, amount: 1, price: 46, currency: rubies, price2: 5200, currency2: dollars}
           shulker-purple: {item: PURPLE_SHULKER_BOX, amount: 1, price: 46, currency: rubies, price2: 5200, currency2: dollars}
           shulker-white: {item: WHITE_SHULKER_BOX, amount: 1, price: 46, currency: rubies, price2: 5200, currency2: dollars}
-          anvil: {item: ANVIL, amount: 1, price: 18, currency: rubies, price2: 2000, currency2: dollars}
+          anvil: {item: ANVIL, amount: 1, price: 6, currency: rubies, price2: 650, currency2: dollars}
           name-tag: {item: NAME_TAG, amount: 1, price: 12, currency: rubies, price2: 1300, currency2: dollars}
           saddle: {item: SADDLE, amount: 1, price: 14, currency: rubies, price2: 1500, currency2: dollars}
           dragon-head: {item: DRAGON_HEAD, amount: 1, price: 90, currency: rubies}
@@ -473,24 +480,26 @@ shops:
             items:
               iron-helmet: {slot: 10, item: IRON_HELMET, color: green, price: 900, enchants: ["protection:3", "unbreaking:2"]}
               diamond-helmet: {slot: 11, item: DIAMOND_HELMET, color: yellow, price: 6000, enchants: ["protection:4", "unbreaking:3", "mending:1", "respiration:3"]}
-              netherite-helmet: {slot: 12, item: NETHERITE_HELMET, color: red, price: 390, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "respiration:3", "aqua_affinity:1"]}
+              netherite-helmet: {slot: 12, item: NETHERITE_HELMET, color: red, price: 160, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "respiration:3", "aqua_affinity:1"]}
               iron-chestplate: {slot: 19, item: IRON_CHESTPLATE, color: green, price: 1400, enchants: ["protection:3", "unbreaking:2"]}
               diamond-chestplate: {slot: 20, item: DIAMOND_CHESTPLATE, color: yellow, price: 9000, enchants: ["protection:4", "unbreaking:3", "mending:1"]}
-              netherite-chestplate: {slot: 21, item: NETHERITE_CHESTPLATE, color: red, price: 440, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "thorns:2"]}
+              netherite-chestplate: {slot: 21, item: NETHERITE_CHESTPLATE, color: red, price: 180, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "thorns:2"]}
               iron-leggings: {slot: 28, item: IRON_LEGGINGS, color: green, price: 1250, enchants: ["protection:3", "unbreaking:2"]}
               diamond-leggings: {slot: 29, item: DIAMOND_LEGGINGS, color: yellow, price: 8000, enchants: ["protection:4", "unbreaking:3", "mending:1"]}
-              netherite-leggings: {slot: 30, item: NETHERITE_LEGGINGS, color: red, price: 420, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "swift_sneak:3"]}
+              netherite-leggings: {slot: 30, item: NETHERITE_LEGGINGS, color: red, price: 170, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "swift_sneak:3"]}
               iron-boots: {slot: 37, item: IRON_BOOTS, color: green, price: 800, enchants: ["protection:3", "unbreaking:2", "feather_falling:2"]}
               diamond-boots: {slot: 38, item: DIAMOND_BOOTS, color: yellow, price: 5500, enchants: ["protection:4", "unbreaking:3", "mending:1", "feather_falling:4"]}
-              netherite-boots: {slot: 39, item: NETHERITE_BOOTS, color: red, price: 390, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "feather_falling:4", "depth_strider:3", "soul_speed:3"]}
+              netherite-boots: {slot: 39, item: NETHERITE_BOOTS, color: red, price: 160, currency: rubies, enchants: ["protection:4", "unbreaking:3", "mending:1", "feather_falling:4", "depth_strider:3", "soul_speed:3"]}
               shield-iron: {slot: 14, item: SHIELD, color: green, price: 600, enchants: ["unbreaking:2"]}
               shield-diamond: {slot: 15, item: SHIELD, color: yellow, price: 3500, enchants: ["unbreaking:3", "mending:1"]}
               turtle: {slot: 16, item: TURTLE_HELMET, color: yellow, price: 4500, enchants: ["protection:4", "respiration:3", "unbreaking:3"]}
-              elytra-plain: {slot: 23, item: ELYTRA, color: yellow, price: 300, currency: rubies}
-              elytra-strong: {slot: 24, item: ELYTRA, color: red, price: 330, currency: rubies, enchants: ["unbreaking:3"]}
-              elytra-best: {slot: 25, item: ELYTRA, color: red, price: 380, currency: rubies, enchants: ["unbreaking:3", "mending:1"], glow: true}
-              rockets: {slot: 33, item: FIREWORK_ROCKET, amount: 64, price: 2200}
-              wolf: {slot: 34, item: WOLF_ARMOR, color: green, price: 400, lore: ["{t:ss-wolf}"]}
+              shield-solid: {slot: 32, item: SHIELD, name: "&e&l{t:sp-shield}", item-name: "&e&l{t:sp-shield}", price: 79, currency: rubies, unbreakable: true}
+              shield-health: {slot: 33, item: SHIELD, name: "&e&l{t:sp-shield-health}", item-name: "&e&l{t:sp-shield-health}", price: 179, currency: rubies, attributes: ["offhand max_health +10"], unbreakable: true}
+              shield-power: {slot: 41, item: SHIELD, name: "&e&l{t:sp-shield-power}", item-name: "&e&l{t:sp-shield-power}", price: 239, currency: rubies, attributes: ["offhand attack_damage +20%"], unbreakable: true}
+              shield-hunter: {slot: 42, item: SHIELD, name: "&e&l{t:sp-shield-hunter}", item-name: "&e&l{t:sp-shield-hunter}", price: 199, currency: rubies, attributes: ["offhand movement_speed +10%", "offhand attack_speed +10%", "offhand armor -2"], unbreakable: true}
+              elytra-plain: {slot: 23, item: ELYTRA, color: yellow, price: 150, currency: rubies}
+              elytra-strong: {slot: 24, item: ELYTRA, color: red, price: 180, currency: rubies, enchants: ["unbreaking:3"]}
+              elytra-best: {slot: 25, item: ELYTRA, color: red, price: 210, currency: rubies, enchants: ["unbreaking:3", "mending:1"], glow: true}
           weapons:
             slot: 48
             icon: DIAMOND_SWORD
@@ -499,55 +508,103 @@ shops:
             items:
               iron-sword: {slot: 10, item: IRON_SWORD, color: green, price: 1200, enchants: ["sharpness:3", "looting:2", "unbreaking:2"]}
               diamond-sword: {slot: 11, item: DIAMOND_SWORD, color: yellow, price: 8500, enchants: ["sharpness:5", "looting:3", "sweeping_edge:3", "unbreaking:3", "mending:1"]}
-              netherite-sword: {slot: 12, item: NETHERITE_SWORD, color: red, price: 420, currency: rubies, enchants: ["sharpness:5", "fire_aspect:2", "looting:3", "sweeping_edge:3", "unbreaking:3", "mending:1"]}
+              netherite-sword: {slot: 12, item: NETHERITE_SWORD, color: red, price: 290, currency: rubies, enchants: ["sharpness:5", "fire_aspect:2", "looting:3", "sweeping_edge:3", "unbreaking:3", "mending:1"]}
               iron-axe: {slot: 19, item: IRON_AXE, color: green, price: 1300, enchants: ["sharpness:3", "unbreaking:2"]}
               diamond-axe: {slot: 20, item: DIAMOND_AXE, color: yellow, price: 8000, enchants: ["sharpness:5", "efficiency:5", "unbreaking:3", "mending:1"]}
-              netherite-axe: {slot: 21, item: NETHERITE_AXE, color: red, price: 390, currency: rubies, enchants: ["sharpness:5", "efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
+              netherite-axe: {slot: 21, item: NETHERITE_AXE, color: red, price: 120, currency: rubies, enchants: ["sharpness:5", "efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
               iron-spear: {slot: 28, item: IRON_SPEAR, color: green, price: 1200, enchants: ["sharpness:3", "unbreaking:2"]}
               diamond-spear: {slot: 29, item: DIAMOND_SPEAR, color: yellow, price: 8500, enchants: ["sharpness:5", "looting:3", "unbreaking:3", "mending:1"]}
-              netherite-spear: {slot: 30, item: NETHERITE_SPEAR, color: red, price: 420, currency: rubies, enchants: ["sharpness:5", "looting:3", "fire_aspect:2", "unbreaking:3", "mending:1"]}
+              netherite-spear: {slot: 30, item: NETHERITE_SPEAR, color: red, price: 300, currency: rubies, enchants: ["sharpness:5", "looting:3", "fire_aspect:2", "unbreaking:3", "mending:1"]}
               bow: {slot: 14, item: BOW, color: green, price: 1500, enchants: ["power:3", "unbreaking:2"]}
               bow-strong: {slot: 15, item: BOW, color: yellow, price: 7500, enchants: ["power:5", "flame:1", "punch:1", "unbreaking:3"]}
-              bow-best: {slot: 16, item: BOW, color: red, price: 110, currency: rubies, enchants: ["power:5", "flame:1", "punch:2", "infinity:1", "unbreaking:3"]}
+              bow-best: {slot: 16, item: BOW, color: red, price: 65, currency: rubies, enchants: ["power:5", "flame:1", "punch:2", "infinity:1", "unbreaking:3"]}
               crossbow: {slot: 23, item: CROSSBOW, color: yellow, price: 6500, enchants: ["quick_charge:3", "multishot:1", "unbreaking:3"]}
-              crossbow-best: {slot: 24, item: CROSSBOW, color: red, price: 120, currency: rubies, enchants: ["quick_charge:3", "piercing:4", "unbreaking:3", "mending:1"]}
-              trident: {slot: 25, item: TRIDENT, color: red, price: 360, currency: rubies, enchants: ["loyalty:3", "impaling:5", "channeling:1", "unbreaking:3", "mending:1"]}
+              crossbow-best: {slot: 24, item: CROSSBOW, color: red, price: 70, currency: rubies, enchants: ["quick_charge:3", "piercing:4", "unbreaking:3", "mending:1"]}
+              trident: {slot: 25, item: TRIDENT, color: red, price: 150, currency: rubies, enchants: ["loyalty:3", "impaling:5", "channeling:1", "unbreaking:3", "mending:1"]}
               mace: {slot: 32, item: MACE, color: yellow, price: 320, currency: rubies}
               mace-best: {slot: 33, item: MACE, color: red, price: 460, currency: rubies, enchants: ["density:5", "wind_burst:3", "unbreaking:3", "mending:1"], glow: true}
               arrows: {slot: 34, item: ARROW, amount: 64, price: 160}
-          tools:
+          runes:
             slot: 49
+            icon: TOTEM_OF_UNDYING
+            name: "&f&l{t:ss-tab-runes}"
+            lore: ["{t:ss-tab-lore-runes}"]
+            items:
+              rune-power: {slot: 10, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-power}", item-name: "&e&l{t:sp-rune-power}", price: 139, currency: rubies, attributes: ["offhand attack_damage +30%", "offhand movement_speed -30%"], shine: true, max-stack: 1}
+              rune-resistance: {slot: 11, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-resistance}", item-name: "&e&l{t:sp-rune-resistance}", price: 179, currency: rubies, attributes: ["offhand knockback_resistance +0.1", "offhand movement_speed +10%", "offhand attack_damage +10%", "offhand max_health -4"], shine: true, max-stack: 1}
+              rune-speed: {slot: 12, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-speed}", item-name: "&e&l{t:sp-rune-speed}", price: 79, currency: rubies, attributes: ["offhand max_health +6", "offhand movement_speed +20%", "offhand attack_speed +20%", "offhand attack_damage -15%"], shine: true, max-stack: 1}
+              rune-absorption: {slot: 13, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-absorption}", item-name: "&e&l{t:sp-rune-absorption}", price: 479, currency: rubies, attributes: ["offhand max_health -50%", "offhand movement_speed +20%", "offhand attack_damage +50%"], shine: true, max-stack: 1}
+              rune-sky: {slot: 14, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-sky}", item-name: "&e&l{t:sp-rune-sky}", price: 479, currency: rubies, attributes: ["offhand max_health +4", "offhand attack_speed +120%"], shine: true, max-stack: 1}
+              rune-extra: {slot: 15, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-extra}", item-name: "&e&l{t:sp-rune-extra}", price: 479, currency: rubies, attributes: ["offhand max_health +20", "offhand attack_damage +20%"], shine: true, max-stack: 1}
+              rune-luck: {slot: 16, item: POPPED_CHORUS_FRUIT, name: "&e&l{t:sp-rune-luck}", item-name: "&e&l{t:sp-rune-luck}", price: 199, currency: rubies, attributes: ["offhand luck +1", "offhand max_health +2"], shine: true, max-stack: 1}
+              totem-health-1: {slot: 28, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-health-1}", item-name: "&e&l{t:sp-totem-health-1}", price: 49, currency: rubies, attributes: ["offhand max_health +4"]}
+              totem-health-2: {slot: 29, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-health-2}", item-name: "&e&l{t:sp-totem-health-2}", price: 119, currency: rubies, attributes: ["offhand max_health +20"]}
+              totem-power: {slot: 30, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-power}", item-name: "&e&l{t:sp-totem-power}", price: 79, currency: rubies, attributes: ["offhand attack_damage +4", "offhand max_health -4"]}
+              totem-fortify: {slot: 31, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-fortify}", item-name: "&e&l{t:sp-totem-fortify}", price: 99, currency: rubies, attributes: ["offhand movement_speed +10%", "offhand armor +4", "offhand armor_toughness +4"]}
+              totem-speed: {slot: 32, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-speed}", item-name: "&e&l{t:sp-totem-speed}", price: 99, currency: rubies, attributes: ["offhand max_health +6", "offhand movement_speed +20%", "offhand attack_speed +20%", "offhand attack_damage -15%"]}
+              totem-hulk: {slot: 33, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-hulk}", item-name: "&e&l{t:sp-totem-hulk}", price: 119, currency: rubies, attributes: ["offhand attack_damage +30%", "offhand movement_speed -30%"]}
+              totem-balance: {slot: 34, item: TOTEM_OF_UNDYING, name: "&e&l{t:sp-totem-balance}", item-name: "&e&l{t:sp-totem-balance}", price: 119, currency: rubies, attributes: ["offhand max_health +4", "offhand movement_speed +8%", "offhand attack_damage +8%"]}
+          special:
+            slot: 50
+            icon: NETHER_STAR
+            name: "&f&l{t:ss-tab-special}"
+            lore: ["{t:ss-tab-lore-special}"]
+            items:
+              solid-helmet: {slot: 10, item: NETHERITE_HELMET, color: yellow, price: 219, currency: rubies, enchants: ["aqua_affinity:1", "fire_protection:4", "projectile_protection:4", "protection:4", "thorns:3", "respiration:3"], unbreakable: true}
+              solid-chestplate: {slot: 11, item: NETHERITE_CHESTPLATE, color: yellow, price: 219, currency: rubies, enchants: ["fire_protection:4", "projectile_protection:4", "protection:4", "thorns:3"], unbreakable: true}
+              solid-leggings: {slot: 12, item: NETHERITE_LEGGINGS, color: yellow, price: 219, currency: rubies, enchants: ["fire_protection:4", "projectile_protection:4", "protection:4", "thorns:3"], unbreakable: true}
+              solid-boots: {slot: 13, item: NETHERITE_BOOTS, color: yellow, price: 219, currency: rubies, enchants: ["depth_strider:3", "feather_falling:4", "fire_protection:4", "projectile_protection:4", "protection:4", "thorns:3"], unbreakable: true}
+              wanderer-helmet: {slot: 19, item: NETHERITE_HELMET, name: "&e&l{t:sp-wanderer-helmet}", item-name: "&e&l{t:sp-wanderer-helmet}", price: 259, currency: rubies, enchants: ["aqua_affinity:1", "protection:4", "respiration:3"], attributes: ["head max_health +2"], unbreakable: true, trim: "wayfinder:amethyst"}
+              wanderer-chestplate: {slot: 20, item: NETHERITE_CHESTPLATE, name: "&e&l{t:sp-wanderer-chestplate}", item-name: "&e&l{t:sp-wanderer-chestplate}", price: 259, currency: rubies, enchants: ["protection:4", "projectile_protection:4"], attributes: ["chest attack_speed +4%"], unbreakable: true, trim: "wayfinder:amethyst"}
+              wanderer-leggings: {slot: 21, item: NETHERITE_LEGGINGS, name: "&e&l{t:sp-wanderer-leggings}", item-name: "&e&l{t:sp-wanderer-leggings}", price: 259, currency: rubies, enchants: ["fire_protection:4", "protection:4"], attributes: ["legs movement_speed +4%"], unbreakable: true, trim: "wayfinder:amethyst"}
+              wanderer-boots: {slot: 22, item: NETHERITE_BOOTS, name: "&e&l{t:sp-wanderer-boots}", item-name: "&e&l{t:sp-wanderer-boots}", price: 259, currency: rubies, enchants: ["depth_strider:3", "feather_falling:4", "soul_speed:3", "protection:4"], attributes: ["feet movement_speed +6%"], unbreakable: true, trim: "wayfinder:amethyst"}
+              elytra-solid: {slot: 15, item: ELYTRA, color: yellow, price: 239, currency: rubies, unbreakable: true}
+              elytra-wanderer: {slot: 16, item: ELYTRA, name: "&e&l{t:sp-wanderer-elytra}", item-name: "&e&l{t:sp-wanderer-elytra}", price: 299, currency: rubies, attributes: ["chest movement_speed +10%"], unbreakable: true}
+              farm-sword: {slot: 24, item: NETHERITE_SWORD, name: "&e&l{t:sp-farm-sword}", item-name: "&e&l{t:sp-farm-sword}", price: 379, currency: rubies, enchants: ["looting:5", "sweeping_edge:3", "unbreaking:3"]}
+              driller-shard: {slot: 25, item: AMETHYST_SHARD, name: "&e&l{t:sp-shard}", item-name: "&e&l{t:sp-shard}", price: 199, currency: rubies, attributes: ["offhand block_break_speed +100%", "offhand submerged_mining_speed +100%", "offhand luck +1", "offhand attack_damage -10%"], shine: true, max-stack: 1}
+              strong-pickaxe: {slot: 28, item: NETHERITE_PICKAXE, name: "&e&l{t:sp-strong-pickaxe}", item-name: "&e&l{t:sp-strong-pickaxe}", price: 109, currency: rubies, enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]}
+              strong-axe: {slot: 29, item: NETHERITE_AXE, name: "&e&l{t:sp-strong-axe}", item-name: "&e&l{t:sp-strong-axe}", price: 79, currency: rubies, enchants: ["efficiency:10", "unbreaking:5", "fortune:3"]}
+              god-pickaxe: {slot: 30, item: NETHERITE_PICKAXE, tool: "god-pickaxe", price: 539, currency: rubies}
+              god-axe: {slot: 31, item: NETHERITE_AXE, tool: "god-axe", price: 479, currency: rubies}
+              god-shovel: {slot: 32, item: NETHERITE_SHOVEL, tool: "god-shovel", price: 479, currency: rubies}
+              tnt-self: {slot: 33, item: TNT, name: "&e&l{t:sp-tnt}", item-name: "&e&l{t:sp-tnt}", price: 25, currency: rubies, amount: 32, self-igniting: true}
+              tnt-strong: {slot: 34, item: TNT, name: "&e&l{t:sp-tnt-strong}", item-name: "&e&l{t:sp-tnt-strong}", price: 49, currency: rubies, amount: 32, self-igniting: true, obsidian-chance: 10, item-lore: ["{t:sp-tnt-strong-lore}"]}
+              solid-bow: {slot: 37, item: BOW, name: "&e&l{t:sp-bow}", item-name: "&e&l{t:sp-bow}", price: 69, currency: rubies, enchants: ["power:5", "unbreaking:3", "looting:3", "infinity:1", "flame:1"]}
+              solid-crossbow: {slot: 38, item: CROSSBOW, name: "&e&l{t:sp-crossbow}", item-name: "&e&l{t:sp-crossbow}", price: 79, currency: rubies, enchants: ["unbreaking:5", "mending:1", "multishot:1", "piercing:5", "quick_charge:3"]}
+              storm-trident: {slot: 39, item: TRIDENT, name: "&e&l{t:sp-trident}", item-name: "&e&l{t:sp-trident}", price: 169, currency: rubies, enchants: ["riptide:3", "unbreaking:3", "mending:1"]}
+              wanderer-spear: {slot: 40, item: DIAMOND_SPEAR, name: "&e&l{t:sp-spear}", item-name: "&e&l{t:sp-spear}", price: 249, currency: rubies, enchants: ["lunge:2", "sharpness:4", "unbreaking:3", "mending:1"]}
+          tools:
+            slot: 51
             icon: DIAMOND_PICKAXE
             name: "&f&l{t:ss-tab-tools}"
             lore: ["{t:ss-tab-lore-tools}"]
             items:
               iron-pickaxe: {slot: 10, item: IRON_PICKAXE, color: green, price: 1200, enchants: ["efficiency:3", "unbreaking:2"]}
               diamond-pickaxe: {slot: 11, item: DIAMOND_PICKAXE, color: yellow, price: 9000, enchants: ["efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
-              netherite-pickaxe: {slot: 12, item: NETHERITE_PICKAXE, color: red, price: 460, currency: rubies, enchants: ["efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
+              netherite-pickaxe: {slot: 12, item: NETHERITE_PICKAXE, color: red, price: 95, currency: rubies, enchants: ["efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
               iron-pickaxe-silk: {slot: 19, item: IRON_PICKAXE, color: green, price: 1500, enchants: ["efficiency:3", "silk_touch:1", "unbreaking:2"]}
               diamond-pickaxe-silk: {slot: 20, item: DIAMOND_PICKAXE, color: yellow, price: 9000, enchants: ["efficiency:5", "silk_touch:1", "unbreaking:3", "mending:1"]}
-              netherite-pickaxe-silk: {slot: 21, item: NETHERITE_PICKAXE, color: red, price: 430, currency: rubies, enchants: ["efficiency:5", "silk_touch:1", "unbreaking:3", "mending:1"]}
+              netherite-pickaxe-silk: {slot: 21, item: NETHERITE_PICKAXE, color: red, price: 95, currency: rubies, enchants: ["efficiency:5", "silk_touch:1", "unbreaking:3", "mending:1"]}
               iron-shovel: {slot: 28, item: IRON_SHOVEL, color: green, price: 500, enchants: ["efficiency:3", "unbreaking:2"]}
               diamond-shovel: {slot: 29, item: DIAMOND_SHOVEL, color: yellow, price: 4500, enchants: ["efficiency:5", "silk_touch:1", "unbreaking:3", "mending:1"]}
-              netherite-shovel: {slot: 30, item: NETHERITE_SHOVEL, color: red, price: 270, currency: rubies, enchants: ["efficiency:5", "silk_touch:1", "unbreaking:3", "mending:1"]}
+              netherite-shovel: {slot: 30, item: NETHERITE_SHOVEL, color: red, price: 70, currency: rubies, enchants: ["efficiency:5", "silk_touch:1", "unbreaking:3", "mending:1"]}
               iron-hoe: {slot: 37, item: IRON_HOE, color: green, price: 500, enchants: ["efficiency:3", "unbreaking:2"]}
               diamond-hoe: {slot: 38, item: DIAMOND_HOE, color: yellow, price: 4500, enchants: ["efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
-              netherite-hoe: {slot: 39, item: NETHERITE_HOE, color: red, price: 250, currency: rubies, enchants: ["efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
+              netherite-hoe: {slot: 39, item: NETHERITE_HOE, color: red, price: 60, currency: rubies, enchants: ["efficiency:5", "fortune:3", "unbreaking:3", "mending:1"]}
               rod: {slot: 14, item: FISHING_ROD, color: yellow, price: 5000, enchants: ["luck_of_the_sea:3", "lure:3", "unbreaking:3", "mending:1"]}
               shears: {slot: 15, item: SHEARS, color: green, price: 900, enchants: ["efficiency:5", "unbreaking:3"]}
               flint: {slot: 16, item: FLINT_AND_STEEL, color: green, price: 500, enchants: ["unbreaking:3"]}
-              drill: {slot: 23, item: NETHERITE_PICKAXE, tool: drill, price: 760, currency: rubies, glow: true}
-              drill-silk: {slot: 24, item: NETHERITE_PICKAXE, tool: "drill-silk", price: 760, currency: rubies, glow: true}
-              excavator: {slot: 25, item: NETHERITE_SHOVEL, tool: excavator, price: 480, currency: rubies, glow: true}
+              multi: {slot: 23, item: NETHERITE_PICKAXE, tool: multi, price: 199, currency: rubies, glow: true}
+              multi-3x3: {slot: 24, item: NETHERITE_PICKAXE, tool: multi-3x3, price: 879, currency: rubies, glow: true}
           battle:
-            slot: 50
+            slot: 52
             icon: GOLDEN_APPLE
             name: "&f&l{t:ss-tab-battle}"
             lore: ["{t:ss-tab-lore-battle}"]
             items:
               apples: {slot: 10, item: GOLDEN_APPLE, amount: 8, price: 3250, price2: 10, currency2: rubies}
               god-apple: {slot: 11, item: ENCHANTED_GOLDEN_APPLE, amount: 1, price: 20, currency: rubies, price2: 10000, currency2: dollars}
-              totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 60, currency: rubies, price2: 6500, currency2: dollars}
+              totem: {slot: 12, item: TOTEM_OF_UNDYING, amount: 1, price: 40, currency: rubies, price2: 4300, currency2: dollars}
               pearls: {slot: 13, item: ENDER_PEARL, amount: 16, price: 2200, price2: 20, currency2: rubies}
               carrots: {slot: 14, item: GOLDEN_CARROT, amount: 64, price: 3000}
               crystals: {slot: 15, item: END_CRYSTAL, amount: 16, price: 5000, price2: 45, currency2: rubies}
@@ -559,8 +616,10 @@ shops:
               obsidian: {slot: 23, item: OBSIDIAN, amount: 64, price: 2600, price2: 24, currency2: rubies}
               cobweb: {slot: 24, item: COBWEB, amount: 16, price: 1400}
               exp: {slot: 25, item: EXPERIENCE_BOTTLE, amount: 64, price: 4000, price2: 36, currency2: rubies}
+              rockets: {slot: 28, item: FIREWORK_ROCKET, amount: 64, price: 2200}
+              wolf: {slot: 29, item: WOLF_ARMOR, color: green, price: 400, lore: ["{t:ss-wolf}"]}
           potions:
-            slot: 51
+            slot: 53
             icon: POTION
             name: "&f&l{t:ss-tab-potions}"
             lore: ["{t:ss-tab-lore-potions}"]
@@ -687,9 +746,11 @@ shops:
         lore: ["{t:ss-lore-big-tools}"]
         glow: true
         items:
-          drill: {slot: 11, item: NETHERITE_PICKAXE, tool: drill, price: 760, currency: rubies, glow: true}
-          drill-silk: {slot: 13, item: NETHERITE_PICKAXE, tool: "drill-silk", price: 760, currency: rubies, glow: true}
-          excavator: {slot: 15, item: NETHERITE_SHOVEL, tool: excavator, price: 480, currency: rubies, glow: true}
+          drill: {slot: 11, item: NETHERITE_PICKAXE, tool: drill, price: 320, currency: rubies, glow: true}
+          drill-silk: {slot: 13, item: NETHERITE_PICKAXE, tool: "drill-silk", price: 320, currency: rubies, glow: true}
+          excavator: {slot: 15, item: NETHERITE_SHOVEL, tool: excavator, price: 260, currency: rubies, glow: true}
+          multi: {slot: 21, item: NETHERITE_PICKAXE, tool: multi, price: 199, currency: rubies, glow: true}
+          multi-3x3: {slot: 23, item: NETHERITE_PICKAXE, tool: multi-3x3, price: 879, currency: rubies, glow: true}
       supplies:
         slot: 22
         icon: COBBLESTONE
@@ -710,6 +771,23 @@ shops:
         name: "&d&l{t:ss-cat-stickers}"
         lore: ["{t:ss-lore-stickers}"]
         action: stickers
+      power-blocks:
+        slot: 31
+        icon: BLAST_FURNACE
+        name: "&b&l{t:ss-cat-power-blocks}"
+        lore: ["{t:ss-lore-power-blocks}"]
+        glow: true
+        items:
+          efficient-furnace: {slot: 11, item: FURNACE, power: efficient-furnace, price: 12, currency: rubies}
+          luck-furnace: {slot: 12, item: FURNACE, power: luck-furnace, price: 29, currency: rubies}
+          fuel-furnace: {slot: 13, item: FURNACE, power: fuel-furnace, price: 9, currency: rubies}
+          combo-furnace: {slot: 14, item: FURNACE, power: combo-furnace, price: 39, currency: rubies}
+          super-furnace: {slot: 15, item: FURNACE, power: super-furnace, price: 44, currency: rubies}
+          efficient-brewer: {slot: 20, item: BREWING_STAND, power: efficient-brewer, price: 13, currency: rubies}
+          fuel-brewer: {slot: 21, item: BREWING_STAND, power: fuel-brewer, price: 11, currency: rubies}
+          combo-brewer: {slot: 22, item: BREWING_STAND, power: combo-brewer, price: 19, currency: rubies}
+          solid-anvil: {slot: 23, item: ANVIL, power: solid-anvil, price: 9, currency: rubies}
+          chunk-loader: {slot: 24, item: BEACON, power: chunk-loader, price: 1299, currency: rubies}
       kits:
         slot: 32
         icon: TNT
@@ -723,3 +801,6 @@ shops:
         lore: ["{t:ss-lore-boosters}"]
         action: boosters
 # 1.6.0: + vapes category
+# 1.6.2: + multi-tools
+# 1.6.2: + runes, totems, special
+# 1.6.2: + power-blocks

@@ -43,7 +43,7 @@
 | **61. [新手之路](#newbie-path)** | [用鼠标编辑菜单和第 9 格的时钟](#editor-menus) · [用窗口代替命令](#windows) · [用鼠标编辑捐赠商店和领地方块商店](#editor-shops) · [用鼠标编辑任务、职业、特权和奖励](#editor-rewards) | [多个一样的大厅：复制地图](#editor-copy) · [搜索设置](#editor-search) · [修改房子、矿场或锯木场的大小](#editor-resize) |
 | **62. [在无政府地图之间转移物品](#item-transfer)** | [示例：4 张无政府地图，从头到尾](#item-transfer-example) · [插件的金斧：怎么拿](#golden-axe) | |
 | **63. [1.6.0 新功能：从哪里开始](#v160)** | [先勾选地图](#work-maps) · [编辑器，第 2 页](#editor-page-2) · [新窗口的外观](#window-looks) | **73. [1.6.0：命令、权限、占位符、全息图和村民](#v160-lists)** |
-| **64. [PvP 竞技场](#pvp-arena)** | [一分钟做一个竞技场](#arena-make) · [竞技场的所有按钮](#arena-settings) · [竞技场记分板和 TAB](#arena-board) · [排行榜、全息图和雕像](#arena-tops) | **65. [押注决斗](#duels)** |
+| **64. [PvP 竞技场](#pvp-arena)** | [一分钟做一个竞技场](#arena-make) · [竞技场的所有按钮](#arena-settings) · [竞技场记分板和 TAB](#arena-board) · [排行榜、全息图和雕像](#arena-tops) | **65. [押注决斗](#duels)** · [三种决斗](#duel-modes) · [决斗装备](#duel-kits) |
 | **66. [战斗模式](#combat-mode)** | [代替 DeluxeCombat](#replace-deluxecombat) | **72. [完整备份](#full-backup)** |
 | **67. [事件：空投](#airdrop)** · **68. [事件：神秘商人](#secret-trader)** | **69. [事件：比赛](#contests)** · **70. [事件：Boss](#boss)** · [时间表：空投、商人、比赛和 Boss 都一样](#event-schedule) | **71. [快递](#courier)** |
 
@@ -1218,16 +1218,35 @@ subscriptions:
 - `/history`（1.6.1）：收入为绿色并带 +，支出为红色并带 −。底部的漏斗选择显示内容：转账、银行、商店、工作与奖励、游戏、管理员、税费。也可用命令：`/history shop`。
 - `/eco history <玩家>` 在每行显示 `#id` —— 点击或 `/eco undo <id>` 可撤销（转账会退回给发送者）。
 - `/eco stats 7` —— 按类型统计产生和移除的金钱；网页面板有日、周、月和半年图表。
-- `/ibe menu` —— 管理菜单：玩家、余额、历史，一键给予和扣除。
+- `/ibe players` —— 管理菜单：玩家、余额、历史，一键给予和扣除。
+
+聊天中每笔操作占一行：日期、带符号的金额、类型、对方、之后余额。悬停可见其余内容：地图、备注、编号。列表下方有上一页、下一页和显示内容。
+
+**钱从哪里来？`/eco audit`（1.6.2）**
+
+`/eco history` 显示一名玩家，`/eco audit` 一次显示所有玩家。只用于查看，不会更改任何内容。
+
+```
+/eco audit                 # 最近一天的全部
+/eco audit 7d admin        # 一周内管理员的发放和扣除
+/eco audit 24h >100000     # 仅大额
+/eco audit top 7d          # 谁从服务器获得最多
+/eco history Steve shop 2  # 单个玩家；类型和页码
+```
+
+<p align="center"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" alt="/eco audit：所有玩家的最新操作" width="640"></a><br><sub>/eco audit：所有玩家的最新操作</sub></p>
+
+<p align="center"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" alt="聊天中的 /eco history 及筛选：商店、转账、银行、工作、游戏、管理员、税" width="800"></a><br><sub>聊天中的 /eco history 及筛选：商店、转账、银行、工作、游戏、管理员、税</sub></p>
+
   - 每次点击的数额为 `admin-menu.step`（默认 100）：左键 — 给予，右键 — 扣除，按住 Shift — ×10。
   - **地图**按钮（右下角，1.4.4）：选择在哪张地图上给予和扣除美元及其他分地图货币。左键 — 下一张，右键 — 上一张；按钮说明中会标出当前地图。菜单中的余额就是该地图的余额。
   - 大厅（`no-income-maps`）不会出现在选项中：玩家在大厅时，自动选择第一张有钱的地图。红宝石等全局货币在所有地图都一样。
-  - 例子：玩家在大厅，需要在 Anarchy 上得到 1000$ → `/ibe menu` → 他的头颅 → 点 **地图** 直到「Anarchy」→ 在美元上 Shift + 左键。
+  - 例子：玩家在大厅，需要在 Anarchy 上得到 1000$ → `/ibe players` → 他的头颅 → 点 **地图** 直到「Anarchy」→ 在美元上 Shift + 左键。
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
 <a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="380"></a><br>
-<sub>/eco history —— 点击撤销 · /ibe menu</sub>
+<sub>/eco history —— 点击撤销 · /ibe players</sub>
 </p>
 
 <a id="backups"></a>
@@ -4005,7 +4024,7 @@ plugins/IBEconomy/
 | `/bank [deposit\|withdraw <金额\|all>\|upgrade\|info]` | | 银行；不带参数打开菜单 | `ibeconomy.bank` |
 | `/exchange <从> <到> <金额> [地图]` | `convert` | 兑换货币 | `ibeconomy.exchange` |
 | `/payrequest <玩家> <金额> [货币]` | `requestmoney` | 请求付款（可点击的 支付 / 拒绝） | `ibeconomy.payrequest` |
-| `/history [货币] [页] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
+| `/history [货币] [页] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | 在菜单中查看自己的记录 | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | 共享账户：`create`、`deposit`、`withdraw`、`add`、`remove`、`delete`、`list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | 附加货币的命令（在其文件中设置） | `ibeconomy.balance` |
 | `/withdraw <金额> [货币] <玩家>` | | 记名支票：只有该玩家可以兑现 | `ibeconomy.banknote.personal` |
@@ -4070,11 +4089,15 @@ plugins/IBEconomy/
 | `/arena [id]`（1.6.0） | | 竞技场窗口；`/arena pvp-1` 直接进这个 | `ibeconomy.arena` |
 | `/arena leave`（1.6.0） | | 离开竞技场 | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]`（1.6.0） | | 竞技场战士排行榜 | `ibeconomy.arena` |
-| `/duel [player] [stake]`（1.6.0） | | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/pvp [id]`（1.6.2） | | 与 `/arena` 相同：竞技场窗口；`/pvp pvp-1` 直接进这个，`/pvp leave` 离开 | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]`（1.6.0） | | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | 使用服务器装备决斗：自己的物品先保管再归还 | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | 用自己的物品进行金钱对决，双方保留物品 | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | 全部押上：赌注和败者的全部物品 | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny`（1.6.0） | | 接受挑战，拒绝 | `ibeconomy.duel` |
 | `/duel test [arena]`（1.6.0） | | 管理员单人试用决斗场：出生点和侧边栏，无赌注；退出：`/arena leave` | `ibeconomy.admin` |
-| `/pvp`（1.6.0） | | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off`（1.6.0） | | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode`（1.6.0） | | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off`（1.6.0） | | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents`（1.6.0） | | 地图事件：现在有什么，下一个什么时候 | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]`（1.6.0） | | 开始或停止事件 | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]`（1.6.0） | | 传送到该地点附近约 10 格处 | `ibeconomy.mapevents.admin` |
@@ -4099,7 +4122,9 @@ plugins/IBEconomy/
 |---|---|
 | `/eco give\|take\|set <玩家> <金额> [货币] [地图]` | 修改余额。赞助商店可加 `order:<id>`：同一订单永远不会发放两次 |
 | `/eco reset <玩家> [货币] [地图]` | 恢复为初始余额 |
-| `/eco history <玩家> [页] [货币]` | 操作记录 |
+| `/eco history <玩家> [pay\|bank\|shop\|earn\|game\|admin] [页] [货币]` | 操作记录 |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | **所有玩家**的最近操作：按时间、按类型（`pay` `bank` `shop` `earn` `game` `admin` `other`）、按最低金额。点击打开该玩家的记录 |
+| `/eco audit top [24h] [currency]` (1.6.2) | 谁从服务器获得的钱最多 |
 | `/rubies give\|take\|set <玩家> <金额>` | 附加货币的同类操作 |
 | `/ibeconomy reload` | 重新加载配置、货币和文本 |
 | `/ibeconomy info` · `currencies` · `groups` | 状态、货币列表、地图列表 |
@@ -4111,7 +4136,8 @@ plugins/IBEconomy/
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | 开始或停止合同、现场拍卖；重置成就 |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | 检查设置；经济报告；导入商店 |
 | `/ibeconomy hide\|unhide <玩家>` | 在排行榜中隐藏玩家 |
-| `/ibeconomy menu` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表；地图按钮选择美元发放到哪张地图（不会是大厅） |
+| `/ibeconomy players` | 管理菜单：玩家 → 余额，点击给予或扣除；「← 返回」回到玩家列表；地图按钮选择美元发放到哪张地图（不会是大厅） |
+| `/ibeconomy menu` (1.6.2) | 打开你所在地图的菜单，与 `/ibm` 相同 |
 | `/ibeconomy update` | 立即检查新版本 |
 | `/ibeconomy welcome [玩家]` | 显示进入欢迎信息 |
 | `/ibeconomy backup` · `backups` · `restore <文件>` | 备份 |
@@ -4173,6 +4199,7 @@ plugins/IBEconomy/
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` 及货币命令的管理子命令 |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` 及以上全部 |
 | `ibeconomy.protection.alerts` | op | 接收保护提醒 |
 | `ibeconomy.protection.bypass` | 无人 | 永不被自动冻结 |
@@ -4245,8 +4272,8 @@ plugins/IBEconomy/
 | `ibeconomy.arena` | 所有人 | 竞技场：进入、离开、排行榜 |
 | `ibeconomy.arena.bypass` | 没有人 | 不走入口进入封闭的竞技场 |
 | `ibeconomy.duel` | 所有人 | 押注决斗 |
-| `ibeconomy.pvp` | 所有人 | `/pvp`：战斗和新手保护 |
-| `ibeconomy.pvp.toggle` | 没有人 | `/pvp on` 和 `/pvp off`，还需要 `toggle.enabled` |
+| `ibeconomy.pvp` | 所有人 | `/pvpmode`：战斗和新手保护 |
+| `ibeconomy.pvp.toggle` | 没有人 | `/pvpmode on` 和 `/pvpmode off`，还需要 `toggle.enabled` |
 | `ibeconomy.combat.bypass` | 管理员 | 战斗中也能用命令 |
 | `ibeconomy.mapevents` | 所有人 | 事件窗口 |
 | `ibeconomy.mapevents.admin` | 管理员 | `/mapevents start`、`stop` 和 `tp`，聊天中的传送按钮 |
@@ -5241,11 +5268,12 @@ tasks:
 /arena top week               # 竞技场战士排行榜
 /duel Steve 5000              # 决斗：窗口或直接挑战
 /duel accept                  # 接受挑战，拒绝
-/pvp                          # 管理员单人试用决斗场：出生点和侧边栏，无赌注；退出：/arena leave
-/mapevents                    # 关闭和打开自己的 PvP
-/mapevents start boss all     # 地图事件：现在有什么，下一个什么时候
-/contest                      # 开始或停止事件
-/courier                      # 正在进行的比赛和您的分数
+/pvp                          # 与 /arena 相同：竞技场窗口；/pvp pvp-1 直接进这个，/pvp leave 离开
+/pvpmode                      # 是否在战斗中，新手保护
+/mapevents                    # 地图事件：现在有什么，下一个什么时候
+/mapevents start boss all     # 开始或停止事件
+/contest                      # 正在进行的比赛和您的分数
+/courier                      # 拿包裹
 ```
 
 **银行和贷款**
@@ -5405,7 +5433,7 @@ tasks:
 **玩家的钱**
 
 ```
-/ibe menu                               # 用鼠标管理玩家和余额
+/ibe players                             # 用鼠标管理玩家和余额
 /eco give Steve 1000                    # 给钱
 /eco give Steve 50 rubies               # 给另一种货币
 /eco give Steve 1000 dollars anarchy    # 在指定地图给钱
@@ -5572,7 +5600,8 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `/phome` | `/privathome` | — | `ibeconomy.privat.home` |
 | `/privat` | `/privates` | `info` `list` `add` `remove` `view` `toggle` `shop` `home` `sethome` `repair` `upgrade` `shield` `hide` `holo` `effects` `menu` `clan` `give` `delete` `cleanup` | `ibeconomy.privat` |
 | `/promo` | `/promocode` | — | `ibeconomy.promo` |
-| `/pvp` | — | `on` `off` | `ibeconomy.pvp` |
+| `/pvp` | — | `leave` `top` | `ibeconomy.arena` |
+| `/pvpmode` | — | `on` `off` | `ibeconomy.pvp` |
 | `/quests` | `/tasks` | — | `ibeconomy.quests` |
 | `/ranks` | `/privileges` | `my` `prefix` `removeprefix` `removejoin` | `ibeconomy.ranks` |
 | `/realty` | `/estate` `/houses` | `list` `buy` `rent` `extend` `my` `info` `sell` `tp` `add` `remove` `free` `cleanup` | `ibeconomy.realty` |
@@ -5695,8 +5724,8 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `ibeconomy.arena` | 竞技场：进入、离开、排行榜 |
 | `ibeconomy.arena.bypass` | 不走入口进入封闭的竞技场 |
 | `ibeconomy.duel` | 押注决斗 |
-| `ibeconomy.pvp` | `/pvp`：战斗和新手保护 |
-| `ibeconomy.pvp.toggle` | `/pvp on` 和 `/pvp off`，还需要 `toggle.enabled` |
+| `ibeconomy.pvp` | `/pvpmode`：战斗和新手保护 |
+| `ibeconomy.pvp.toggle` | `/pvpmode on` 和 `/pvpmode off`，还需要 `toggle.enabled` |
 | `ibeconomy.combat.bypass` | 战斗中也能用命令 |
 | `ibeconomy.mapevents` | 事件窗口 |
 | `ibeconomy.mapevents.admin` | `/mapevents start`、`stop` 和 `tp`，聊天中的传送按钮 |
@@ -5720,6 +5749,7 @@ ibtopup Steve 100 order-1               # 从网站或控制台充值
 | `ibeconomy.pay.all` | `/pay * <amount>` |
 | `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
 | `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.eco.audit` | `/eco audit` (1.6.2) |
 | `ibeconomy.protection.alerts` | 接收保护提醒 |
 | `ibeconomy.eco.undo` | `/eco undo <id>` |
 | `ibeconomy.eco.stats` | `/eco stats [days]` |
@@ -5998,15 +6028,103 @@ shops:
 <a id="big-tools"></a>
 ### 3×3 工具
 
-一次破坏 3×3 的镐或铲。在无政府商店出售，也可自己发放：
+一次破坏 3×3×3 立方体（27 个方块：高 3、宽 3、深 3）的镐或铲。在无政府商店出售，也可自己发放：
 
 ```
 /ibtool give Steve drill
 ```
 
-领地是安全的：九个方块都以玩家名义正常破坏，因此 WorldGuard、保护方块和其他插件会逐个判定。箱子、刷怪笼、告示牌和公会之心永不破坏。在矿场和伐木场只破坏一个方块，按 Shift 也是。职业只按一个方块付钱。生效地图见 `game/big-tools.yml` 的 `maps` 和 `disabled-maps`。
+领地是安全的：27 个方块都以玩家名义正常破坏，因此 WorldGuard、保护方块和其他插件会逐个判定。箱子、刷怪笼、告示牌和公会之心永不破坏。在矿场和伐木场只破坏一个方块，按 Shift 也是。职业只按一个方块付钱。生效地图见 `game/big-tools.yml` 的 `maps` 和 `disabled-maps`。
 
 <p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="3×3 工具" width="800"></a><br><sub>3×3 工具</sub></p>
+
+<a id="multi-tools"></a>
+#### 多功能工具（1.6.2）
+
+镐、锹、斧、锄合为一件：**Shift + 右键** 切换成下一种，附魔和耐久保留。效率 X、耐久 V、时运 III。共两种：普通款和 3×3 款。商店里图标每秒变换。
+
+<p align="center"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" alt="3×3 多功能工具：四种工具合一" width="640"></a><br><sub>3×3 多功能工具：四种工具合一</sub></p>
+
+```
+/ibtool give Steve multi
+/ibtool give Steve multi-3x3
+```
+
+在无政府商店出售：装备的工具页，以及 3×3 工具。价格在 `shops/server-shops.yml`，附魔和工具列表（`modes`）在 `game/big-tools.yml`。更新时自动添加；您改过的商店行保持不变。
+
+<a id="special-goods"></a>
+### 符文、图腾和特殊商品（1.6.2）
+
+无政府商店的装备在武器之后新增两个标签，护甲页新增四面不可破坏的盾牌。
+
+<p align="center"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" alt="无政府商店的装备：盾牌、符文与图腾、特殊商品" width="800"></a><br><sub>无政府商店的装备：盾牌、符文与图腾、特殊商品</sub></p>
+
+**符文、图腾和盾牌** 放在副手时生效；效果会以玩家游戏的语言写在物品上。图腾仍可救命一次，随后消失。
+
+| 名称 | 效果 | 红宝石 |
+|---|---|---|
+| 力量符文 | +30% 伤害, −30% 速度 | 139 |
+| 抗性符文 | +1 击退抗性, +10% 速度, +10% 伤害, −4 生命 | 179 |
+| 速度符文 | +6 生命, +20% 速度, +20% 攻击速度, −15% 伤害 | 79 |
+| 吸收符文 | −50% 生命, +20% 速度, +50% 伤害 | 479 |
+| 天空符文 | +4 生命, +120% 攻击速度 | 479 |
+| 补充符文 | +20 生命, +20% 伤害 | 479 |
+| 幸运符文 | +1 幸运, +2 生命 | 199 |
+| 图腾 - 强健 I | +4 生命 | 49 |
+| 图腾 - 强健 II | +20 生命 | 119 |
+| 图腾 - 力量 | +4 伤害, −4 生命 | 79 |
+| 图腾 - 强化 | +10% 速度, +4 护甲, +4 护甲韧性 | 99 |
+| 图腾 - 速度 | +6 生命, +20% 速度, +20% 攻击速度, −15% 伤害 | 99 |
+| 图腾 - 巨力 | +30% 伤害, −30% 速度 | 119 |
+| 图腾 - 平衡 | +4 生命, +8% 速度, +8% 伤害 | 119 |
+| 不可破坏的盾牌 | — | 79 |
+| 不可破坏的盾牌 - 强健 | +10 生命 | 179 |
+| 不可破坏的盾牌 - 力量 | +20% 伤害 | 239 |
+| 不可破坏的盾牌 - 猎人 | +10% 速度, +10% 攻击速度, −2 护甲 | 199 |
+
+**特殊**：不可破坏的下界合金护甲和鞘翅、流浪者护甲、可破坏 3×3×3 的神圣工具、刷怪之剑、钻工碎片（放副手挖掘快一倍）、弓、弩、三叉戟、矛（仅限有矛的版本）以及自燃 TNT。强力 TNT 有 10% 几率炸毁黑曜石。领地是安全的：禁止 TNT 的地方无法放置也不会爆炸。
+
+```
+/ibtool give Steve god-pickaxe
+```
+
+**自定义带属性的物品** 写在 `shops/server-shops.yml`：生效位置（`offhand`、`hand`、`head`、`chest`、`legs`、`feet`）、属性和数值。
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+my-rune: {item: AMETHYST_SHARD, item-name: "&eMy rune", attributes: ["offhand attack_damage +10%", "offhand max_health +4"], shine: true, max-stack: 1, price: 100, currency: rubies}
+```
+
+<a id="power-blocks"></a>
+### 强化方块（1.6.2）
+
+在无政府商店的“强化方块”分类出售。放下后像普通方块一样使用；用镐挖掉会带着相同属性掉落。爆炸会把它连同里面的东西完整炸出。
+
+<p align="center"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" alt="强化方块：商店中的分类、区块加载器与超级熔炉" width="800"></a><br><sub>强化方块：商店中的分类、区块加载器与超级熔炉</sub></p>
+
+| 方块 | 作用 | 红宝石 |
+|---|---|---|
+| 高效熔炉 | 比普通熔炉快 3 倍！ | 12 |
+| 幸运熔炉 | 产出是放入的 2 倍（32 矿石 = 64 锭） | 29 |
+| 省燃料熔炉 | 燃料比普通熔炉耐用 3 倍 | 9 |
+| 组合熔炉 | 集 2 种熔炉于一身：高效 + 幸运 | 39 |
+| 超级熔炉 | 集全部 3 种熔炉于一身：高效 + 幸运 + 省燃料 | 44 |
+| 高效酿造台 | 比普通酿造台快 3 倍！ | 13 |
+| 省燃料酿造台 | 燃料消耗仅为普通的 1/3 | 11 |
+| 组合酿造台 | 集全部 2 种酿造台于一身：高效 + 省燃料 | 19 |
+| 永固铁砧 | 此铁砧使用时永不损坏 | 9 |
+| 区块加载器 | 即使您不在附近也保持区块加载！每 %hours% 小时点击一次 | 1299 |
+
+**区块加载器** 保持周围 4 个区块加载（共 81 个），重启后依然有效：附近没人时漏斗、熔炉和红石照常工作。每 24 小时右键一次；结束前一小时主人会收到消息。每位玩家最多 2 个，全服同时工作 20 个：加载器太多会拖慢服务器。植物生长和生物生成只在玩家附近发生，这是 Minecraft 的机制。
+
+自行发放：
+
+```
+/ibtool give Steve super-furnace
+/ibtool give Steve chunk-loader
+```
+
+速度、幸运、燃料、半径和上限：`/ibe editor` → 第 2 页 → “强化方块”，或 `game/power-blocks.yml`。幸运不会翻倍湿海绵（`no-luck`），否则可以无限复制。
 
 <a id="map-menus"></a>
 ### 地图菜单
@@ -6600,10 +6718,12 @@ _DEFAULT_:
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%`（1.6.0） | 决斗击杀：`day`、`week`、`wipe`、`all`；决斗榜名次 |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%`（1.6.0） | 玩家是否在战斗中（`true`/`false`）、还剩几秒、和谁 |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%`（1.6.0） | 玩家是否在决斗、对手、对手血量、赌注、时间 |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | 决斗方式和装备 |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%`（1.6.0） | 赢和输的决斗次数 |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%`（1.6.0） | 现在有什么、下一个多久后；`trader`、`contest`、`boss`、`deathchest` 也一样 |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%`（1.6.0） | 比赛：分数、名次、前三名 |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%`（1.6.0） | Boss：名字、血量、满血、您的伤害 |
+| `%ibeco_boss_tier%` (1.6.2) | 首领等级 |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%`（1.6.0） | 伤害最高的人 |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%`（1.6.0） | 快递：离收件人多少米、时间、今天还剩几个包裹 |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | 玩家职业数、允许数、等级总和、服务器从业人数 |
@@ -6926,7 +7046,7 @@ maps:
 |---|---|---|
 | **[PvP 竞技场](#pvp-arena)** | `/arena` | 圆形或矩形竞技场、隐形围栏、自己的规则、击杀奖励、记分板和排行榜 |
 | **[押注决斗](#duels)** | `/duel` | 玩家向玩家发起挑战，胜者拿走全部赌注 |
-| **[战斗模式](#combat-mode)** | `/pvp` | 被打后不能用命令逃跑，退出游戏就算死亡 |
+| **[战斗模式](#combat-mode)** | `/pvpmode` | 被打后不能用命令逃跑，退出游戏就算死亡 |
 | **[空投](#airdrop)** | `/mapevents` | 装着物品的箱子从天而降，坐标写在聊天里 |
 | **[神秘商人](#secret-trader)** | `/mapevents` | 带着稀有物品短暂出现 |
 | **[比赛](#contests)** | `/contest` | 看谁钓得多、挖得多、砍得多 |
@@ -7023,7 +7143,7 @@ maps: [anarchy, anarchy2]
 <a id="pvp-arena"></a>
 ## 64. PvP 竞技场: `/arena` (1.6.0)
 
-所有人互相对战的地方。竞技场有自己的规则：被玩家击杀时物品掉落，归胜者所有，等级保留，击杀还给钱。死于首领、怪物或坠落时物品始终保留。不会误入，也不会误出。
+所有人互相对战的地方。无论被玩家、首领、怪物击杀还是摔死，物品都会掉落，归拾取者所有；等级保留，击杀有奖金。不会误入，也不会误出。
 
 <p align="center"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" alt="PvP 竞技场：带穹顶的隐形围栏、入口和出口村民、计分板和排行榜" width="800"></a><br><sub>PvP 竞技场：带穹顶的隐形围栏、入口和出口村民、计分板和排行榜</sub></p>
 
@@ -7091,7 +7211,7 @@ WorldGuard 不是必需的：没有它，插件自己保护竞技场的方块。
 |---|---|
 | 看不出有没有围栏 | 打开竞技场 → **显示边界**。或者使用 `/gamemode creative`，把屏障（`/minecraft:give @s barrier`）拿在主手并靠近：隐形方块就会显示 |
 | 玩家从上面出去 | 点击 **围起竞技场**。同一处还有 **围栏的顶** 按钮：平顶或穹顶。竞技场太矮？重新标记，把第二个点选高一些 |
-| 玩家不能互相攻击 | 进入后的前 5 秒有保护。Boss 活着时，大家只能打他：Boss 通用设置中的 `no-pvp` |
+| 玩家不能互相攻击 | 进入后的前 5 秒有保护。Boss 活着时，大家只能打他：Boss 通用设置中的 `no-pvp: true` |
 | Boss 或死亡宝箱不出现 | 它们只出现在 PvP 竞技场，不会出现在决斗竞技场。请检查勾选了哪些竞技场以及世界难度：和平难度没有生物 |
 
 <a id="arena-board"></a>
@@ -7100,6 +7220,8 @@ WorldGuard 不是必需的：没有它，插件自己保护竞技场的方块。
 玩家进入时出现，离开时消失，原来的记分板会自动回来。装了 TAB 时，它在这段时间会让位给我们的。不用设置。
 
 行、标题和决斗的单独样式在“PvP 竞技场与决斗场”→“通用设置”里改，也可以在文件里改。底部是 `server-site` 的地址。
+
+**决斗侧边栏（1.6.2）：** 对手及其爱心、双方延迟、赌注和剩余时间。行：`board.duel-lines`；新的值：`%enemy_hearts%`、`%ping%`、`%enemy_ping%`。
 
 ```yaml
 # plugins/IBEconomy/pvp/arenas.yml
@@ -7168,7 +7290,7 @@ board:
 <a id="duels"></a>
 ## 65. 押注决斗: `/duel` (1.6.0)
 
-玩家向另一个玩家发起挑战并说出赌注。双方同意后，两人都扣钱，胜者拿走全部。
+玩家向另一名玩家发起挑战，并从**三种决斗**中选择一种：服务器装备、金钱对决或全部押上。双方同意后各扣赌注，胜者拿走全部奖池。赌注也可以是 0。
 
 <p align="center"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" alt="决斗：穹顶下的竞技场、村民、战斗开始、计分板和窗口" width="800"></a><br><sub>决斗：穹顶下的竞技场、村民、战斗开始、计分板和窗口</sub></p>
 
@@ -7178,7 +7300,7 @@ board:
 
 **过程**
 
-1. `/duel` 打开窗口：下面是赌注，上面是玩家头像。点头像就是挑战。更快的方法：`/duel Steve 5000`。
+1. `/duel` 打开显示玩家头像的窗口。点击头像并选择三种决斗之一；赌注也在那里设置，`0` 表示无赌注。更快的方法：`/duel Steve 金钱 5000`。
 2. 对手在聊天里看到“接受”和“拒绝”按钮。有 60 秒回答。也可以用命令：`/duel accept` 或 `/duel deny`。
 3. 两人被送到决斗场，倒计时 5 秒，然后开打。
 4. 胜者拿到全部赌注，两人都回到原来的位置。
@@ -7197,7 +7319,7 @@ board:
 2. “赌注决斗”→“在哪里生效”→ 勾选地图。
 3. 放村民：“村民：决斗”。不是必需的，`/duel` 照样能用。
 
-没有决斗场时，两人在普通 PvP 竞技场里和别人一起打。不想这样就关掉“没有决斗场则用普通竞技场”。败者的物品会掉落：胜者有 10 秒（`return-seconds`）拾取，然后返回；想提前就点“出口”村民或输入 `/arena leave`。不想掉落就在竞技场里开启“死亡保留物品”。
+没有决斗竞技场时，双方会在普通 PvP 竞技场中与其他人一起战斗。不想这样就关闭 `on-common-arena`。
 
 ```yaml
 # plugins/IBEconomy/pvp/duels.yml
@@ -7206,6 +7328,9 @@ currency: ""            # 留空为地图的钱，也可以是 rubies
 min-stake: 0
 max-stake: 100000
 tax-percent: 5          # 进国库的比例
+modes: {kit: true, money: true, all: true}
+kit-reward: 0
+kit-reward-per-day: 10
 accept-seconds: 60
 start-seconds: 5
 max-minutes: 5
@@ -7216,10 +7341,82 @@ protect: true           # 旁人伤不到决斗双方；false 为可以，被旁
 
 每个按钮与每项设置：[EDITOR](EDITOR.zh.md#duels)。
 
+<a id="duel-modes"></a>
+### 三种决斗（1.6.2）
+
+<p align="center"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" alt="三种决斗与战斗侧边栏" width="800"></a><br><sub>三种决斗与战斗侧边栏</sub></p>
+
+| 决斗 | 用什么战斗 | 败者失去什么 |
+|---|---|---|
+| **服务器装备** | 双方获得相同装备；自己的物品先保管，战斗后归还 | 只有赌注 |
+| **金钱对决** | 自己的物品；双方都保留物品栏 | 赌注以及战斗中用掉的苹果、药水、箭 |
+| **全部押上** | 自己的物品 | 赌注和全部物品：掉落后由胜者拾取 |
+
+在 `/duel` 窗口、决斗村民或全息图（`/ibholo set <全息图> click duel`）中选择对手，就会打开三种决斗的窗口。用命令更快，`Tab` 会以玩家的语言提示每个词：
+
+```
+/duel Steve             # 从三种决斗中选择
+/duel Steve 装备 剑士       # 服务器装备，无赌注
+/duel Steve 装备 剑士 1000  # 同样的装备，每人 1000
+/duel Steve 金钱 1000     # 自己的物品，双方保留
+/duel Steve 全部 1000     # 金钱和全部物品
+/duel Steve 全部 0        # 只赌物品，不赌钱
+```
+
+- `kit`、`money` 和 `all` 在任何语言下都有效。
+- **战斗中退出游戏即为失败。** 胜利和赌注归对手。装备决斗和金钱决斗中，退出者保留自己的物品；全部押上时物品会掉落。
+- 全部押上时，胜者有 10 秒（`return-seconds`）拾取物品，随后返回。
+- 不需要某种决斗？`/ibe editor` → 第 2 页 → 决斗：将其关闭。只剩一种时不再显示选择窗口。
+- 竞技场的“死亡保留物品”按钮只用于普通战斗，决斗遵循自己的规则。
+
+<a id="duel-kits"></a>
+### 决斗装备：现成的与自制的（1.6.2）
+
+现成装备有五套：**剑士**、**斧手**（盾牌和弩）、**弓箭手**、**药水**（力量、速度、治疗）和**下界合金**（图腾和附魔金苹果）。装备只在战斗期间存在：不能丢弃、放进箱子或出售，战斗结束即消失。自己的物品、经验和效果都会归还，即使服务器在战斗中崩溃也一样。每个现成套装都有喷溅型力量 II、迅捷 II 和抗火药水，每种 99 瓶放在一格里，还有 3 组末影珍珠（48 个）。
+
+**制作自己的装备**
+
+1. 按战斗时的样子在自己的物品栏摆好物品：穿上盔甲，副手放盾牌或图腾，剑、药水和食物放到位。
+2. `/ibe editor` → 第 2 页 → 决斗 → “决斗装备”。点击现成装备或新增一套。
+3. 用 **Shift+点击**“将我的物品栏存为装备”。你的物品仍归你。
+4. 设置名称、图标，以及需要时的整场效果。权限可让装备只给特定玩家，例如 `group.vip`。
+5. 挑战朋友：`/duel Steve 装备`。
+
+修改现成装备：先“取出装备”，调整后再保存。
+
+**用鼠标改数量和物品。** 打开套装卡片，点击显示内容的书。窗口按格子显示套装：上面是护甲和副手，下面是快捷栏。
+
+- 点击物品：加 1。右键：减 1。按住 Shift：每次 16。减到 0 就从套装中移除。
+- 一格最多放 99 个，药水也可以。护甲和武器始终一件一格。
+- 点击下方自己背包里的物品：副本会加入套装，你的物品不变。
+
+<p align="center"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" alt="套装内容：点击加一个，右键减一个" width="420"></a><br><sub>套装内容：点击加一个，右键减一个</sub></p>
+
+装备决斗的**服务器奖励**默认关闭。“装备决斗胜利奖励”设置金额，“每天最多奖励次数”为 10，防止两个朋友互相刷钱。
+
+```yaml
+# plugins/IBEconomy/pvp/duel-kits.yml
+kits:
+  sword:
+    name: "{t:dkn-sword}"
+    icon: DIAMOND_SWORD
+    enabled: true
+    permission: ""
+    effects: []                 # "speed:1:600"
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2"]}
+      "offhand": {item: SHIELD}
+      "0": {item: DIAMOND_SWORD, enchants: ["sharpness:3"]}
+      "1": {item: GOLDEN_APPLE, amount: 8}
+      "2": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}   # 99 / slot
+      "3-5": {item: ENDER_PEARL, amount: 16}
+      "6-21": {item: SPLASH_POTION, potion: STRONG_HEALING}
+```
+
 ---
 
 <a id="combat-mode"></a>
-## 66. 战斗模式: `/pvp` (1.6.0)
+## 66. 战斗模式: `/pvpmode` (1.6.0)
 
 玩家被打，双方就进入 15 秒战斗。这段时间不能用命令逃跑，退出游戏的人会死亡并掉落物品。每次新的攻击都重新计时。
 
@@ -7252,15 +7449,16 @@ protect: true           # 旁人伤不到决斗双方；false 为可以，被旁
 | `seconds` | 一场战斗持续多少秒 |
 | `block-commands` · `allowed-commands` | 禁止命令；允许哪些 |
 | `no-flight` · `no-elytra` | 关闭飞行；禁止鞘翅 |
-| `action-bar` · `health-bar` | 快捷栏上方的时间；顶部的对手血量 |
+| `action-bar` · `health-bar` | 快捷栏上方的时间；命中后 `hit-seconds` 秒内显示名字、爱心和伤害：`Steve ❤❤❤❤❤ (-3.5)` |
+| `top-bar` | 顶部也用血条显示对手生命；默认关闭，顶部留给首领 |
 | `quit-is-death` | 战斗中退出就死亡 |
 | `kill-messages` · `messages` | 自己的击杀消息：`%killer%`、`%victim%`、`%weapon%`、`%health%` |
-| `newbie-minutes` | 新手在服务器上游戏的前 30 分钟不会被打；用 `/pvp on` 自己取消保护；0 为关闭 |
-| `cooldowns` | 附魔金苹果间隔 20 秒，金苹果没有间隔 |
-| `toggle.enabled` | 玩家用 `/pvp off` 关闭自己的 PvP。默认关闭，还需要权限 `ibeconomy.pvp.toggle` |
+| `newbie-minutes` | 新手在服务器上游戏的前 30 分钟不会被打；用 `/pvpmode on` 自己取消保护；0 为关闭 |
+| `cooldowns` | 附魔金苹果间隔 20 秒，金苹果没有间隔；与首领战斗时没有间隔 (`at-boss`) |
+| `toggle.enabled` | 玩家用 `/pvpmode off` 关闭自己的 PvP。默认关闭，还需要权限 `ibeconomy.pvp.toggle` |
 | `enchanted-apple-recipe` | 附魔金苹果的合成：一个苹果和 8 个金块。游戏本身没有这个配方，所以一开始是关闭的 |
 
-只输入 `/pvp` 会告诉玩家是否在战斗中、新手保护还剩多久。
+只输入 `/pvpmode` 会告诉玩家是否在战斗中、新手保护还剩多久。
 
 <a id="trap"></a>
 ### 陷阱：黑曜石方块: `/trap` (1.6.0)
@@ -7397,6 +7595,8 @@ protect: true           # 旁人伤不到决斗双方；false 为可以，被旁
 | 神秘商人 | 关闭 | 开启后，不必再按提示寻找，箭头直接指向他 |
 | 快递员 | 开启 | 关闭后，玩家不再看到提示栏，而是在聊天中收到收件人的坐标 |
 
+**从 1.6.2 起，屏幕顶部的活动提示栏默认关闭**，更新后的服务器也一样：多个活动同时进行会遮挡屏幕。玩家可以在聊天、活动全息图、活动村民和 `/mapevents` 中看到活动。想要提示栏？空投和神秘商人：`compass`；比赛：“顶部进度条”（`events/contests.yml` 中的 `boss-bar`）。开启后会一直保持开启。
+
 **在哪里切换：** `/ibe editor` → 下一页 → 空投（通用设置）、神秘商人（设置）或快递员 → **“屏幕上方的指南针”**。点一下开启，再点一下关闭。立即生效，即使箱子已经落下。旁边是提示栏的颜色。
 
 ```yaml
@@ -7480,7 +7680,7 @@ goods:
 <a id="contests"></a>
 ## 69. 事件：比赛: `/contest` (1.6.0)
 
-每一个半小时，地图上所有人比赛 10 分钟。屏幕顶部有时间、自己的分数和第一名。前三名有奖品；正常玩就算参加。
+每一个半小时，地图上所有人比赛 10 分钟。用 `/contest` 查看时间、自己的分数和第一名。前三名有奖品；正常玩就算参加。
 
 | 类型 | 什么得分 |
 |---|---|
@@ -7517,7 +7717,9 @@ prizes:
 
 <p align="center"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" alt="竞技场中的两个 Boss 及其仆从、Boss 全息图和死亡宝箱" width="700"></a><br><sub>竞技场中的两个 Boss 及其仆从、Boss 全息图和死亡宝箱</sub></p>
 
-现成的 Boss 有两个：“凋灵之王”和“沙漠巨人”。它们各有招式，也可以加自己的。Boss 不破坏方块。
+现成首领有五个，从弱到极强。每次出现**随机一个**：不会是该竞技场上次的那个，不同竞技场同时出现不同首领。等级显示在名字和血条颜色中。每个首领都有自己的招式和奖品，你也可以添加自己的首领。首领不会破坏方块。
+
+从 1.6.0 或 1.6.1 更新？新首领会自动加入，原有两个首领获得新的强度和奖池。你自己制作的首领不受影响。
 
 **怎么打开**
 
@@ -7528,39 +7730,56 @@ prizes:
 | 设置 | 说明 |
 |---|---|
 | `arenas` | 在哪些竞技场：`[all]` — 全部，`[pvp-1, pvp-2]` — 这些，留空 — 都不出现 |
+| `tier` · `chance` | 等级和几率：`common`、`rare`、`epic`、`legendary`、`mythic`；几率翻倍则出现翻倍，`0` 只能手动开始 |
 | `mob` · `health` · `damage` · `speed` · `size` | 是什么怪物、多少血量、多痛、走多快、多大. [如何让 Boss 更强或更弱](#boss-strength) |
 | `money` | 给所有人的钱，按伤害分 |
 | `min-damage-percent` | 伤害低于这个百分比的人没有奖励 |
 | `start-on` | `all` — 同时在所有选中的竞技场，`random` — 每次随机一个 |
-| `no-pvp` | Boss 活着时，竞技场里的玩家不能互打，好一起打它 |
+| `no-pvp` | Boss 活着时，竞技场里的玩家不能互打，好一起打它；`false` 则照常可以互打 |
 | `abilities` | 招式：闪电、击退、拉近、点燃、中毒、召唤随从、最后的狂暴；仆从会与 Boss 一起出现 |
 | `ability-seconds` | 每隔多少秒用一次招式 |
 
 全息图 `/ibholo create b1 boss` 显示 Boss 的血量和伤害最高的人，它不在时显示还要等多久。 命令：`/mapevents start boss all`、`/mapevents start boss pvp-1`、`/mapevents stop boss all`。
 
-| 首领 | 生命 | 伤害 | 分钟 | 全体奖金 |
-|---|---|---|---|---|
-| 凋灵之王 | 600 | 9 | 10 | 20000 |
-| 沙漠巨人 | 900 | 12 | 12 | 30000 |
+| 首领 | 等级 | 生命 | 伤害 | 分钟 | 全体奖金 |
+|---|---|---|---|---|---|
+| 腐烂暴徒 | 普通 | 200 | 10 | 8 | 1000 |
+| 蜘蛛女王 | 稀有 | 400 | 15 | 8 | 4000 |
+| 战斧首领 | 史诗 | 1000 | 20 | 10 | 10000 |
+| 沙漠巨人 | 传说 | 1500 | 30 | 12 | 20000 |
+| 凋灵之王 | 神话 | 2000 | 40 | 12 | 40000 |
+
+<p align="center"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" alt="五个首领：各自的等级、生命与伤害" width="800"></a><br><sub>五个首领：各自的等级、生命与伤害</sub></p>
+
+40 点伤害能一击击杀无甲玩家；穿保护 IV 下界合金甲时，一击约损失 4 颗心。技能伤害低于普通攻击，不会从远处一下击杀装备精良的玩家。
+
+1.6.2 新增：`leap` 跳跃砸地，`dash` 冲向玩家，`freeze` 冰冻 3 秒，`blind` 致盲 4 秒，`heal` 自我治疗 5%，`shield` 4 秒护盾（伤害降为五分之一），`fireballs` 火球，`blink` 出现在背后。每项都可在首领卡片中点击开关。
+
+<p align="center"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" alt="首领卡片：一切都用鼠标修改" width="420"></a><br><sub>首领卡片：一切都用鼠标修改</sub></p>
 
 每个按钮与每项设置：[EDITOR](EDITOR.zh.md#boss)。
 
 <a id="boss-cmi-bar"></a>
-### 来自 CMI 的第二条血条
+### 顶部的 CMI 血条：如何关闭
 
-CMI 会为您攻击的每个生物显示自己的血条，所以首领会有两条。我们的血条带有爱心和您的伤害 ⚔，CMI 的血条带有括号里的数字，例如 `(-3.33)`。要隐藏 CMI 的血条，请把首领的生物类型加入它的列表：
+服务器装了 CMI？它会在顶部为你攻击的每个目标显示自己的血条：玩家、怪物和首领。因此首领战中会有两条同名血条：我们的，以及 CMI 的（括号里带数字，如图所示）。在决斗和 PvP 中，我们的插件不在顶部显示任何内容：对手生命显示在快捷栏上方和侧边栏。
+
+<p align="center"><img src="images/gallery/1.6.2-two-bars.png" alt="屏幕顶部的 CMI 血条" width="640"><br><sub>屏幕顶部的 CMI 血条</sub></p>
+
+**如何关闭**
+
+1. 打开 `plugins/CMI/config.yml`。
+2. 按 Ctrl+F 查找 `HpBarEnabled`，它在 `BossBar` 部分。
+3. 把 `true` 改为 `false` 并保存。
+4. 在服务器输入 `/cmi reload`。
 
 ```yaml
 # plugins/CMI/config.yml
 BossBar:
-  HpBarEnabled: true
-  HpBarBlackList:
-  - Ender_dragon
-  - Wither_skeleton   # 凋灵之王
-  - Husk              # 沙之巨人
+  HpBarEnabled: false
 ```
 
-然后执行 `/cmi reload`。这些类型的普通生物也不再显示该血条。做了自己的首领？把它的 `mob` 也加进去。要对所有生物关闭 CMI 血条：`HpBarEnabled: false`。
+CMI 的血条会全部消失，我们的保留。想给普通怪物保留 CMI 血条？保持 `true`，把首领的生物加入 `HpBarBlackList`：`Zombie`、`Spider`、`Vindicator`、`Husk`、`Wither_skeleton`。但决斗中 CMI 的血条会保留：该列表只对怪物有效。
 
 <a id="boss-prizes"></a>
 ### 首领奖励：公共奖池和前三名奖品
@@ -7570,13 +7789,13 @@ BossBar:
 | 奖励 | 谁能得到 | 在哪里修改 |
 |---|---|---|
 | **公共奖池** | 所有造成至少 1% 伤害的玩家（`min-damage-percent`），按伤害分配 | 首领卡片 → “全体奖金（按伤害）” |
-| **名次奖品** | 伤害前三名，在分成之外另外发放 | **首领** → **前三名奖励** |
+| **名次奖品** | 伤害前三名，在分成之外另外发放 | 首领卡片 → **前三名奖励** |
 
 **例子。** 奖池 30 000。您造成了一半伤害并获得第一名：从奖池得到 15 000，另外还有第一名的奖品。
 
 **如何设置名次奖品**
 
-1. `/ibe editor` → **下一页** → **首领** → **前三名奖励**。
+1. `/ibe editor` → **下一页** → **首领** → 首领卡片 → **前三名奖励**。
 2. 点击第一、第二或第三名。
 3. 填写需要的内容，其余可以留空：
 
@@ -7590,13 +7809,16 @@ BossBar:
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
-prizes:
-  1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "3 天 VIP"}
-  2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
-  3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+list:
+  wither-king:
+    prizes:
+      1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "3 天 VIP"}
+      2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
+      3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
 ```
 
-- 所有首领共用这些奖品。
+- 每个首领都有自己的奖品，现成的和自制的都一样。留空的名次不发奖品；奖池的钱照常发放。
+- 从旧版本更新？原来的公共奖品已移入每个没有单独奖品的首领卡片，不会丢失。
 - 获胜者下线或去了别的地图？金钱立即到账，物品和命令会等他回到竞技场所在地图。背包满了，物品会进入 `/ibmail`。
 - [比赛](#contests)的奖品设置方法相同：**比赛** → **前三名奖励**。
 - 命令可以使用哪些词以及现成例子：[见这里](#command-words)。
@@ -7617,7 +7839,7 @@ prizes:
 | 按钮 | 作用 |
 |---|---|
 | **生命值** | 需要打多久；最高 1,000,000 |
-| **每击伤害** | 他打人有多重。技能造成的伤害约为它的一半。生命低于 30% 时，伤害提高到 1.4 倍 |
+| **每击伤害** | 他打人有多重。技能造成的伤害约为它的一半。生命低于 30% 时，伤害提高到 1.25 倍 |
 | **速度，僵尸为 0.23** | 跑得多快；超过 0.35 就很难逃脱 |
 | **体型，1 为正常** | 体型大小；头顶的名字会自动升高 |
 | **技能** | 会什么技能：闪电、击退、拉近、点燃、中毒、召唤仆从、最后的狂暴。点击选择需要的 |
@@ -7636,7 +7858,7 @@ prizes:
 
 无论有多少玩家攻击，游戏对同一个生物每秒大约只计算两次攻击。用好剑连续攻击，900 生命值约需半分钟，6000 约需 4–5 分钟。实际会更久：玩家会跑开、治疗，还要对付仆从。
 
-**自己的 Boss：** 在 Boss 列表中点击 **添加**，选择生物、名称、生命值和伤害。如果只想让他出现，请在其他 Boss 中关闭 **启用**。
+**自己的 Boss：** 在 Boss 列表中点击 **添加**，选择生物、名称、生命值和伤害。如果只想让他出现，请在其他 Boss 中关闭 **启用**。添加时可用任意语言输入名称：它就是首领的名字，文件中的内部名由插件自动生成。名字颜色有单独的按钮。
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
@@ -7777,11 +7999,15 @@ backups:
 | `/arena [id]` | 竞技场窗口；`/arena pvp-1` 直接进这个 | `ibeconomy.arena` |
 | `/arena leave` | 离开竞技场 | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` | 竞技场战士排行榜 | `ibeconomy.arena` |
-| `/duel [player] [stake]` | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/pvp [id]`（1.6.2） | 与 `/arena` 相同：竞技场窗口；`/pvp pvp-1` 直接进这个，`/pvp leave` 离开 | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` | 决斗：窗口或直接挑战 | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | 使用服务器装备决斗：自己的物品先保管再归还 | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | 用自己的物品进行金钱对决，双方保留物品 | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | 全部押上：赌注和败者的全部物品 | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` | 接受挑战，拒绝 | `ibeconomy.duel` |
 | `/duel test [arena]` | 管理员单人试用决斗场：出生点和侧边栏，无赌注；退出：`/arena leave` | `ibeconomy.admin` |
-| `/pvp` | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` | 是否在战斗中，新手保护 | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` | 关闭和打开自己的 PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` | 地图事件：现在有什么，下一个什么时候 | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | 开始或停止事件 | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` | 传送到该地点附近约 10 格处 | `ibeconomy.mapevents.admin` |
@@ -7801,8 +8027,8 @@ backups:
 | `ibeconomy.arena` | 所有人 | 竞技场：进入、离开、排行榜 |
 | `ibeconomy.arena.bypass` | 没有人 | 不走入口进入封闭的竞技场 |
 | `ibeconomy.duel` | 所有人 | 押注决斗 |
-| `ibeconomy.pvp` | 所有人 | `/pvp`：战斗和新手保护 |
-| `ibeconomy.pvp.toggle` | 没有人 | `/pvp on` 和 `/pvp off`，还需要 `toggle.enabled` |
+| `ibeconomy.pvp` | 所有人 | `/pvpmode`：战斗和新手保护 |
+| `ibeconomy.pvp.toggle` | 没有人 | `/pvpmode on` 和 `/pvpmode off`，还需要 `toggle.enabled` |
 | `ibeconomy.combat.bypass` | 管理员 | 战斗中也能用命令 |
 | `ibeconomy.mapevents` | 所有人 | 事件窗口 |
 | `ibeconomy.mapevents.admin` | 管理员 | `/mapevents start`、`stop` 和 `tp`，聊天中的传送按钮 |
@@ -7827,10 +8053,12 @@ backups:
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | 决斗击杀：`day`、`week`、`wipe`、`all`；决斗榜名次 |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | 玩家是否在战斗中（`true`/`false`）、还剩几秒、和谁 |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | 玩家是否在决斗、对手、对手血量、赌注、时间 |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | 决斗方式和装备 |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | 赢和输的决斗次数 |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | 现在有什么、下一个多久后；`trader`、`contest`、`boss`、`deathchest` 也一样 |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | 比赛：分数、名次、前三名 |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | Boss：名字、血量、满血、您的伤害 |
+| `%ibeco_boss_tier%` (1.6.2) | 首领等级 |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | 伤害最高的人 |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | 快递：离收件人多少米、时间、今天还剩几个包裹 |
 

@@ -20,6 +20,24 @@ final class DisplayUtil {
     private DisplayUtil() {
     }
 
+    /**
+     * Невидимая область поверх блока: клик попадает в неё, а не в блок. Иначе клик пустой рукой по бочке может забрать мод, который поворачивает блоки.
+     * An invisible area over a block: a click hits it, not the block. Otherwise a mod that rotates blocks may take an empty-hand click on a barrel.
+     */
+    static org.bukkit.entity.Interaction clickBox(org.bukkit.Location corner, org.bukkit.NamespacedKey key, String tag) {
+        try {
+            return corner.getWorld().spawn(new org.bukkit.Location(corner.getWorld(), corner.getBlockX() + 0.5, corner.getBlockY() - 0.01, corner.getBlockZ() + 0.5), org.bukkit.entity.Interaction.class, spawned -> {
+                spawned.setPersistent(false);
+                spawned.setInteractionWidth(1.02f);
+                spawned.setInteractionHeight(1.02f);
+                spawned.setResponsive(true);
+                spawned.getPersistentDataContainer().set(key, org.bukkit.persistence.PersistentDataType.STRING, tag);
+            });
+        } catch (RuntimeException | LinkageError exception) {
+            return null; // область не создалась — клик идёт по блоку, как раньше / no area — the click goes to the block as before
+        }
+    }
+
     private static boolean init() {
         if (ready) {
             return vector != null;

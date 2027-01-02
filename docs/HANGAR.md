@@ -22,6 +22,7 @@ Every feature has its own `enabled: true/false` in `config.yml`. Click a feature
 
 | Chapter | What is inside |
 |---|---|
+| **[New in 1.6.2: three kinds of duels and five bosses](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#duel-modes)** | [Three duels](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#duel-modes) · [Duel kits](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#duel-kits) · [Bosses](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#boss) · [Two health bars](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#boss-cmi-bar) |
 | **[New in 1.6.1: settings in their own files](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#settings-files)** | [What is where](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#settings-files) · [Every section and its file](https://github.com/mdreval/IBEconomy/blob/main/docs/CONFIG.md#config-files) |
 | **[New in 1.6.0: where to start](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#v160)** | [Mark the maps first](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#work-maps) · [PvP arenas](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#pvp-arena) · [Duels for a stake](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#duels) · [Combat mode](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#combat-mode) · [Events: airdrop](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#airdrop) · [Events: secret trader](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#secret-trader) · [Events: contests](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#contests) · [Events: boss](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#boss) · [Courier](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#courier) · [Full backup](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#full-backup) · [Editor, page 2](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#editor-page-2) · [1.6.0: commands, permissions, placeholders, holograms and villagers](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#v160-lists) |
 | **[New in 1.5.8: moving items between Anarchies](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#item-transfer)** | [Moving items between Anarchies](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#item-transfer) · [An example: 4 Anarchies from start to finish](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#item-transfer-example) · [The plugin's golden axe: how to get it](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#golden-axe) · [Menu buttons that name themselves](https://github.com/mdreval/IBEconomy/blob/main/docs/GUIDE.md#menu-buttons) |
@@ -144,7 +145,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/bank [deposit\|withdraw <amount\|all>\|upgrade\|info]` | | Bank; without arguments opens the menu | `ibeconomy.bank` |
 | `/exchange <from> <to> <amount> [map]` | `convert` | Exchange currencies | `ibeconomy.exchange` |
 | `/payrequest <player> <amount> [currency]` | `requestmoney` | Ask a player to pay (clickable Pay / Decline) | `ibeconomy.payrequest` |
-| `/history [currency] [page] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
+| `/history [currency] [page] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Own operation history in a menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Shared accounts: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Command of an extra currency (set in its file) | `ibeconomy.balance` |
 | `/withdraw <amount> [currency] <player>` | | Personal banknote: only that player can cash it | `ibeconomy.banknote.personal` |
@@ -220,26 +221,30 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/clan kit\|rules\|mute\|unmute` | | clan kit, rules, mute | `ibeconomy.clan` |
 | `/ibtool give <player> <tool>` | | give a 3×3 tool | `ibeconomy.bigtools.admin` |
 | `/ibmine create <name> starter\|rich\|nether\|gems\|forest` · `/ibmine trees <name>` | | a ready mine or a sawmill; find the trees again | `ibeconomy.mine.admin` |
-| `/path [map]` (1.5.7) | `newbie` | The newbie path: steps and rewards | `ibeconomy.path` |
-| `/moveitems [map]` (1.5.8) | `itemmove` | Moving items between Anarchies | `ibeconomy.moveitems` |
-| `/arena [id]` (1.6.0) | | the window of arenas; `/arena pvp-1` — straight into this one | `ibeconomy.arena` |
-| `/arena leave` (1.6.0) | | leave the arena | `ibeconomy.arena` |
-| `/arena top [day\|week\|wipe\|all]` (1.6.0) | | the top of arena fighters | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | duels: the window or a challenge at once | `ibeconomy.duel` |
-| `/duel accept` · `/duel deny` (1.6.0) | | accept a challenge, refuse it | `ibeconomy.duel` |
-| `/duel test [arena]` (1.6.0) | | an admin tries the duel arena alone: the points and the sidebar, no stakes; `/arena leave` — out | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | whether you are in a fight, the newbie protection | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | turn PvP off and on for yourself | `ibeconomy.pvp.toggle` |
-| `/mapevents` (1.6.0) | | events of the map: what is on and when the next one is | `ibeconomy.mapevents` |
-| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | start or stop an event | `ibeconomy.mapevents.admin` |
-| `/contest` (1.6.0) | | the current contest and your score | `ibeconomy.contest` |
-| `/courier` (1.6.0) | | take a parcel | `ibeconomy.courier` |
-| `/battleitems` (1.6.0) | | the list of battle items and their recipes | `ibeconomy.battleitems` |
-| `/battleitems give <player> <item> [amount]` (1.6.0) | | give a battle item to a player | `ibeconomy.battleitems.admin` |
-| `/trap` (1.6.0) | | the recipe and how to use the trap | `ibeconomy.trap` |
-| `/trap give <player> [amount]` (1.6.0) | | give the trap to a player | `ibeconomy.trap.admin` |
-| `/ibe restore full-….zip` · `/ibe restore cancel` (1.6.0) | | bring a full copy back; cancel it | `ibeconomy.admin` |
-| `/ibe restore mysql [name]` (1.6.0) | | bring the files back from the copy in MySQL; without a name — the list | `ibeconomy.admin` |
+| `/path [map]` | `newbie` | The newbie path: steps and rewards | `ibeconomy.path` |
+| `/moveitems [map]` | `itemmove` | Moving items between Anarchies | `ibeconomy.moveitems` |
+| `/arena [id]` | | the window of arenas; `/arena pvp-1` — straight into this one | `ibeconomy.arena` |
+| `/arena leave` | | leave the arena | `ibeconomy.arena` |
+| `/arena top [day\|week\|wipe\|all]` | | the top of arena fighters | `ibeconomy.arena` |
+| `/pvp [id]` (1.6.2) | | the same as `/arena`: the window of arenas; `/pvp pvp-1` — straight into this one, `/pvp leave` — out | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` | | duels: the window or a challenge at once | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | a duel with the server's kit: own things are put away and come back | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | a duel for money with own things, both keep the inventory | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | a duel for everything: the stake and the loser's whole inventory | `ibeconomy.duel` |
+| `/duel accept` · `/duel deny` | | accept a challenge, refuse it | `ibeconomy.duel` |
+| `/duel test [arena]` | | an admin tries the duel arena alone: the points and the sidebar, no stakes; `/arena leave` — out | `ibeconomy.admin` |
+| `/pvpmode` | | whether you are in a fight, the newbie protection | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` | | turn PvP off and on for yourself | `ibeconomy.pvp.toggle` |
+| `/mapevents` | | events of the map: what is on and when the next one is | `ibeconomy.mapevents` |
+| `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | | start or stop an event | `ibeconomy.mapevents.admin` |
+| `/contest` | | the current contest and your score | `ibeconomy.contest` |
+| `/courier` | | take a parcel | `ibeconomy.courier` |
+| `/battleitems` | | the list of battle items and their recipes | `ibeconomy.battleitems` |
+| `/battleitems give <player> <item> [amount]` | | give a battle item to a player | `ibeconomy.battleitems.admin` |
+| `/trap` | | the recipe and how to use the trap | `ibeconomy.trap` |
+| `/trap give <player> [amount]` | | give the trap to a player | `ibeconomy.trap.admin` |
+| `/ibe restore full-….zip` · `/ibe restore cancel` | | bring a full copy back; cancel it | `ibeconomy.admin` |
+| `/ibe restore mysql [name]` | | bring the files back from the copy in MySQL; without a name — the list | `ibeconomy.admin` |
 | `/quests` | `tasks` | Daily and weekly quests | `ibeconomy.quests` |
 | `/pass` | `battlepass` | Season pass | `ibeconomy.pass` |
 | `/events` | `ecoevents` | Economy events: running, schedule, bonuses | `ibeconomy.events` |
@@ -254,7 +259,9 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 |---|---|
 | `/eco give\|take\|set <player> <amount> [currency] [map]` | Change a balance. Add `order:<id>` for donation stores: the same order is never delivered twice |
 | `/eco reset <player> [currency] [map]` | Reset a player to the starting balance |
-| `/eco history <player> [page] [currency]` | Operation history |
+| `/eco history <player> [pay\|bank\|shop\|earn\|game\|admin] [page] [currency]` | Operation history |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | The latest operations of **every player**: for a time, of one kind (`pay` `bank` `shop` `earn` `game` `admin` `other`), from a sum. A click opens the player's history |
+| `/eco audit top [24h] [currency]` (1.6.2) | Who has received the most money from the server |
 | `/rubies give\|take\|set <player> <amount>` | The same for an extra currency |
 | `/ibeconomy reload` | Reload config, currencies and texts |
 | `/ibeconomy info` · `currencies` · `groups` | Status, currency list, map list |
@@ -266,7 +273,8 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Start or stop a contract, a live auction; reset achievements |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Check the settings; the economy report; import shops |
 | `/ibeconomy hide\|unhide <player>` | Hide a player from the top |
-| `/ibeconomy menu` | Admin menu: players → balances, click to give or take; ← Back returns to the player list; the map button picks where dollars go (never the hub) |
+| `/ibeconomy players` | Admin menu: players → balances, click to give or take; ← Back returns to the player list; the map button picks where dollars go (never the hub) |
+| `/ibeconomy menu` (1.6.2) | Open the menu of the map you are on, the same as `/ibm` |
 | `/ibeconomy update` | Check for a new version right now |
 | `/ibeconomy welcome [player]` | Show the join greeting |
 | `/ibeconomy backup` · `backups` · `restore <file>` | Backups |
@@ -291,14 +299,14 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `/ibcase create <id> <template> [map]` · `delete` · `list` · `templates` · `givekey <player> <template> [n] [virtual\|item]` · `takekey` · `givetotem` · `additem` · `open` · `addprize` · `template create\|set\|map\|removeitem\|delete\|info` | Cases: place on a block, give keys and totems, add prizes |
 | `/slots create <id>` · `delete <id>` · `list` | Slot machines: the block you look at becomes a machine |
 | `ibtopup <player> <amount> [payment-id]` | Donation top-up from the console or a website; the same payment id is never delivered twice |
-| `/ibeconomy reset ...` (1.2.0) | Before the wipe: a backup of all balances and the map's top saved as a season |
+| `/ibeconomy reset ...` | Before the wipe: a backup of all balances and the map's top saved as a season |
 | `/realty add <region> sale <price> [currency] [world]` · `add <region> rent <price> <days> ...` · `remove\|free <region>` · `cleanup [180] [map] [confirm]` | Put WorldGuard regions on the market, take them off, evict |
 | `/ibmine wand\|pos1\|pos2\|create <name> [ore...\|copy]\|copy\|set\|unset\|interval\|percent\|reset\|info\|list\|delete` | Refilling mines |
 | `/goal create <id> <amount> [name]` · `addcmd <id> <command>` · `clearcmd` · `delete` · `reset <goal>` | Start a server goal from the game (game/goals.yml), add commands, delete, start again |
 | `/ah admin list [player]` · `/ah admin remove <id>` · `/ah admin clear <player>` | Auction lots: list · remove one · remove all of a player |
 | `/pass addxp <player> <xp>` | Give season pass XP |
-| `/ibe search <word>` · `/ibe find` (1.5.7) | Search the settings |
-| `/path start\|stop [player]` (1.5.7) | Start the path anew or take it away |
+| `/ibe search <word>` · `/ibe find` | Search the settings |
+| `/path start\|stop [player]` | Start the path anew or take it away |
 | `/ibe setup` · `/ibe editor` · `/ibe language <auto\|ru\|en…>` | Setup wizard · editor |
 | `/sellchest give <player> [n]` · `/sellwand give <player> [uses]` | Give a seller chest · a wand (0 uses — unlimited) |
 | `/vote test <player>` | Test vote |
@@ -330,6 +338,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` and admin subcommands of currency commands |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` and everything above |
 | `ibeconomy.protection.alerts` | op | Receive protection alerts |
 | `ibeconomy.protection.bypass` | nobody | Never frozen automatically |
@@ -370,12 +379,12 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.topup` | nobody | `ibtopup` from a player (only with `donations.console-only: false`); the console never needs it |
 | `ibeconomy.halloffame` · `mapmoney` · `realty` · `realty.tp` · `earn` · `goal` · `referral` · `insurance` · `lend` · `promo` | everyone | 1.2.0 player commands and earnings |
 | `ibeconomy.realty.admin` · `mine.admin` · `goal.admin` | op | `/realty add\|remove\|free\|cleanup`, `/ibmine`, `/goal reset` |
-| `ibeconomy.toprewards` | everyone | `/toprewards` (1.2.1) |
+| `ibeconomy.toprewards` | everyone | `/toprewards` |
 | `ibeconomy.clan` | everyone | `/clan`, `/cc` — clans and clan chat |
 | `ibeconomy.clan.admin` | OP | `/clanadmin` — manage any clan, read clan chats |
 | `ibeconomy.dmarket` | everyone | `/dmarket` — donation market |
 | `ibeconomy.playertops` | everyone | `/topkills`, `/toponline` — top kills and top playtime |
-| `ibeconomy.toprewards.admin` | op | `/toprewards payout` (1.2.1) |
+| `ibeconomy.toprewards.admin` | op | `/toprewards payout` |
 | `ibeconomy.privat` · `privat.home` | everyone | privates, `/phome` |
 | `ibeconomy.privat.admin` | op | give, delete, open and break any private |
 | `ibeconomy.privat.unlimited` · `privat.limit.<n>` | nobody | more privates: `privat.limit.5` — 5 per map |
@@ -400,8 +409,8 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.arena` | everyone | arenas: enter, leave, the top |
 | `ibeconomy.arena.bypass` | nobody | walk into a closed arena without the entrance |
 | `ibeconomy.duel` | everyone | duels for a stake |
-| `ibeconomy.pvp` | everyone | `/pvp`: the fight and the newbie protection |
-| `ibeconomy.pvp.toggle` | nobody | `/pvp on` and `/pvp off`, `toggle.enabled` is needed too |
+| `ibeconomy.pvp` | everyone | `/pvpmode`: the fight and the newbie protection |
+| `ibeconomy.pvp.toggle` | nobody | `/pvpmode on` and `/pvpmode off`, `toggle.enabled` is needed too |
 | `ibeconomy.combat.bypass` | admins | commands work during a fight |
 | `ibeconomy.mapevents` | everyone | the window of events |
 | `ibeconomy.mapevents.admin` | admins | `/mapevents start`, `stop` and `tp`, the "Teleport" button in the chat |
@@ -411,7 +420,7 @@ If another economy plugin is installed (CMI, EssentialsX, EasyEco...), read [Com
 | `ibeconomy.battleitems.admin` | admins | give battle items |
 | `ibeconomy.trap` | everyone | craft, see and use the trap |
 | `ibeconomy.trap.admin` | admins | give the trap |
-| `ibeconomy.quickedit` | op | Shift+right click on a hologram, villager, statue or case opens its editor card (1.5.6) |
+| `ibeconomy.quickedit` | op | Shift+right click on a hologram, villager, statue or case opens its editor card |
 | `ibeconomy.announce.color` | op | colours in announcements |
 | `ibeconomy.announce.bypass` | op | announcements without waiting |
 | `ibeconomy.quests` | everyone | `/quests` |
@@ -519,25 +528,27 @@ Regular players cannot change other players' balances: every command that does n
 | `%ibeco_zone_income%` · `%ibeco_zone_today%` · `%ibeco_zone_bonus%` | income of this visit, of today, trees or blocks to the bonus (2/12) |
 | `%ibeco_zone_reset%` · `%ibeco_zone_left%` | the mine: when it refills, how many % are left |
 | `%ibeco_zone_forest_level%` · `%ibeco_zone_mine_level%` | the player's levels, work anywhere |
-| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` (1.5.6) | progress to the next level, trees cut and money earned; for a mine — `zone_mine_…`, blocks dug. Anywhere |
-| `%ibeco_path%` · `%ibeco_path_step%` (1.5.7) | Newbie path |
-| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` (1.5.8) | how many moves are left today, `∞` — no limit; the common price |
-| `%ibeco_arena%` · `%ibeco_arena_name%` (1.6.0) | the id of the arena the player is in, or empty; its name |
-| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` (1.6.0) | fighters in his arena; in the arena with this id, works from anywhere |
-| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` (1.6.0) | for this visit: kills, deaths, the streak, the money earned |
-| `%ibeco_arena_combat%` (1.6.0) | the line "in a fight" or "you can leave" |
-| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` (1.6.0) | the place in the top of the week, kills in all, the leader and his kills |
-| `%ibeco_arenakills_week%` (1.6.0) | own kills in arenas: `day`, `week`, `wipe`, `all` |
-| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` (1.6.0) | a place in the arena top |
-| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | kills in duels: `day`, `week`, `wipe`, `all`; the place in the duel top |
-| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | whether the player is in a fight (`true`/`false`), how many seconds, with whom |
-| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | whether the player is in a duel, the rival, his health, the stake, the time |
-| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | duels won and lost |
-| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | what is on now and when the next one is; the same with `trader`, `contest`, `boss`, `deathchest` |
-| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | the contest: points, the place, the first three |
-| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | the boss: its name, health, full health, your damage |
-| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | the best by damage |
-| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | the courier: metres to the receiver, the time, parcels left today |
+| `%ibeco_zone_forest_percent%` · `_count%` · `_total%` | progress to the next level, trees cut and money earned; for a mine — `zone_mine_…`, blocks dug. Anywhere |
+| `%ibeco_path%` · `%ibeco_path_step%` | Newbie path |
+| `%ibeco_moveitems_left%` · `%ibeco_moveitems_price%` | how many moves are left today, `∞` — no limit; the common price |
+| `%ibeco_arena%` · `%ibeco_arena_name%` | the id of the arena the player is in, or empty; its name |
+| `%ibeco_arena_fighters%` · `%ibeco_arena_fighters_<id>%` | fighters in his arena; in the arena with this id, works from anywhere |
+| `%ibeco_arena_kills%` · `%ibeco_arena_deaths%` · `%ibeco_arena_streak%` · `%ibeco_arena_earned%` | for this visit: kills, deaths, the streak, the money earned |
+| `%ibeco_arena_combat%` | the line "in a fight" or "you can leave" |
+| `%ibeco_arena_place%` · `%ibeco_arena_total%` · `%ibeco_arena_leader%` · `%ibeco_arena_leader_kills%` | the place in the top of the week, kills in all, the leader and his kills |
+| `%ibeco_arenakills_week%` | own kills in arenas: `day`, `week`, `wipe`, `all` |
+| `%ibeco_toparena_week_1_name%` · `%ibeco_toparena_week_1_value%` | a place in the arena top |
+| `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | kills in duels: `day`, `week`, `wipe`, `all`; the place in the duel top |
+| `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | whether the player is in a fight (`true`/`false`), how many seconds, with whom |
+| `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | whether the player is in a duel, the rival, his health, the stake, the time |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | the way of the duel and the kit |
+| `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | duels won and lost |
+| `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | what is on now and when the next one is; the same with `trader`, `contest`, `boss`, `deathchest` |
+| `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | the contest: points, the place, the first three |
+| `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | the boss: its name, health, full health, your damage |
+| `%ibeco_boss_tier%` (1.6.2) | the tier of the boss |
+| `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | the best by damage |
+| `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | the courier: metres to the receiver, the time, parcels left today |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | sold today, the limit, is auto-sell on |
 | `%ibeco_buyer_level_<category>%` | the level of a category: ores, wood, farm, mobs, fish, blocks, other |
 | `%ibeco_storage_pages%` · `%ibeco_storage_max%` | the player's pages on this map; the most possible |
@@ -551,7 +562,7 @@ Money placeholders also accept `_formatted` and `_short` at the end.
 
 ## License
 
-Copyright © 2026 Igrobar. All rights reserved. IB Economy is free to use, and its source code is public: read it, check it, learn from it. It may not be changed and published as your own plugin. Full text: [LICENSE](https://github.com/mdreval/IBEconomy/blob/main/LICENSE).
+Copyright © 2026–2027 Igrobar. All rights reserved. IB Economy is free to use, and its source code is public: read it, check it, learn from it. It may not be changed and published as your own plugin. Full text: [LICENSE](https://github.com/mdreval/IBEconomy/blob/main/LICENSE).
 
 - **Allowed:** download the plugin from GitHub, SpigotMC or Hangar and run it on any number of servers, including paid ones; change its config, language and currency files; write and sell your own plugins that use its [API](https://github.com/mdreval/IBEconomy/blob/main/docs/API.md), Vault or PlaceholderAPI; fork the repository on GitHub to offer changes through a pull request.
 - **Not allowed without the author's written permission:** publishing the plugin, its code or changed builds anywhere else, passing it off as your own, selling it or putting it into paid packs, removing the author's name.

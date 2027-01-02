@@ -763,7 +763,7 @@ public final class Arenas extends Feature implements Listener {
 
     private String line(Player player, Session session, String raw) {
         String text = raw;
-        for (String key : List.of("arena", "fighters", "kills", "deaths", "streak", "earned", "combat", "place", "leader", "leader_kills", "total", "enemy", "enemy_health", "stake", "time")) {
+        for (String key : List.of("arena", "fighters", "kills", "deaths", "streak", "earned", "combat", "place", "leader", "leader_kills", "total", "enemy", "enemy_health", "enemy_hearts", "ping", "enemy_ping", "stake", "time")) {
             if (text.contains("%" + key + "%")) {
                 text = text.replace("%" + key + "%", this.value(player, session, key));
             }
@@ -819,6 +819,7 @@ public final class Arenas extends Feature implements Listener {
         }
         this.ruled = true;
         this.itemRule();
+        this.pingLines();
         File file = this.plugin.file(FILE);
         try {
             String text = file.isFile() ? DataFile.read(file) : "";
@@ -831,6 +832,28 @@ public final class Arenas extends Feature implements Listener {
             org.bukkit.configuration.file.YamlConfiguration yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.StringReader(next));
             this.config = yaml;
         } catch (java.io.IOException exception) {
+            this.plugin.getLogger().warning("arenas.yml: " + exception.getMessage());
+        }
+    }
+
+    private static final List<String> OLD_LINES = List.of("&7{t:ar-b-enemy}: &f%enemy%", "&7{t:ar-b-health}: &c%enemy_health% ❤", "", "&7{t:ar-b-stake}: &6%stake%", "&7{t:ar-b-time}: &e%time%", "", "&e%site%");
+
+    /** 1.6.2: табло дуэли с пингом; строки, которые админ менял, не трогаются. / The duel's sidebar with the ping; lines changed by the admin stay. */
+    private void pingLines() {
+        if (!this.config.getStringList("board.duel-lines").equals(OLD_LINES)) {
+            return;
+        }
+        List<String> next = List.of("&7{t:ar-b-enemy}:", "&f%enemy% &c%enemy_hearts%", "", "&7{t:ar-b-ping}:", "&7{t:ar-b-ping-you}: &a%ping% ms", "&7{t:ar-b-ping-enemy}: &a%enemy_ping% ms", "", "&7{t:ar-b-stake}: &6%stake%", "&7{t:ar-b-ends}: &e%time%", "", "&e%site%");
+        File file = this.plugin.file(FILE);
+        try {
+            String text = file.isFile() ? YamlCards.set(DataFile.read(file), next, List.of("board", "duel-lines")) : null;
+            if (text != null) {
+                org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+                yaml.loadFromString(text);
+                DataFile.save(this.plugin, file, text);
+                this.config = yaml;
+            }
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
             this.plugin.getLogger().warning("arenas.yml: " + exception.getMessage());
         }
     }
@@ -1041,8 +1064,8 @@ public final class Arenas extends Feature implements Listener {
 
     private boolean forbid(Player player, String rule, Cancellable event) {
         Session session = this.sessions.get(player.getUniqueId());
-        if (session == null || session.arena.allows(rule)) {
-            return false;
+        if (session == null || session.arena.allows(rule) || this.plugin.extras().duels().kitted(player.getUniqueId()) && !rule.equals("fly")) {
+            return false; // кит сервера админ собрал сам: в нём можно всё / the admin made the server kit himself: all of it is allowed
         }
         event.setCancelled(true);
         this.plugin.extras().combat().hint(player, "ar-forbidden", "%what%", this.plugin.lang().get(player, "cd-allow-" + rule));
@@ -1081,7 +1104,7 @@ public final class Arenas extends Feature implements Listener {
         if (rule != null && !type.isEdible()) {
             this.forbid(player, rule, event);
         }
-        if (session.arena.cfg.getStringList("forbidden").stream().anyMatch(mask -> type.name().matches(mask.toUpperCase(Locale.ROOT).replace("*", ".*")))) {
+        if (!this.plugin.extras().duels().kitted(player.getUniqueId()) && session.arena.cfg.getStringList("forbidden").stream().anyMatch(mask -> type.name().matches(mask.toUpperCase(Locale.ROOT).replace("*", ".*")))) {
             event.setCancelled(true);
             this.plugin.extras().combat().hint(player, "ar-forbidden", "%what%", Auction.itemName(event.getItem()));
         }
@@ -1201,9 +1224,17 @@ public final class Arenas extends Feature implements Listener {
             this.killers.remove(uuid);
         }, 5L);
         UUID by = this.plugin.extras().combat().killer(victim);
-        boolean levels = session.arena.cfg.getBoolean("keep-levels", true);
-        // вещи достаются тому, кто убил; от босса, мобов и падения они остаются / the killer gets the items; a boss, mobs and falls don't take them
-        if (session.arena.cfg.getBoolean("keep-items", false) || by == null) {
+        // дуэль решает сама: на китах и на деньги вещи остаются, на всё — выпадают / a duel decides itself: with kits and for money items stay, for all — drop
+        String duel = this.plugin.extras().duels().mode(uuid);
+        boolean kit = this.plugin.extras().duels().kitted(uuid);
+        this.plugin.extras().duels().kits().giveBack(victim);
+        boolean levels = kit || "money".equals(duel) || session.arena.cfg.getBoolean("keep-levels", true);
+        boolean stay = duel == null ? session.arena.cfg.getBoolean("keep-items", false) : !duel.equals("all");
+        if (stay && duel != null) {
+            this.must.add(uuid);
+        }
+        // вещи выпадают при любой смерти: от игрока, босса, мобов, падения / items drop on any death: from a player, a boss, mobs, a fall
+        if (stay) {
             event.setKeepInventory(true);
             event.getDrops().clear();
             this.kept.put(uuid, new Kept(copy(victim.getInventory().getContents()), levels ? victim.getLevel() : 0, levels ? victim.getExp() : 0));
@@ -1233,6 +1264,8 @@ public final class Arenas extends Feature implements Listener {
     }
 
     private final Map<UUID, Kept> kept = new ConcurrentHashMap<>();
+    /** Дуэль, где вещи остаются: другому плагину их не отдаём. / A duel where items stay: no other plugin gets them. */
+    private final java.util.Set<UUID> must = ConcurrentHashMap.newKeySet();
 
     private static ItemStack[] copy(ItemStack[] items) {
         ItemStack[] out = new ItemStack[items.length];
@@ -1246,6 +1279,11 @@ public final class Arenas extends Feature implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeathDone(PlayerDeathEvent event) {
         UUID uuid = event.getEntity().getUniqueId();
+        if (this.must.remove(uuid)) {
+            event.setKeepInventory(true);
+            event.getDrops().clear();
+            return;
+        }
         if (this.kept.containsKey(uuid) && !event.getKeepInventory()) {
             if (event.getDrops().isEmpty()) {
                 event.setKeepInventory(true);
@@ -1406,7 +1444,9 @@ public final class Arenas extends Feature implements Listener {
         boolean duel = this.plugin.extras().duels().busy(uuid) && !this.plugin.extras().duels().testing(uuid);
         String back = Spot.write(session.back);
         if (escape || duel && this.plugin.isEnabled() && !this.plugin.extras().combat().wasKicked(uuid)) {
-            if (!session.arena.cfg.getBoolean("keep-items", false)) {
+            String mode = this.plugin.extras().duels().mode(uuid);
+            this.plugin.extras().duels().kits().giveBack(player); // кит — серверу, своё — с собой / the kit goes to the server, own things stay with him
+            if (mode == null ? !session.arena.cfg.getBoolean("keep-items", false) : mode.equals("all")) {
                 Location at = player.getLocation();
                 for (ItemStack item : player.getInventory().getContents()) {
                     if (item != null && item.getType() != Material.AIR) {
@@ -1454,7 +1494,7 @@ public final class Arenas extends Feature implements Listener {
     }
 
     private static String stamp(Arena arena) {
-        return arena.world + "|" + arena.circle + "|" + arena.x + "|" + arena.z + "|" + arena.x2 + "|" + arena.z2 + "|" + arena.radius + "|" + arena.minY + "|" + arena.maxY + "|" + arena.cfg.getInt("priority", 15) + "|" + arena.allows("pearl") + (arena.dome > 0 ? "|" + arena.dome : "");
+        return arena.world + "|" + arena.circle + "|" + arena.x + "|" + arena.z + "|" + arena.x2 + "|" + arena.z2 + "|" + arena.radius + "|" + arena.minY + "|" + arena.maxY + "|" + arena.cfg.getInt("priority", 15) + "|" + (arena.duel || arena.allows("pearl")) + (arena.dome > 0 ? "|" + arena.dome : "");
     }
 
     /** Регионы под арены: нет — создать, арена изменилась — переделать, арены нет — убрать. / Regions for arenas: none — create, changed — remake, gone — remove. */
@@ -1521,7 +1561,7 @@ public final class Arenas extends Feature implements Listener {
         flags.put("creeper-explosion", "deny");
         flags.put("invincible", "deny");
         flags.put("use", "allow");
-        flags.put("enderpearl", arena.allows("pearl") ? "allow" : "deny");
+        flags.put("enderpearl", arena.duel || arena.allows("pearl") ? "allow" : "deny"); // в дуэли решает сам плагин: в ките жемчуг можно / in a duel the plugin decides itself: a kit may have pearls
         int priority = arena.cfg.getInt("priority", 15);
         boolean done;
         if (arena.circle) {
@@ -1801,14 +1841,32 @@ public final class Arenas extends Feature implements Listener {
 
     @Override
     public List<BaseCommand> commands() {
-        return List.of(new BaseCommand(this.plugin, this.commandName("arena"), this.commandAliases(List.of()), "ibeconomy.arena") {
+        List<BaseCommand> all = new ArrayList<>(List.of(this.command(this.commandName("arena"), this.commandAliases(List.of()), false)));
+        if (this.plugin.extras().combat().ownName() && all.stream().noneMatch(one -> one.getName().equals("pvp") || one.getAliases().contains("pvp"))) {
+            all.add(this.command("pvp", List.of(), true)); // 1.6.2: /pvp — то же, что /arena / the same as /arena
+        }
+        return all;
+    }
+
+    /** pvp — это /pvp: on и off, и всё, пока арен нет, — режим боя, как раньше. / pvp — it is /pvp: on and off, and everything while there are no arenas, is the combat mode as before. */
+    private BaseCommand command(String name, List<String> aliases, boolean pvp) {
+        return new BaseCommand(this.plugin, name, aliases, pvp ? null : "ibeconomy.arena") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
                 if (!(sender instanceof Player player)) {
                     this.send(sender, "players-only");
                     return;
                 }
-                if (args.length > 0 && args[0].equalsIgnoreCase("leave")) {
+                Combat combat = this.plugin.extras().combat();
+                if (pvp && combat.enabled() && (args.length > 0 && (args[0].equalsIgnoreCase("on") || args[0].equalsIgnoreCase("off")) || Arenas.this.arenaMaps().isEmpty())) {
+                    if (player.hasPermission("ibeconomy.pvp")) {
+                        combat.command(player, args);
+                    } else {
+                        this.send(player, "no-permission");
+                    }
+                } else if (pvp && !player.hasPermission("ibeconomy.arena")) {
+                    this.send(player, "no-permission");
+                } else if (args.length > 0 && args[0].equalsIgnoreCase("leave")) {
                     Arenas.this.leave(player);
                 } else if (args.length > 0 && args[0].equalsIgnoreCase("top")) {
                     this.plugin.extras().topsMenu().open(player, KIND, args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : null, null);
@@ -1828,7 +1886,7 @@ public final class Arenas extends Feature implements Listener {
                 Arenas.this.arenas.values().stream().filter(arena -> !arena.duel).forEach(arena -> all.add(arena.id));
                 return args.length == 1 ? all : List.of();
             }
-        });
+        };
     }
 
     /**

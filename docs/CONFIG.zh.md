@@ -254,7 +254,7 @@
 | `backups.full-keep` | `5` | 保留多少份 |
 | `backups.history-days` | `30` | 带上多少天的操作记录，0 为全部 |
 | `backups.files-in-mysql` | `true` | 在 MySQL 数据库中保存插件文件的副本 (1.6.0)。[→](GUIDE.zh.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`：一次点击的金额；Shift —— ×10。 |
+| `admin-menu.step` | `100` | `/ibe players`：一次点击的金额；Shift —— ×10。 |
 | `shared-accounts.enabled` | `true` | `/account` —— 公会、城镇或团队的账户；成员可存可取。 |
 | `shared-accounts.max-per-player` | `3` | 一名玩家可拥有的账户数。 |
 | `protection.enabled` | `true` | 监视过快收到过多钱的玩家，并提醒管理员（`ibeconomy.protection.alerts`）和 Discord。 |
@@ -1433,7 +1433,7 @@
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | 防刷：同一个受害者每天只算 10 次，同一地址的玩家完全不算 |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | 竞技场记分板和 TAB. [→](GUIDE.zh.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | 押注决斗; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | 最低赌注; 最高赌注; 初始赌注; 按钮步长; 上缴国库 % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | 最低赌注; 最高赌注; 初始赌注; 按钮步长; 上缴国库 % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | 回应时间（秒）; 开战倒计时（秒）; 最长战斗（分钟）; 返回时间（秒）; 没有决斗场则用普通竞技场; 允许同一地址; 旁人不能插手 |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | 无人攻击:多少分钟后平局; 开打前离开所需秒数 |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | 陷阱：黑曜石方块 (1.6.0). [→](GUIDE.zh.md#trap) |
@@ -1450,12 +1450,14 @@
 | `pvp/combat.yml` | `seconds` | `15` | 一场战斗持续多少秒 |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | 禁止命令；允许哪些 |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | 关闭飞行；禁止鞘翅 |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | 快捷栏上方的时间；顶部的对手血量 |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | 快捷栏上方的时间；命中后 `hit-seconds` 秒内显示名字、爱心和伤害：`Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | 显示几秒 |
+| `pvp/combat.yml` | `top-bar` | `false` | 顶部也用血条显示对手生命；默认关闭，顶部留给首领 |
 | `pvp/combat.yml` | `quit-is-death` | `true` | 战斗中退出就死亡 |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | 自己的击杀消息：`%killer%`、`%victim%`、`%weapon%`、`%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | 新手在服务器上游戏的前 30 分钟不会被打；用 `/pvp on` 自己取消保护；0 为关闭 |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | 新手在服务器上游戏的前 30 分钟不会被打；用 `/pvpmode on` 自己取消保护；0 为关闭 |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | 附魔金苹果间隔 20 秒，金苹果没有间隔 |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | 玩家用 `/pvp off` 关闭自己的 PvP。默认关闭，还需要权限 `ibeconomy.pvp.toggle` |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | 玩家用 `/pvpmode off` 关闭自己的 PvP。默认关闭，还需要权限 `ibeconomy.pvp.toggle` |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | 附魔金苹果的合成：一个苹果和 8 个金块。游戏本身没有这个配方，所以一开始是关闭的 |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | 事件：空投; `maps` — 在哪里生效（1.6.0）. [→](GUIDE.zh.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | 自动出现；`false` 为只能用管理员按钮和命令 |
@@ -1481,14 +1483,14 @@
 | `events/contests.yml` | `list.<id>.type: wood` | | 砍下的木头 |
 | `events/contests.yml` | `list.<id>.type: mobs` | | 杀死的怪物 |
 | `events/contests.yml` | `list.<id>.type: harvest` | | 收获的成熟作物 |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | 顶部进度条; 前三名奖励 |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | 顶部进度条; 前三名奖励 |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | 事件：Boss; 在线玩家至少. [→](GUIDE.zh.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | 在哪些竞技场：`[all]` — 全部，`[pvp-1, pvp-2]` — 这些，留空 — 都不出现 |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | 是什么怪物、多少血量、多痛、走多快、多大 |
 | `events/boss.yml` | `list.<id>.money` | `20000` | 给所有人的钱，按伤害分 |
 | `events/boss.yml` | `min-damage-percent` | `1` | 伤害低于这个百分比的人没有奖励 |
 | `events/boss.yml` | `start-on` | `all` | `all` — 同时在所有选中的竞技场，`random` — 每次随机一个 |
-| `events/boss.yml` | `no-pvp` | `true` | Boss 活着时，竞技场里的玩家不能互打，好一起打它 |
+| `events/boss.yml` | `no-pvp` | `false` | Boss 活着时，竞技场里的玩家不能互打，好一起打它；`false` 则照常可以互打 |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | 招式：闪电、击退、拉近、点燃、中毒、召唤随从、最后的狂暴 |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | 每隔多少秒用一次招式 |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | 死亡宝箱; 在哪些竞技场 (1.6.0). [→](GUIDE.zh.md#death-chest) |

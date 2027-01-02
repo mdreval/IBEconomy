@@ -59,6 +59,79 @@ final class BigTools extends Feature implements Listener {
         return new NamespacedKey(this.plugin, "big_tool");
     }
 
+    private static final String MULTI = "# 1.6.2: + multi, multi-3x3";
+    private static final String GOD = "# 1.6.2: + god tools";
+
+    @Override
+    protected void reloaded() {
+        this.add(MULTI, List.of("multi", "multi-3x3"));
+        this.add(GOD, List.of("god-pickaxe", "god-axe", "god-shovel"));
+    }
+
+    /** 1.6.2, один раз: мультиинструменты дописываются в файл, созданный раньше; удалили — не вернутся. / Once: the multi-tools are added to a file made earlier; deleted — they don't come back. */
+    private void add(String mark, List<String> ids) {
+        java.io.File file = this.plugin.file(FILE);
+        try (java.io.InputStream in = this.plugin.getResource(FILE)) {
+            String text = file.isFile() ? DataFile.read(file) : "";
+            if (in == null || text.isEmpty() || text.contains(mark)) {
+                return;
+            }
+            ConfigurationSection fresh = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getConfigurationSection("tools");
+            for (String id : ids) {
+                ConfigurationSection one = fresh == null || this.config.isSet("tools." + id) ? null : fresh.getConfigurationSection(id);
+                for (String key : one == null ? List.<String>of() : new ArrayList<>(one.getKeys(false))) {
+                    text = text == null ? null : YamlCards.set(text, one.get(key), List.of("tools", id, key));
+                }
+            }
+            if (text == null) {
+                return;
+            }
+            text = text.stripTrailing() + "\n" + mark + "\n";
+            org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
+            yaml.loadFromString(text);
+            DataFile.save(this.plugin, file, text);
+            this.config = yaml;
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException exception) {
+            this.plugin.getLogger().warning(FILE + ": " + exception.getMessage());
+        }
+    }
+
+    /** Во что превращается мультиинструмент: кирка, лопата, топор, мотыга; обычный — пусто. / What a multi-tool turns into: a pickaxe, a shovel, an axe, a hoe; an ordinary one — empty. */
+    List<Material> modes(ItemStack item) {
+        String id = this.of(item);
+        return id == null ? List.of() : this.config.getStringList("tools." + id + ".modes").stream().map(Material::matchMaterial).filter(material -> material != null && material.isItem()).toList();
+    }
+
+    private final Map<UUID, Long> switched = new ConcurrentHashMap<>();
+
+    /** Shift + правый клик: следующий инструмент; чары, прочность и название остаются. / Shift + right click: the next tool; enchantments, durability and the name stay. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onSwitch(org.bukkit.event.player.PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        if (!this.enabled || !player.isSneaking() || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+                || event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR && event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        List<Material> modes = this.modes(hand);
+        if (modes.size() < 2) {
+            return;
+        }
+        event.setCancelled(true); // топор не обдирает бревно, мотыга не пашет / the axe doesn't strip a log, the hoe doesn't till
+        long now = System.currentTimeMillis();
+        if (now - this.switched.getOrDefault(player.getUniqueId(), 0L) < 200) {
+            return; // один клик приходит дважды / one click comes twice
+        }
+        this.switched.put(player.getUniqueId(), now);
+        Material next = modes.get((modes.indexOf(hand.getType()) + 1) % modes.size());
+        hand.setType(next);
+        player.getInventory().setItemInMainHand(hand);
+        String kind = next.name().substring(next.name().lastIndexOf('_') + 1).toLowerCase(Locale.ROOT);
+        String name = List.of("pickaxe", "shovel", "axe", "hoe").contains(kind) ? this.plugin.lang().get(player, "bt-mode-" + kind) : CustomMenus.nice(next);
+        this.plugin.extras().combat().bar(player, this.plugin.lang().get(player, "bt-mode", "%tool%", name));
+        player.playSound(player.getLocation(), "minecraft:item.armor.equip_generic", 0.7f, 1.4f);
+    }
+
     List<String> ids() {
         ConfigurationSection tools = this.config.getConfigurationSection("tools");
         return tools == null ? List.of() : new ArrayList<>(tools.getKeys(false));
@@ -113,7 +186,7 @@ final class BigTools extends Feature implements Listener {
         ItemStack hand = player.getInventory().getItemInMainHand();
         String id = this.of(hand);
         ConfigurationSection tool = id == null ? null : this.config.getConfigurationSection("tools." + id);
-        if (tool == null || player.isSneaking() && this.config.getBoolean("sneak-breaks-one", true)) {
+        if (tool == null || tool.getInt("size", 3) < 2 || player.isSneaking() && this.config.getBoolean("sneak-breaks-one", true)) {
             return;
         }
         Block center = event.getBlock();
@@ -129,6 +202,11 @@ final class BigTools extends Feature implements Listener {
         BlockFace face = this.face(player, center);
         int radius = Math.max(1, Math.min(2, (tool.getInt("size", 3) - 1) / 2));
         List<Block> blocks = around(center, face, radius);
+        for (int deep = 1; deep < Math.min(5, tool.getInt("depth", radius * 2 + 1)); deep++) { // 1.6.2: куб 3×3×3: и вглубь; depth: 1 — плоско, как раньше / a 3×3×3 cube: into the depth too; depth: 1 — flat, as before
+            Block behind = center.getRelative(face.getOppositeFace(), deep);
+            blocks.add(behind);
+            blocks.addAll(around(behind, face, radius));
+        }
         float limit = hardness + (float) this.config.getDouble("harder-by", 1.5);
         List<String> never = this.config.getStringList("never-break");
         blocks.removeIf(block -> block.getType().isAir() || block.isLiquid() || block.getType().getHardness() < 0 || block.getType().getHardness() > limit
@@ -230,6 +308,13 @@ final class BigTools extends Feature implements Listener {
     @EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
         this.warned.remove(event.getPlayer().getUniqueId());
+        this.switched.remove(event.getPlayer().getUniqueId());
+    }
+
+    private List<String> everything() {
+        List<String> all = new ArrayList<>(this.ids());
+        all.addAll(this.plugin.extras().powerBlocks().ids());
+        return all;
     }
 
     @Override
@@ -240,16 +325,17 @@ final class BigTools extends Feature implements Listener {
             protected void run(CommandSender sender, String label, String[] args) {
                 Player target = args.length >= 3 ? Bukkit.getPlayerExact(args[1]) : null;
                 if (args.length < 3 || !args[0].equalsIgnoreCase("give")) {
-                    this.send(sender, "bt-usage", "%label%", label, "%list%", String.join(", ", self.ids()));
+                    this.send(sender, "bt-usage", "%label%", label, "%list%", String.join(", ", self.everything()));
                     return;
                 }
                 if (target == null) {
                     this.send(sender, "player-not-found", "%player%", args[1]);
                     return;
                 }
-                ItemStack item = self.create(args[2]);
+                ItemStack tool = self.create(args[2]);
+                ItemStack item = tool != null ? tool : self.plugin.extras().powerBlocks().create(args[2]); // 1.6.2: и прокачанные блоки / upgraded blocks too
                 if (item == null) {
-                    this.send(sender, "bt-unknown", "%name%", args[2], "%list%", String.join(", ", self.ids()));
+                    this.send(sender, "bt-unknown", "%name%", args[2], "%list%", String.join(", ", self.everything()));
                     return;
                 }
                 self.plugin.tasks().player(target, () -> Goods.give(self.plugin, target, item, 1));
@@ -258,7 +344,7 @@ final class BigTools extends Feature implements Listener {
 
             @Override
             protected List<String> complete(CommandSender sender, String[] args) {
-                return args.length == 1 ? List.of("give") : args.length == 2 ? null : args.length == 3 ? self.ids() : List.of();
+                return args.length == 1 ? List.of("give") : args.length == 2 ? null : args.length == 3 ? self.everything() : List.of();
             }
         });
     }

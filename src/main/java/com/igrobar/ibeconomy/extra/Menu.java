@@ -81,9 +81,33 @@ public final class Menu implements MenuHolder {
         return this;
     }
 
+    private final Map<Integer, List<Material>> turns = new HashMap<>();
+    private int frame;
+
+    /** 1.6.2: значок сменяется каждую секунду, остальное у него то же (мультиинструмент). / The icon changes every second, all the rest of it stays (the multi-tool). */
+    public Menu turns(int slot, List<Material> icons) {
+        if (icons.size() > 1) {
+            this.turns.put(slot, icons);
+        }
+        return this;
+    }
+
+    private void turn() {
+        if (++this.frame % 5 != 0) {
+            return;
+        }
+        this.turns.forEach((slot, icons) -> {
+            ItemStack item = this.inventory.getItem(slot);
+            if (item != null && icons.contains(item.getType())) {
+                item.setType(icons.get((icons.indexOf(item.getType()) + 1) % icons.size()));
+                this.inventory.setItem(slot, item);
+            }
+        });
+    }
+
     /** Следующий кадр живых предметов (поток игрока). / The next frame of the live items (the player's thread). */
     void animate(IBEconomy plugin, Player player) {
-        if (this.live.isEmpty()) {
+        if (this.live.isEmpty() && this.turns.isEmpty()) {
             return;
         }
         plugin.tasks().playerLater(player, () -> {
@@ -100,6 +124,7 @@ public final class Menu implements MenuHolder {
                     this.inventory.setItem(slot, item);
                 }
             });
+            this.turn();
             this.animate(plugin, player);
         }, 4L);
     }
@@ -222,6 +247,9 @@ public final class Menu implements MenuHolder {
             this.ways(player);
         }
         player.openInventory(this.inventory);
+        if (!this.turns.isEmpty()) {
+            this.animate(org.bukkit.plugin.java.JavaPlugin.getPlugin(IBEconomy.class), player);
+        }
     }
 
     /** Что сделать, когда игрок закрыл меню. / What to do when the player closes the menu. */

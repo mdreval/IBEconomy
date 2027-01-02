@@ -43,7 +43,7 @@ Chaque réglage avec sa valeur par défaut : <a href="CONFIG.fr.md"><b>guide de 
 | **61. [Parcours du débutant](#newbie-path)** | [Les menus et l'horloge de la case 9 à la souris](#editor-menus) · [Des fenêtres au lieu de commandes](#windows) · [Boutique de dons et boutique de protection à la souris](#editor-shops) · [Quêtes, métiers, privilèges et prix à la souris](#editor-rewards) | [Plusieurs hubs identiques : copier une carte](#editor-copy) · [Rechercher dans les réglages](#editor-search) · [Changer la taille d'une maison, d'une mine ou d'une scierie](#editor-resize) |
 | **62. [Transférer des objets entre Anarchies](#item-transfer)** | [Exemple : 4 Anarchies du début à la fin](#item-transfer-example) · [La hache dorée du plugin : comment l'obtenir](#golden-axe) | |
 | **63. [Nouveau dans 1.6.0 : par où commencer](#v160)** | [Cochez d'abord les cartes](#work-maps) · [Éditeur, page 2](#editor-page-2) · [Votre propre style des nouvelles fenêtres](#window-looks) | **73. [1.6.0 : commandes, permissions, placeholders, hologrammes et villageois](#v160-lists)** |
-| **64. [Arènes PvP](#pvp-arena)** | [Faire une arène en une minute](#arena-make) · [Tous les boutons d'une arène](#arena-settings) · [Le tableau de l'arène et TAB](#arena-board) · [Top, hologrammes et statues](#arena-tops) | **65. [Duels avec mise](#duels)** |
+| **64. [Arènes PvP](#pvp-arena)** | [Faire une arène en une minute](#arena-make) · [Tous les boutons d'une arène](#arena-settings) · [Le tableau de l'arène et TAB](#arena-board) · [Top, hologrammes et statues](#arena-tops) | **65. [Duels avec mise](#duels)** · [Trois duels](#duel-modes) · [Kits de duel](#duel-kits) |
 | **66. [Mode combat](#combat-mode)** | [Remplacer DeluxeCombat](#replace-deluxecombat) | **72. [Sauvegarde complète](#full-backup)** |
 | **67. [Événements : airdrop](#airdrop)** · **68. [Événements : marchand secret](#secret-trader)** | **69. [Événements : concours](#contests)** · **70. [Événements : boss](#boss)** · [Horaire : pareil pour l'airdrop, le marchand, les concours et le boss](#event-schedule) | **71. [Coursier](#courier)** |
 
@@ -1218,16 +1218,35 @@ La liste complète est dans le [README](README.fr.md#placeholders). Règles comm
 - `/history` (1.6.1) : l'argent reçu est en vert avec +, l'argent dépensé en rouge avec −. L'entonnoir du bas choisit ce qui s'affiche : virements, banque, boutiques, métiers et récompenses, jeux, admin, taxes. La même chose par commande : `/history shop`.
 - `/eco history <joueur>` affiche `#id` sur chaque ligne — un clic ou `/eco undo <id>` l'annule (un paiement revient à l'expéditeur).
 - `/eco stats 7` — argent créé et retiré par type ; le panneau web propose des graphiques par jour, semaine, mois et semestre.
-- `/ibe menu` — menu admin : joueurs, soldes, historique, donner et retirer en un clic.
+- `/ibe players` — menu admin : joueurs, soldes, historique, donner et retirer en un clic.
+
+Dans le chat, une opération tient sur une ligne : date, somme signée, genre, avec qui, solde après. Survolez pour le reste : carte, note, numéro. Dessous : retour, suivant et quoi afficher.
+
+**D'où vient l'argent ? `/eco audit` (1.6.2)**
+
+`/eco history` montre un joueur, `/eco audit` tous à la fois. La commande affiche seulement, elle ne change rien.
+
+```
+/eco audit                 # tout sur un jour
+/eco audit 7d admin        # ce que les admins ont donné et pris en une semaine
+/eco audit 24h >100000     # seulement les grosses sommes
+/eco audit top 7d          # qui a le plus reçu du serveur
+/eco history Steve shop 2  # un joueur ; genre et page
+```
+
+<p align="center"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" alt="/eco audit : les dernières opérations de tous les joueurs" width="640"></a><br><sub>/eco audit : les dernières opérations de tous les joueurs</sub></p>
+
+<p align="center"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" alt="/eco history dans le chat et ses filtres : boutiques, virements, banque, métiers, jeux, admin, taxes" width="800"></a><br><sub>/eco history dans le chat et ses filtres : boutiques, virements, banque, métiers, jeux, admin, taxes</sub></p>
+
   - Le montant par clic est `admin-menu.step` (100 par défaut) : clic gauche — donner, clic droit — retirer, avec Shift — ×10.
   - Bouton **Carte** (en bas à droite, 1.4.4) : sur quelle carte les dollars et autres monnaies par carte sont donnés et retirés. Clic gauche — carte suivante, clic droit — précédente ; la description marque celle choisie. Les soldes du menu sont ceux de cette carte.
   - Le hub (`no-income-maps`) n’est jamais proposé : si le joueur est au hub, la première carte avec de l’argent est choisie. Les rubis et autres monnaies globales sont identiques partout.
-  - Exemple : le joueur est au hub et a besoin de 1000$ sur Anarchy → `/ibe menu` → sa tête → **Carte** jusqu’à « Anarchy » → Shift + clic gauche sur les dollars.
+  - Exemple : le joueur est au hub et a besoin de 1000$ sur Anarchy → `/ibe players` → sa tête → **Carte** jusqu’à « Anarchy » → Shift + clic gauche sur les dollars.
 
 <p align="center">
 <a href="images/gallery/1.1-undo-confirm.png"><img src="images/gallery/1.1-undo-confirm.png" width="380"></a>
 <a href="images/screenshots/10-admin-menu.png"><img src="images/screenshots/10-admin-menu.png" width="380"></a><br>
-<sub>/eco history — un clic annule · /ibe menu</sub>
+<sub>/eco history — un clic annule · /ibe players</sub>
 </p>
 
 <a id="backups"></a>
@@ -4005,7 +4024,7 @@ Les listes complètes du plugin au même endroit.
 | `/bank [deposit\|withdraw <montant\|all>\|upgrade\|info]` | | Banque ; sans argument, ouvre le menu | `ibeconomy.bank` |
 | `/exchange <de> <vers> <montant> [carte]` | `convert` | Changer des monnaies | `ibeconomy.exchange` |
 | `/payrequest <joueur> <montant> [monnaie]` | `requestmoney` | Demander un paiement (boutons Payer / Refuser) | `ibeconomy.payrequest` |
-| `/history [monnaie] [page] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Ton historique dans un menu | `ibeconomy.history` |
+| `/history [monnaie] [page] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Ton historique dans un menu | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Comptes partagés : `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Commande d'une monnaie supplémentaire (définie dans son fichier) | `ibeconomy.balance` |
 | `/withdraw <montant> [monnaie] <joueur>` | | Chèque nominatif : seul ce joueur peut l'encaisser | `ibeconomy.banknote.personal` |
@@ -4070,11 +4089,15 @@ Les listes complètes du plugin au même endroit.
 | `/arena [id]` (1.6.0) | | fenêtre des arènes ; `/arena pvp-1` — directement dans celle-ci | `ibeconomy.arena` |
 | `/arena leave` (1.6.0) | | sortir de l'arène | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` (1.6.0) | | top des combattants de l'arène | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | duels : la fenêtre ou le défi direct | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | | comme `/arena` : fenêtre des arènes ; `/pvp pvp-1` — directement dans celle-ci, `/pvp leave` — sortir | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` (1.6.0) | | duels : la fenêtre ou le défi direct | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | duel avec un kit du serveur : vos affaires sont rangées puis rendues | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | duel pour l'argent avec ses affaires, chacun garde son inventaire | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | duel pour tout : la mise et tout l'inventaire du perdant | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` (1.6.0) | | accepter le défi, refuser | `ibeconomy.duel` |
 | `/duel test [arena]` (1.6.0) | | un admin essaie seul l'arène de duels : points et tableau, sans mise ; sortir : `/arena leave` | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | êtes-vous en combat, protection de débutant | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | couper et remettre son PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` (1.6.0) | | êtes-vous en combat, protection de débutant | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` (1.6.0) | | couper et remettre son PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` (1.6.0) | | événements de la carte : ce qui se passe et quand vient le suivant | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | lancer ou arrêter un événement | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | téléportation vers l'endroit, à environ 10 blocs | `ibeconomy.mapevents.admin` |
@@ -4099,7 +4122,9 @@ Les listes complètes du plugin au même endroit.
 |---|---|
 | `/eco give\|take\|set <joueur> <montant> [monnaie] [carte]` | Modifier un solde. Ajoute `order:<id>` pour les boutiques de dons : une même commande n'est jamais livrée deux fois |
 | `/eco reset <joueur> [monnaie] [carte]` | Revenir au solde de départ |
-| `/eco history <joueur> [page] [monnaie]` | Historique |
+| `/eco history <joueur> [pay\|bank\|shop\|earn\|game\|admin] [page] [monnaie]` | Historique |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | Les dernières opérations de **tous les joueurs** : par durée, par genre (`pay` `bank` `shop` `earn` `game` `admin` `other`), à partir d'une somme. Un clic ouvre l'historique du joueur |
+| `/eco audit top [24h] [currency]` (1.6.2) | Qui a reçu le plus d'argent du serveur |
 | `/rubies give\|take\|set <joueur> <montant>` | Pareil pour une monnaie supplémentaire |
 | `/ibeconomy reload` | Recharger la config, les monnaies et les textes |
 | `/ibeconomy info` · `currencies` · `groups` | État, liste des monnaies, liste des cartes |
@@ -4111,7 +4136,8 @@ Les listes complètes du plugin au même endroit.
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Lancer ou arrêter un contrat ou des enchères ; réinitialiser les succès |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Vérifier les réglages ; rapport d'économie ; importer des boutiques |
 | `/ibeconomy hide\|unhide <joueur>` | Cacher un joueur du classement |
-| `/ibeconomy menu` | Menu admin : joueurs → soldes, clic pour donner ou retirer ; « ← Retour » revient à la liste des joueurs ; le bouton carte choisit où vont les dollars (jamais le hub) |
+| `/ibeconomy players` | Menu admin : joueurs → soldes, clic pour donner ou retirer ; « ← Retour » revient à la liste des joueurs ; le bouton carte choisit où vont les dollars (jamais le hub) |
+| `/ibeconomy menu` (1.6.2) | Ouvrir le menu de la carte où vous êtes, comme `/ibm` |
 | `/ibeconomy update` | Chercher une nouvelle version tout de suite |
 | `/ibeconomy welcome [joueur]` | Afficher l'accueil à la connexion |
 | `/ibeconomy backup` · `backups` · `restore <fichier>` | Sauvegardes |
@@ -4173,6 +4199,7 @@ Les listes complètes du plugin au même endroit.
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` et sous-commandes admin des commandes de monnaie |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` et tout ce qui précède |
 | `ibeconomy.protection.alerts` | op | Recevoir les alertes de protection |
 | `ibeconomy.protection.bypass` | personne | Jamais gelé automatiquement |
@@ -4245,8 +4272,8 @@ Les listes complètes du plugin au même endroit.
 | `ibeconomy.arena` | tous | arènes : entrer, sortir, top |
 | `ibeconomy.arena.bypass` | personne | entrer dans une arène fermée sans l'entrée |
 | `ibeconomy.duel` | tous | duels avec mise |
-| `ibeconomy.pvp` | tous | `/pvp` : combat et protection de débutant |
-| `ibeconomy.pvp.toggle` | personne | `/pvp on` et `/pvp off`, il faut aussi `toggle.enabled` |
+| `ibeconomy.pvp` | tous | `/pvpmode` : combat et protection de débutant |
+| `ibeconomy.pvp.toggle` | personne | `/pvpmode on` et `/pvpmode off`, il faut aussi `toggle.enabled` |
 | `ibeconomy.combat.bypass` | admins | les commandes marchent en combat |
 | `ibeconomy.mapevents` | tous | fenêtre des événements |
 | `ibeconomy.mapevents.admin` | admins | `/mapevents start`, `stop` et `tp`, le bouton de téléportation dans le chat |
@@ -5241,11 +5268,12 @@ Copiez une commande et changez le nom et les nombres. Les commandes d'admin dema
 /arena top week               # top des combattants de l'arène
 /duel Steve 5000              # duels : la fenêtre ou le défi direct
 /duel accept                  # accepter le défi, refuser
-/pvp                          # un admin essaie seul l'arène de duels : points et tableau, sans mise ; sortir : /arena leave
-/mapevents                    # couper et remettre son PvP
-/mapevents start boss all     # événements de la carte : ce qui se passe et quand vient le suivant
-/contest                      # lancer ou arrêter un événement
-/courier                      # concours en cours et vos points
+/pvp                          # comme /arena : fenêtre des arènes ; /pvp pvp-1 — directement dans celle-ci, /pvp leave — sortir
+/pvpmode                      # êtes-vous en combat, protection de débutant
+/mapevents                    # événements de la carte : ce qui se passe et quand vient le suivant
+/mapevents start boss all     # lancer ou arrêter un événement
+/contest                      # concours en cours et vos points
+/courier                      # prendre un colis
 ```
 
 **Banque et prêts**
@@ -5405,7 +5433,7 @@ Copiez une commande et changez le nom et les nombres. Les commandes d'admin dema
 **Argent des joueurs**
 
 ```
-/ibe menu                               # joueurs et soldes à la souris
+/ibe players                             # joueurs et soldes à la souris
 /eco give Steve 1000                    # donner de l'argent
 /eco give Steve 50 rubies               # donner une autre monnaie
 /eco give Steve 1000 dollars anarchy    # donner de l'argent sur une carte précise
@@ -5572,7 +5600,8 @@ Toutes les commandes du plugin. Les autres noms font la même chose. `rubies` es
 | `/phome` | `/privathome` | — | `ibeconomy.privat.home` |
 | `/privat` | `/privates` | `info` `list` `add` `remove` `view` `toggle` `shop` `home` `sethome` `repair` `upgrade` `shield` `hide` `holo` `effects` `menu` `clan` `give` `delete` `cleanup` | `ibeconomy.privat` |
 | `/promo` | `/promocode` | — | `ibeconomy.promo` |
-| `/pvp` | — | `on` `off` | `ibeconomy.pvp` |
+| `/pvp` | — | `leave` `top` | `ibeconomy.arena` |
+| `/pvpmode` | — | `on` `off` | `ibeconomy.pvp` |
 | `/quests` | `/tasks` | — | `ibeconomy.quests` |
 | `/ranks` | `/privileges` | `my` `prefix` `removeprefix` `removejoin` | `ibeconomy.ranks` |
 | `/realty` | `/estate` `/houses` | `list` `buy` `rent` `extend` `my` `info` `sell` `tp` `add` `remove` `free` `cleanup` | `ibeconomy.realty` |
@@ -5695,8 +5724,8 @@ Les joueurs ordinaires ont déjà tout le nécessaire. On donne des permissions 
 | `ibeconomy.arena` | arènes : entrer, sortir, top |
 | `ibeconomy.arena.bypass` | entrer dans une arène fermée sans l'entrée |
 | `ibeconomy.duel` | duels avec mise |
-| `ibeconomy.pvp` | `/pvp` : combat et protection de débutant |
-| `ibeconomy.pvp.toggle` | `/pvp on` et `/pvp off`, il faut aussi `toggle.enabled` |
+| `ibeconomy.pvp` | `/pvpmode` : combat et protection de débutant |
+| `ibeconomy.pvp.toggle` | `/pvpmode on` et `/pvpmode off`, il faut aussi `toggle.enabled` |
 | `ibeconomy.combat.bypass` | les commandes marchent en combat |
 | `ibeconomy.mapevents` | fenêtre des événements |
 | `ibeconomy.mapevents.admin` | `/mapevents start`, `stop` et `tp`, le bouton de téléportation dans le chat |
@@ -5720,6 +5749,7 @@ Les joueurs ordinaires ont déjà tout le nécessaire. On donne des permissions 
 | `ibeconomy.pay.all` | `/pay * <amount>` |
 | `ibeconomy.eco` | `/eco give\|take\|set\|reset` |
 | `ibeconomy.eco.history` | `/eco history <player>` |
+| `ibeconomy.eco.audit` | `/eco audit` (1.6.2) |
 | `ibeconomy.protection.alerts` | Recevoir les alertes de protection |
 | `ibeconomy.eco.undo` | `/eco undo <id>` |
 | `ibeconomy.eco.stats` | `/eco stats [days]` |
@@ -5998,15 +6028,103 @@ Dans la fenêtre, le clic gauche achète, le droit vend un objet, Maj + droit ve
 <a id="big-tools"></a>
 ### Outils 3×3
 
-Une pioche ou une pelle qui casse un carré 3×3 d'un coup. En vente dans la boutique Anarchie, ou donnez-la vous-même :
+Une pioche ou une pelle qui casse un cube 3×3×3 d'un coup, 27 blocs : 3 en hauteur, 3 en largeur, 3 en profondeur. En vente dans la boutique Anarchie, ou donnez-la vous-même :
 
 ```
 /ibtool give Steve drill
 ```
 
-Les terrains sont protégés : chacun des neuf blocs est cassé normalement au nom du joueur, donc WorldGuard, les blocs de protection et les autres plugins décident pour chacun. Coffres, générateurs, panneaux et cœurs de clan ne cassent jamais. Dans une mine et à la scierie, un seul bloc casse ; avec Maj aussi. Les métiers paient un bloc, pas neuf. Où cela marche : `maps` et `disabled-maps` dans `game/big-tools.yml`.
+Les terrains sont protégés : chacun des 27 blocs est cassé normalement au nom du joueur, donc WorldGuard, les blocs de protection et les autres plugins décident pour chacun. Coffres, générateurs, panneaux et cœurs de clan ne cassent jamais. Dans une mine et à la scierie, un seul bloc casse ; avec Maj aussi. Les métiers paient un bloc, pas les 27. Où cela marche : `maps` et `disabled-maps` dans `game/big-tools.yml`.
 
 <p align="center"><a href="images/gallery/1.5.4-big-tools.png"><img src="images/gallery/1.5.4-big-tools.png" alt="Outils 3×3" width="800"></a><br><sub>Outils 3×3</sub></p>
+
+<a id="multi-tools"></a>
+#### Multi-outils (1.6.2)
+
+Pioche, pelle, hache et houe en un seul objet : **Maj + clic droit** le change en suivant, les enchantements et la durabilité restent. Efficacité X, Solidité V, Fortune III. Il y en a deux : l'ordinaire et le 3×3. Dans la boutique, l'image change chaque seconde.
+
+<p align="center"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" alt="Le multi-outil 3×3 : quatre outils en un" width="640"></a><br><sub>Le multi-outil 3×3 : quatre outils en un</sub></p>
+
+```
+/ibtool give Steve multi
+/ibtool give Steve multi-3x3
+```
+
+En vente dans la boutique d'Anarchie : dans l'équipement, aux outils, et dans les outils 3×3. Les prix sont dans `shops/server-shops.yml`, les enchantements et la liste (`modes`) dans `game/big-tools.yml`. À la mise à jour, ils s'ajoutent tout seuls ; vos lignes de boutique modifiées restent telles quelles.
+
+<a id="special-goods"></a>
+### Runes, totems et objets spéciaux (1.6.2)
+
+Dans la boutique d'Anarchie, l'équipement a deux nouveaux onglets après les armes, et l'armure quatre boucliers incassables.
+
+<p align="center"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" alt="Équipement dans la boutique d'Anarchie : boucliers, runes et totems, articles spéciaux" width="800"></a><br><sub>Équipement dans la boutique d'Anarchie : boucliers, runes et totems, articles spéciaux</sub></p>
+
+**Les runes, totems et boucliers** agissent tant qu'ils sont dans la seconde main ; ce que donne chacun est écrit dessus dans la langue du jeu du joueur. Un totem sauve toujours une fois de la mort, puis disparaît.
+
+| Nom | Ce que ça donne | Rubis |
+|---|---|---|
+| Rune de force | +30% dégâts, −30% vitesse | 139 |
+| Rune de résistance | +1 résistance au recul, +10% vitesse, +10% dégâts, −4 vie | 179 |
+| Rune de vitesse | +6 vie, +20% vitesse, +20% vitesse d'attaque, −15% dégâts | 79 |
+| Rune d'absorption | −50% vie, +20% vitesse, +50% dégâts | 479 |
+| Rune céleste | +4 vie, +120% vitesse d'attaque | 479 |
+| Rune complémentaire | +20 vie, +20% dégâts | 479 |
+| Rune de chance | +1 chance, +2 vie | 199 |
+| Totem - santé solide I | +4 vie | 49 |
+| Totem - santé solide II | +20 vie | 119 |
+| Totem - force | +4 dégâts, −4 vie | 79 |
+| Totem - renfort | +10% vitesse, +4 armure, +4 robustesse | 99 |
+| Totem - vitesse | +6 vie, +20% vitesse, +20% vitesse d'attaque, −15% dégâts | 99 |
+| Totem - colosse | +30% dégâts, −30% vitesse | 119 |
+| Totem - équilibre | +4 vie, +8% vitesse, +8% dégâts | 119 |
+| Bouclier incassable | — | 79 |
+| Bouclier incassable - santé solide | +10 vie | 179 |
+| Bouclier incassable - force | +20% dégâts | 239 |
+| Bouclier incassable - chasseur | +10% vitesse, +10% vitesse d'attaque, −2 armure | 199 |
+
+**Spécial** : armure en netherite et élytres incassables, armure du vagabond, outils divins qui cassent 3×3×3, épée de farm, éclat du foreur (creuse deux fois plus vite depuis la seconde main), arc, arbalète, trident, lance (sur les versions qui en ont) et TNT auto-allumée. La TNT puissante brise l'obsidienne avec 10 % de chance. Les zones protégées restent sûres : là où la TNT est interdite, elle ne se pose pas et n'explose pas.
+
+```
+/ibtool give Steve god-pickaxe
+```
+
+**Votre objet avec propriétés** dans `shops/server-shops.yml` : où il agit (`offhand`, `hand`, `head`, `chest`, `legs`, `feet`), quoi et combien.
+
+```yaml
+# plugins/IBEconomy/shops/server-shops.yml
+my-rune: {item: AMETHYST_SHARD, item-name: "&eMy rune", attributes: ["offhand attack_damage +10%", "offhand max_health +4"], shine: true, max-stack: 1, price: 100, currency: rubies}
+```
+
+<a id="power-blocks"></a>
+### Blocs améliorés (1.6.2)
+
+En vente dans la boutique d'Anarchie, catégorie « Blocs améliorés ». Posez le bloc et utilisez-le normalement ; cassé à la pioche, il tombe avec les mêmes propriétés. Une explosion l'éjecte entier, avec tout son contenu.
+
+<p align="center"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" alt="Blocs améliorés : la catégorie dans la boutique, le chargeur de chunks et le super four" width="800"></a><br><sub>Blocs améliorés : la catégorie dans la boutique, le chargeur de chunks et le super four</sub></p>
+
+| Bloc | Ce qu'il fait | Rubis |
+|---|---|---|
+| Four efficace | Fonctionne 3 fois plus vite qu'un four ordinaire ! | 12 |
+| Four de la chance | Produit 2 fois plus que ce que vous mettez (32 minerais = 64 lingots) | 29 |
+| Four économe | Le combustible dure 3 fois plus que dans un four ordinaire | 9 |
+| Four combo | Réunit les pouvoirs de 2 fours : Efficace + Chance | 39 |
+| Super four | Réunit les pouvoirs des 3 fours : Efficace + Chance + Économe | 44 |
+| Alambic efficace | Fonctionne 3 fois plus vite qu'un alambic ordinaire ! | 13 |
+| Alambic économe | Consomme 3 fois moins de combustible qu'un ordinaire | 11 |
+| Alambic combo | Réunit les pouvoirs des 2 alambics : Efficace + Économe | 19 |
+| Enclume indestructible | Cette enclume ne se casse jamais à l'usage | 9 |
+| Chargeur de chunks | Garde les chunks chargés même si vous n'êtes pas là ! | 1299 |
+
+**Le chargeur de chunks** garde 4 chunks chargés autour de lui (81 en tout), même après un redémarrage : entonnoirs, fours et redstone continuent quand personne n'est là. Faites un clic droit une fois toutes les 24 heures ; une heure avant la fin, le propriétaire reçoit un message. Un joueur peut avoir 2 chargeurs, 20 fonctionnent sur tout le serveur : beaucoup de chargeurs ralentissent le serveur. Les plantes poussent et les mobs apparaissent seulement près des joueurs, ainsi fonctionne Minecraft.
+
+Le donner vous-même :
+
+```
+/ibtool give Steve super-furnace
+/ibtool give Steve chunk-loader
+```
+
+Vitesse, chance, combustible, rayon et limites : `/ibe editor` → page 2 → « Blocs améliorés », ou `game/power-blocks.yml`. La chance ne multiplie pas l'éponge mouillée (`no-luck`), sinon on pourrait la copier sans fin.
 
 <a id="map-menus"></a>
 ### Menus d'une carte
@@ -6600,10 +6718,12 @@ Un doute sur une permission de votre CMI ? En jeu : `/cmi checkperm hat`. Terrai
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | victoires en duel : `day`, `week`, `wipe`, `all` ; place dans le top des duels |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | le joueur est-il en combat (`true`/`false`), combien de secondes, avec qui |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | le joueur est-il en duel, adversaire, sa santé, mise, temps |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | type de duel et kit |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | duels gagnés et perdus |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | ce qui se passe et quand vient le suivant ; pareil avec `trader`, `contest`, `boss`, `deathchest` |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | concours : points, place, les trois premiers |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss : nom, santé, santé totale, vos dégâts |
+| `%ibeco_boss_tier%` (1.6.2) | niveau du boss |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | les meilleurs aux dégâts |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | coursier : mètres jusqu'au destinataire, temps, colis restants aujourd'hui |
 | `%ibeco_jobs_count%` · `%ibeco_jobs_max%` · `%ibeco_jobs_level%` · `%ibeco_jobs_workers%` · `%ibeco_job_<job>_workers%` | métiers du joueur, autorisés, somme des niveaux, travailleurs du serveur |
@@ -6926,7 +7046,7 @@ Après la mise à jour, aucune nouveauté ne s'active seule : cochez d'abord les
 |---|---|---|
 | **[Arènes PvP](#pvp-arena)** | `/arena` | arène ronde ou rectangulaire, clôture invisible, règles propres, récompense par victoire, tableau et top |
 | **[Duels avec mise](#duels)** | `/duel` | un joueur en défie un autre, le vainqueur prend la cagnotte |
-| **[Mode combat](#combat-mode)** | `/pvp` | après un coup, pas de fuite par commande ; qui quitte le jeu est mort |
+| **[Mode combat](#combat-mode)** | `/pvpmode` | après un coup, pas de fuite par commande ; qui quitte le jeu est mort |
 | **[Airdrop](#airdrop)** | `/mapevents` | une caisse d'objets tombe du ciel, les coordonnées sont dans le chat |
 | **[Marchand secret](#secret-trader)** | `/mapevents` | vient peu de temps avec des objets rares |
 | **[Concours](#contests)** | `/contest` | qui pêche, mine ou coupe le plus |
@@ -7023,7 +7143,7 @@ Dans un fichier, c'est `game/windows.yml`. Un `title` vide donne le titre prêt 
 <a id="pvp-arena"></a>
 ## 64. Arènes PvP: `/arena` (1.6.0)
 
-Un lieu où tout le monde se bat contre tout le monde. L'arène a ses règles : tué par un joueur, vos objets tombent et vont au vainqueur, les niveaux restent, et une victoire est payée. Tué par un boss, des mobs ou une chute, vous gardez toujours vos objets. Personne n'entre ni ne sort par hasard.
+Un lieu où tout le monde se bat contre tout le monde. À chaque mort, par un joueur, un boss, des mobs ou une chute, les objets tombent et vont à qui les ramasse ; les niveaux restent et un meurtre est payé. Personne n'entre ni ne sort par hasard.
 
 <p align="center"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" alt="Une arène PvP : la clôture invisible avec un dôme, les villageois d'entrée et de sortie, le tableau et le classement" width="800"></a><br><sub>Une arène PvP : la clôture invisible avec un dôme, les villageois d'entrée et de sortie, le tableau et le classement</sub></p>
 
@@ -7091,7 +7211,7 @@ Un clic sur l'arène dans la liste ouvre sa fiche. On peut changer à tout momen
 |---|---|
 | On ne voit pas s'il y a une clôture | Ouvrez l'arène → **Montrer la limite**. Ou bien `/gamemode creative`, prenez une barrière (`/minecraft:give @s barrier`) dans la main principale et approchez-vous : les blocs invisibles s'affichent |
 | Les joueurs sortent par le haut | Cliquez sur **Clôturer l'arène**. Le bouton **Toit de la clôture** est au même endroit : plat ou en dôme. L'arène est trop basse ? Marquez-la de nouveau avec un second point plus haut |
-| Les joueurs ne peuvent pas se frapper | Les 5 premières secondes après l'entrée sont protégées. Tant que le boss est en vie, tous ne combattent que lui : `no-pvp` dans les réglages communs du boss |
+| Les joueurs ne peuvent pas se frapper | Les 5 premières secondes après l'entrée sont protégées. Tant que le boss est en vie, tous ne combattent que lui : `no-pvp: true` dans les réglages communs du boss |
 | Le boss ou le coffre de la mort ne vient pas | Ils ne viennent que dans les arènes PvP, pas dans celles de duel. Vérifiez quelles arènes sont cochées et la difficulté du monde : en paisible, il n'y a pas de mobs |
 
 <a id="arena-board"></a>
@@ -7100,6 +7220,8 @@ Un clic sur l'arène dans la liste ouvre sa fiche. On peut changer à tout momen
 Le tableau apparaît à l'entrée et disparaît à la sortie : l'ancien revient tout seul. Si vous avez TAB, il cède la place au nôtre pendant ce temps. Rien à régler.
 
 Les lignes, le titre et un aspect à part pour le duel se changent dans « Arènes PvP et de duel » → « Réglages communs » ou dans le fichier. En bas se trouve l'adresse de `server-site`.
+
+**Tableau du duel (1.6.2) :** l'adversaire et ses cœurs, votre ping et le sien, la mise et le temps restant. Lignes : `board.duel-lines` ; nouvelles valeurs : `%enemy_hearts%`, `%ping%`, `%enemy_ping%`.
 
 ```yaml
 # plugins/IBEconomy/pvp/arenas.yml
@@ -7168,7 +7290,7 @@ Tout cela se fait aussi à la souris : `/ibe editor` → « Placer un hologramme
 <a id="duels"></a>
 ## 65. Duels avec mise: `/duel` (1.6.0)
 
-Un joueur en défie un autre et annonce la mise. Les deux acceptent, l'argent est pris aux deux, et le vainqueur prend la cagnotte.
+Un joueur en défie un autre et choisit un des **trois duels** : avec les kits du serveur, pour l'argent ou pour tout. Les deux acceptent, les mises sont prélevées et le vainqueur prend la banque. La mise peut aussi être de 0.
 
 <p align="center"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" alt="Duels : une arène sous un dôme, le villageois, le début du combat, le tableau et la fenêtre" width="800"></a><br><sub>Duels : une arène sous un dôme, le villageois, le début du combat, le tableau et la fenêtre</sub></p>
 
@@ -7178,7 +7300,7 @@ La durée d'un duel est `max-minutes` : 5 au départ, `0` — jusqu'à la victoi
 
 **Comment ça se passe**
 
-1. `/duel` ouvre une fenêtre : la mise en bas, les têtes des joueurs en haut. Un clic sur une tête est un défi. Plus vite : `/duel Steve 5000`.
+1. `/duel` ouvre une fenêtre avec les têtes des joueurs. Cliquez sur une tête et choisissez un des trois duels ; la mise se règle au même endroit, `0` : sans mise. Plus vite : `/duel Steve argent 5000`.
 2. L'adversaire voit dans le chat les boutons « accepter » et « refuser ». Il a 60 secondes. Les commandes marchent aussi : `/duel accept` ou `/duel deny`.
 3. Les deux sont envoyés dans l'arène de duel, 5 secondes de compte à rebours, et le combat commence.
 4. Le vainqueur reçoit la cagnotte, les deux reviennent là où ils étaient.
@@ -7197,7 +7319,7 @@ La durée d'un duel est `max-minutes` : 5 au départ, `0` — jusqu'à la victoi
 2. « Duels avec mise » → « Où ça marche » → cochez la carte.
 3. Placez un villageois : « Villageois : duels ». Facultatif, `/duel` marche sans lui.
 
-Sans arène de duel, la paire se bat dans une arène PvP ordinaire parmi les autres. Vous n'en voulez pas ? Coupez « Sans arène de duel — arène commune ». Les objets du perdant tombent : le vainqueur a 10 secondes (`return-seconds`) pour les ramasser, puis il revient ; plus tôt par le villageois « Sortie » ou `/arena leave`. Pour que rien ne tombe, activez « Objets gardés à la mort » dans l'arène.
+Sans arène de duel, la paire se bat dans une arène PvP ordinaire parmi les autres. Vous ne voulez pas ? Désactivez `on-common-arena`.
 
 ```yaml
 # plugins/IBEconomy/pvp/duels.yml
@@ -7206,6 +7328,9 @@ currency: ""            # vide — l'argent de la carte, rubies est possible aus
 min-stake: 0
 max-stake: 100000
 tax-percent: 5          # combien va au trésor
+modes: {kit: true, money: true, all: true}
+kit-reward: 0
+kit-reward-per-day: 10
 accept-seconds: 60
 start-seconds: 5
 max-minutes: 5
@@ -7216,10 +7341,82 @@ protect: true           # les autres ne blessent pas les duellistes ; false — 
 
 Chaque bouton et chaque réglage : [EDITOR](EDITOR.fr.md#duels).
 
+<a id="duel-modes"></a>
+### Trois sortes de duels (1.6.2)
+
+<p align="center"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" alt="Les trois types de duels et le tableau du combat" width="800"></a><br><sub>Les trois types de duels et le tableau du combat</sub></p>
+
+| Duel | Avec quoi on se bat | Ce que perd le perdant |
+|---|---|---|
+| **Avec les kits du serveur** | les deux reçoivent le même kit ; les affaires personnelles sont rangées puis rendues après le combat | seulement la mise |
+| **Pour l'argent** | ses propres affaires ; chacun garde son inventaire | la mise et ce qu'il a utilisé : pommes, potions, flèches |
+| **Pour tout** | ses propres affaires | la mise et tout l'inventaire : il tombe, le vainqueur le ramasse |
+
+Choisissez le rival dans la fenêtre `/duel`, chez le villageois des duels ou avec un hologramme (`/ibholo set <hologramme> click duel`), et la fenêtre des trois duels s'ouvre. Les commandes vont plus vite, `Tab` propose chaque mot dans la langue du joueur :
+
+```
+/duel Steve                    # choisir un des trois duels
+/duel Steve kits épéiste       # kit du serveur, sans mise
+/duel Steve kits épéiste 1000  # le même kit et 1000 chacun
+/duel Steve argent 1000        # ses affaires, chacun les garde
+/duel Steve tout 1000          # argent et tout l'inventaire
+/duel Steve tout 0             # seulement l'inventaire, sans argent
+```
+
+- Les mots `kit`, `money` et `all` marchent dans toutes les langues.
+- **Quitter le jeu pendant le combat, c'est perdre.** La victoire et les mises vont au rival. Avec les kits et pour l'argent, celui qui part garde son inventaire ; pour tout, il tombe.
+- Dans un duel pour tout, le vainqueur a 10 secondes (`return-seconds`) pour ramasser les objets, puis il revient.
+- Un des duels est inutile ? `/ibe editor` → page 2 → duels : désactivez-le. S'il n'en reste qu'un, pas de fenêtre de choix.
+- Le bouton d'arène qui garde les objets concerne les combats ordinaires : le duel suit sa propre règle.
+
+<a id="duel-kits"></a>
+### Kits de duel : prêts et les vôtres (1.6.2)
+
+Cinq kits sont prêts : **Épéiste**, **Guerrier** (bouclier et arbalète), **Archer**, **Potions** (force, vitesse, soin) et **Netherite** (totems et pommes enchantées). Un kit n'existe que pendant le combat : impossible de le jeter, de le mettre dans un coffre ou de le vendre, et il disparaît à la fin. Vos affaires, l'expérience et les effets reviennent, même si le serveur plante en plein combat. Chaque kit prêt contient des potions jetables de Force II, de Rapidité II et de Résistance au feu, 99 de chaque dans une case, et 3 piles de perles de l'Ender (48).
+
+**Faire votre propre kit**
+
+1. Rangez les objets dans votre inventaire comme ils doivent être au combat : armure portée, bouclier ou totem en seconde main, épée, potions et nourriture à leur place.
+2. `/ibe editor` → page 2 → duels → « Kits de duel ». Cliquez un kit prêt ou ajoutez-en un.
+3. « Enregistrer mon inventaire comme kit » avec **Maj+clic**. Vos affaires restent à vous.
+4. Choisissez le nom, l'icône et, si vous voulez, des effets pour tout le combat. La permission réserve un kit à certains, par exemple `group.vip`.
+5. Défiez un ami : `/duel Steve kits`.
+
+Modifier un kit prêt : « Prendre le kit », réorganisez et enregistrez de nouveau.
+
+**Quantités et objets à la souris.** Ouvrez la fiche du kit et cliquez sur le livre du contenu. La fenêtre montre le kit par cases : en haut l'armure et la seconde main, en bas la barre rapide.
+
+- Clic sur un objet : un de plus. Clic droit : un de moins. Avec Maj : par 16. À 0, il disparaît du kit.
+- Une case contient jusqu'à 99 objets, potions comprises. Armures et armes toujours une par une.
+- Clic sur un objet de votre propre inventaire, en bas : une copie est ajoutée au kit, le vôtre reste chez vous.
+
+<p align="center"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" alt="Ce que contient le kit : clic — un de plus, clic droit — un de moins" width="420"></a><br><sub>Ce que contient le kit : clic — un de plus, clic droit — un de moins</sub></p>
+
+**La récompense du serveur** pour une victoire avec kits est coupée au départ. « Récompense d'une victoire avec kits » fixe la somme, « Récompenses par jour, au plus » vaut 10, pour que deux amis ne fabriquent pas d'argent.
+
+```yaml
+# plugins/IBEconomy/pvp/duel-kits.yml
+kits:
+  sword:
+    name: "{t:dkn-sword}"
+    icon: DIAMOND_SWORD
+    enabled: true
+    permission: ""
+    effects: []                 # "speed:1:600"
+    items:
+      "helmet": {item: DIAMOND_HELMET, enchants: ["protection:2"]}
+      "offhand": {item: SHIELD}
+      "0": {item: DIAMOND_SWORD, enchants: ["sharpness:3"]}
+      "1": {item: GOLDEN_APPLE, amount: 8}
+      "2": {item: SPLASH_POTION, potion: STRONG_STRENGTH, amount: 99, max-stack: 99}   # 99 / slot
+      "3-5": {item: ENDER_PEARL, amount: 16}
+      "6-21": {item: SPLASH_POTION, potion: STRONG_HEALING}
+```
+
 ---
 
 <a id="combat-mode"></a>
-## 66. Mode combat: `/pvp` (1.6.0)
+## 66. Mode combat: `/pvpmode` (1.6.0)
 
 Un joueur est frappé : un combat de 15 secondes commence pour les deux. Tant qu'il dure, pas de fuite par commande, et qui quitte le jeu meurt et perd ses objets. Chaque nouveau coup relance le compte.
 
@@ -7252,15 +7449,16 @@ Dans les arènes PvP du plugin, le mode combat marche toujours, même si aucune 
 | `seconds` | combien de secondes dure un combat |
 | `block-commands` · `allowed-commands` | interdire les commandes ; lesquelles sont permises |
 | `no-flight` · `no-elytra` | couper le vol ; interdire les élytres |
-| `action-bar` · `health-bar` | temps au-dessus de la barre ; santé de l'adversaire en haut |
+| `action-bar` · `health-bar` | temps au-dessus de la barre ; après votre coup, `hit-seconds` secondes : nom, cœurs et dégâts, `Steve ❤❤❤❤❤ (-3.5)` |
+| `top-bar` | la vie de l'adversaire aussi en barre en haut ; éteint au départ, le haut est pour le boss |
 | `quit-is-death` | parti en combat — mort |
 | `kill-messages` · `messages` | vos messages de victoire : `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `newbie-minutes` | un débutant n'est pas frappé pendant ses 30 premières minutes de jeu ; il lève la protection avec `/pvp on` ; 0 — coupé |
-| `cooldowns` | pause entre pommes enchantées 20 secondes, aucune entre pommes dorées |
-| `toggle.enabled` | un joueur coupe son PvP avec `/pvp off`. Coupé ; il faut aussi la permission `ibeconomy.pvp.toggle` |
+| `newbie-minutes` | un débutant n'est pas frappé pendant ses 30 premières minutes de jeu ; il lève la protection avec `/pvpmode on` ; 0 — coupé |
+| `cooldowns` | pause entre pommes enchantées 20 secondes, aucune entre pommes dorées ; contre un boss il n'y a pas de pause (`at-boss`) |
+| `toggle.enabled` | un joueur coupe son PvP avec `/pvpmode off`. Coupé ; il faut aussi la permission `ibeconomy.pvp.toggle` |
 | `enchanted-apple-recipe` | recette de la pomme dorée enchantée : une pomme et 8 blocs d'or. Le jeu n'a pas cette recette, donc coupée au départ |
 
-`/pvp` sans mots dit au joueur s'il est en combat et combien de protection de débutant il lui reste.
+`/pvpmode` sans mots dit au joueur s'il est en combat et combien de protection de débutant il lui reste.
 
 <a id="trap"></a>
 ### Piège : un cube d'obsidienne: `/trap` (1.6.0)
@@ -7397,6 +7595,8 @@ Chaque événement a ses réglages, mais tous sont faits pareil :
 | Marchand secret | désactivée | activez-la — plus besoin de le chercher avec l'indice, la flèche mène droit à lui |
 | Coursier | activée | désactivez-la — à la place de la barre, le joueur reçoit les coordonnées du destinataire dans le chat |
 
+**Depuis la 1.6.2, les barres d'événements en haut de l'écran sont désactivées au départ**, sur les serveurs mis à jour aussi : plusieurs événements à la fois cachaient l'écran. Les joueurs voient les événements dans le chat, sur l'hologramme des événements, chez le villageois des événements et dans `/mapevents`. Vous voulez une barre ? Airdrop et marchand secret : `compass` ; concours : « Barre en haut » (`boss-bar` dans `events/contests.yml`). Une fois activée, elle le reste.
+
 **Où la régler :** `/ibe editor` → page suivante → largage (réglages communs), marchand secret (réglages) ou coursier → **« Boussole en haut de l'écran »**. Un clic l'active, un autre la désactive. L'effet est immédiat, même si la caisse est déjà tombée. La couleur de la barre est à côté.
 
 ```yaml
@@ -7480,7 +7680,7 @@ Chaque bouton et chaque réglage : [EDITOR](EDITOR.fr.md#trader).
 <a id="contests"></a>
 ## 69. Événements : concours: `/contest` (1.6.0)
 
-Toutes les heures et demie, tous les joueurs de la carte s'affrontent 10 minutes. En haut de l'écran : le temps, vos points et le premier. Les trois premiers reçoivent des prix ; il suffit de jouer pour participer.
+Toutes les heures et demie, tous les joueurs de la carte s'affrontent 10 minutes. `/contest` affiche le temps, vos points et le premier. Les trois premiers reçoivent des prix ; il suffit de jouer pour participer.
 
 | Type | Points pour |
 |---|---|
@@ -7517,7 +7717,9 @@ Toutes les quatre heures un boss arrive et tous le combattent ensemble. Sa sant�
 
 <p align="center"><a href="images/gallery/1.6.0-boss.png"><img src="images/gallery/1.6.0-boss.png" alt="Deux boss dans l'arène avec leurs serviteurs, l'hologramme du boss et le coffre de la mort" width="700"></a><br><sub>Deux boss dans l'arène avec leurs serviteurs, l'hologramme du boss et le coffre de la mort</sub></p>
 
-Deux boss sont prêts : « Roi Wither » et « Géant des sables ». Chacun a ses tours, vous pouvez ajouter les vôtres. Un boss ne casse pas de blocs.
+Cinq boss sont prêts, du faible au très fort. À chaque fois, **un boss au hasard** apparaît : pas celui de la dernière fois dans cette arène, et des arènes différentes reçoivent des boss différents. Le niveau se voit dans le nom et la couleur de la barre. Chacun a ses attaques et ses prix, et vous pouvez ajouter les vôtres. Un boss ne casse pas de blocs.
+
+Mise à jour depuis 1.6.0 ou 1.6.1 ? Les nouveaux boss s'ajoutent seuls, les deux anciens reçoivent la nouvelle force et la nouvelle cagnotte. Vos propres boss ne changent pas.
 
 **Comment l'activer**
 
@@ -7528,39 +7730,56 @@ Deux boss sont prêts : « Roi Wither » et « Géant des sables ». Chacun a se
 | Réglage | Ce que c'est |
 |---|---|
 | `arenas` | dans quelles arènes : `[all]` — toutes, `[pvp-1, pvp-2]` — celles-ci, vide — aucune |
+| `tier` · `chance` | niveau et chance : `common`, `rare`, `epic`, `legendary`, `mythic` ; le double apparaît deux fois plus souvent, `0` — seulement avec le bouton de lancement |
 | `mob` · `health` · `damage` · `speed` · `size` | quelle créature, combien de santé, sa force, sa vitesse et sa taille. [Rendre un boss plus fort ou plus faible](#boss-strength) |
 | `money` | argent pour tous, partagé selon les dégâts |
 | `min-damage-percent` | qui a fait moins que ce pourcentage n'a pas de récompense |
 | `start-on` | `all` — dans toutes les arènes cochées à la fois, `random` — dans une seule à chaque fois |
-| `no-pvp` | tant que le boss vit, les joueurs de l'arène ne se frappent pas, pour le combattre ensemble |
+| `no-pvp` | tant que le boss vit, les joueurs de l'arène ne se frappent pas, pour le combattre ensemble ; `false` — ils le peuvent, comme toujours |
 | `abilities` | tours : éclairs, repousser, attirer, brûler, empoisonner, appeler des serviteurs, rage en fin de combat; les serviteurs arrivent en même temps que le boss |
 | `ability-seconds` | toutes les combien de secondes un tour |
 
 L'hologramme `/ibholo create b1 boss` montre la santé du boss et les meilleurs aux dégâts, et quand il n'est pas là, combien de temps attendre. Commandes : `/mapevents start boss all`, `/mapevents start boss pvp-1`, `/mapevents stop boss all`.
 
-| Boss | Vie | Dégâts | Minutes | Argent pour tous |
-|---|---|---|---|---|
-| Roi Wither | 600 | 9 | 10 | 20000 |
-| Géant des sables | 900 | 12 | 12 | 30000 |
+| Boss | Niveau | Vie | Dégâts | Minutes | Argent pour tous |
+|---|---|---|---|---|---|
+| Brute pourrie | Commun | 200 | 10 | 8 | 1000 |
+| Reine des araignées | Rare | 400 | 15 | 8 | 4000 |
+| Chef à la hache | Épique | 1000 | 20 | 10 | 10000 |
+| Géant des sables | Légendaire | 1500 | 30 | 12 | 20000 |
+| Roi Wither | Mythique | 2000 | 40 | 12 | 40000 |
+
+<p align="center"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" alt="Cinq boss : le rang, la vie et les dégâts de chacun" width="800"></a><br><sub>Cinq boss : le rang, la vie et les dégâts de chacun</sub></p>
+
+40 dégâts tuent d'un coup un joueur sans armure ; en netherite avec Protection IV, un coup enlève environ 4 cœurs. Une attaque spéciale fait moins mal qu'un coup et ne tue pas d'un seul coup à distance un joueur bien protégé.
+
+Nouveau en 1.6.2 : `leap` saute et frappe le sol, `dash` fonce sur un joueur, `freeze` gèle 3 secondes, `blind` aveugle 4, `heal` se soigne de 5%, `shield` bouclier de 4 secondes (5 fois moins de dégâts), `fireballs` boules de feu, `blink` apparaît dans le dos. Chacune s'active d'un clic dans la fiche du boss.
+
+<p align="center"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" alt="La fiche d'un boss : tout se change à la souris" width="420"></a><br><sub>La fiche d'un boss : tout se change à la souris</sub></p>
 
 Chaque bouton et chaque réglage : [EDITOR](EDITOR.fr.md#boss).
 
 <a id="boss-cmi-bar"></a>
-### Une deuxième barre de vie de CMI
+### Barre de vie de CMI en haut : comment la retirer
 
-CMI affiche sa propre barre de vie pour chaque mob frappé, un boss en a donc deux. La nôtre a un cœur et vos dégâts ⚔, celle de CMI un nombre entre parenthèses comme `(-3,33)`. Pour masquer la barre de CMI, ajoutez les mobs des boss à sa liste :
+CMI est sur le serveur ? Il affiche en haut sa propre barre de vie pour tous ceux que vous frappez : joueurs, mobs et boss. Face au boss, il y a donc deux barres du même nom : la nôtre et celle de CMI, avec un nombre entre parenthèses, comme sur l'image. En duel et en PvP, notre plugin n'affiche rien en haut : la vie de l'adversaire est au-dessus de la barre rapide et sur le tableau.
+
+<p align="center"><img src="images/gallery/1.6.2-two-bars.png" alt="La barre de CMI en haut de l'écran" width="640"><br><sub>La barre de CMI en haut de l'écran</sub></p>
+
+**Comment la retirer**
+
+1. Ouvrez le fichier `plugins/CMI/config.yml`.
+2. Ctrl+F, cherchez `HpBarEnabled`. C'est dans la section `BossBar`.
+3. Remplacez `true` par `false` et enregistrez.
+4. Tapez `/cmi reload` sur le serveur.
 
 ```yaml
 # plugins/CMI/config.yml
 BossBar:
-  HpBarEnabled: true
-  HpBarBlackList:
-  - Ender_dragon
-  - Wither_skeleton   # Roi wither
-  - Husk              # Géant de sable
+  HpBarEnabled: false
 ```
 
-Puis `/cmi reload`. Les mobs ordinaires de ces types perdent aussi la barre. Vous avez créé un boss ? Ajoutez aussi son `mob`. Pour retirer la barre de CMI à tous les mobs : `HpBarEnabled: false`.
+La barre de CMI disparaît partout, la nôtre reste. Vous voulez la garder pour les mobs ordinaires ? Laissez `true` et ajoutez les mobs des boss à `HpBarBlackList` : `Zombie`, `Spider`, `Vindicator`, `Husk`, `Wither_skeleton`. En duel, celle de CMI restera : cette liste ne concerne que les mobs.
 
 <a id="boss-prizes"></a>
 ### Récompenses du boss : la cagnotte commune et trois places
@@ -7570,13 +7789,13 @@ Un boss donne deux récompenses différentes, et elles s’additionnent :
 | Récompense | Pour qui | Où la changer |
 |---|---|---|
 | **La cagnotte commune** | tous ceux qui ont fait au moins 1 % des dégâts (`min-damage-percent`). Partagée selon les dégâts | fiche du boss → « Argent pour tous, selon dégâts » |
-| **Prix des places** | les trois premiers aux dégâts, en plus de leur part | **Boss** → **Prix des trois places** |
+| **Prix des places** | les trois premiers aux dégâts, en plus de leur part | fiche du boss → **Prix des trois places** |
 
 **Exemple.** La cagnotte est de 30 000. Vous avez fait la moitié des dégâts et fini premier : vous recevez 15 000 de la cagnotte et en plus le prix de la première place.
 
 **Comment régler les prix des places**
 
-1. `/ibe editor` → **Page suivante** → **Boss** → **Prix des trois places**.
+1. `/ibe editor` → **Page suivante** → **Boss** → fiche du boss → **Prix des trois places**.
 2. Cliquez la première, la deuxième ou la troisième place.
 3. Remplissez ce qu’il faut, le reste peut rester vide :
 
@@ -7590,13 +7809,16 @@ Un boss donne deux récompenses différentes, et elles s’additionnent :
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
-prizes:
-  1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP pour 3 jours"}
-  2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
-  3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
+list:
+  wither-king:
+    prizes:
+      1: {money: 10000, currency: "", items: ["NETHERITE_INGOT:2"], commands: ["lp user %player% parent addtemp vip 3d"], text: "VIP pour 3 jours"}
+      2: {money: 50, currency: rubies, items: ["GOLDEN_APPLE:4"], commands: []}
+      3: {money: 2000, currency: "", items: [], commands: ["ibcase givekey %player% common 1"], text: "{key:common}"}
 ```
 
-- Les prix sont les mêmes pour tous les boss.
+- Chaque boss a ses prix, les prêts comme les vôtres. Une place vide ne donne rien ; l'argent de la cagnotte arrive quand même.
+- Mise à jour d'une ancienne version ? Les prix communs sont passés dans la fiche de chaque boss qui n'en avait pas, rien n'est perdu.
 - Le gagnant a quitté le serveur ou la carte ? L’argent arrive tout de suite, les objets et commandes attendent son retour sur la carte de l’arène. Plus de place dans l’inventaire — les objets vont dans `/ibmail`.
 - Les prix des [concours](#contests) se règlent de la même façon : **Concours** → **Prix des trois places**.
 - Quels mots les commandes comprennent et des exemples prêts : [ici](#command-words).
@@ -7617,7 +7839,7 @@ Chaque boss a ses propres réglages, tout se change à la souris. 15 personnes s
 | Bouton | Ce qu'il change |
 |---|---|
 | **Vie** | combien de temps il faut le frapper ; jusqu'à 1 000 000 |
-| **Dégâts par coup** | la force de ses coups. Ses capacités en prennent environ la moitié. Sous 30 % de vie, il frappe 1,4 fois plus fort |
+| **Dégâts par coup** | la force de ses coups. Ses capacités en prennent environ la moitié. Sous 30 % de vie, il frappe 1,25 fois plus fort |
 | **Vitesse, un zombie : 0.23** | sa vitesse ; au-dessus de 0.35, difficile de lui échapper |
 | **Taille, 1 — normale** | sa taille ; le nom au-dessus de sa tête monte tout seul |
 | **Capacités** | ce qu'il sait faire : éclairs, repousser, attirer, enflammer, empoisonner, appeler des serviteurs, rage à la fin. Clic — choisir celles qu'il faut |
@@ -7636,7 +7858,7 @@ Chaque boss a ses propres réglages, tout se change à la souris. 15 personnes s
 
 Le jeu compte environ deux coups par seconde sur un même mob, quel que soit le nombre de joueurs. Avec de bonnes épées, 900 de vie font donc environ une demi-minute de coups d'affilée, et 6000 environ 4–5 minutes. En vrai, c'est plus long : on s'éloigne, on se soigne et on combat les serviteurs.
 
-**Votre propre boss :** dans la liste des boss, cliquez sur **Ajouter**, choisissez le mob, le nom, la vie et les dégâts. Pour que lui seul vienne, désactivez **Actif** chez les autres.
+**Votre propre boss :** dans la liste des boss, cliquez sur **Ajouter**, choisissez le mob, le nom, la vie et les dégâts. Pour que lui seul vienne, désactivez **Actif** chez les autres. En ajoutant un boss, écrivez le nom dans n'importe quelle langue : ce sera son nom, et le plugin crée lui-même le nom interne du fichier. La couleur du nom a son propre bouton.
 
 ```yaml
 # plugins/IBEconomy/events/boss.yml
@@ -7777,11 +7999,15 @@ Avec `storage.type: mysql`, le plugin garde dans la base une copie récente de s
 | `/arena [id]` | fenêtre des arènes ; `/arena pvp-1` — directement dans celle-ci | `ibeconomy.arena` |
 | `/arena leave` | sortir de l'arène | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` | top des combattants de l'arène | `ibeconomy.arena` |
-| `/duel [player] [stake]` | duels : la fenêtre ou le défi direct | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | comme `/arena` : fenêtre des arènes ; `/pvp pvp-1` — directement dans celle-ci, `/pvp leave` — sortir | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` | duels : la fenêtre ou le défi direct | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | duel avec un kit du serveur : vos affaires sont rangées puis rendues | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | duel pour l'argent avec ses affaires, chacun garde son inventaire | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | duel pour tout : la mise et tout l'inventaire du perdant | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` | accepter le défi, refuser | `ibeconomy.duel` |
 | `/duel test [arena]` | un admin essaie seul l'arène de duels : points et tableau, sans mise ; sortir : `/arena leave` | `ibeconomy.admin` |
-| `/pvp` | êtes-vous en combat, protection de débutant | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` | couper et remettre son PvP | `ibeconomy.pvp.toggle` |
+| `/pvpmode` | êtes-vous en combat, protection de débutant | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` | couper et remettre son PvP | `ibeconomy.pvp.toggle` |
 | `/mapevents` | événements de la carte : ce qui se passe et quand vient le suivant | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` | lancer ou arrêter un événement | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` | téléportation vers l'endroit, à environ 10 blocs | `ibeconomy.mapevents.admin` |
@@ -7801,8 +8027,8 @@ Avec `storage.type: mysql`, le plugin garde dans la base une copie récente de s
 | `ibeconomy.arena` | tous | arènes : entrer, sortir, top |
 | `ibeconomy.arena.bypass` | personne | entrer dans une arène fermée sans l'entrée |
 | `ibeconomy.duel` | tous | duels avec mise |
-| `ibeconomy.pvp` | tous | `/pvp` : combat et protection de débutant |
-| `ibeconomy.pvp.toggle` | personne | `/pvp on` et `/pvp off`, il faut aussi `toggle.enabled` |
+| `ibeconomy.pvp` | tous | `/pvpmode` : combat et protection de débutant |
+| `ibeconomy.pvp.toggle` | personne | `/pvpmode on` et `/pvpmode off`, il faut aussi `toggle.enabled` |
 | `ibeconomy.combat.bypass` | admins | les commandes marchent en combat |
 | `ibeconomy.mapevents` | tous | fenêtre des événements |
 | `ibeconomy.mapevents.admin` | admins | `/mapevents start`, `stop` et `tp`, le bouton de téléportation dans le chat |
@@ -7827,10 +8053,12 @@ Avec `storage.type: mysql`, le plugin garde dans la base une copie récente de s
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` | victoires en duel : `day`, `week`, `wipe`, `all` ; place dans le top des duels |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` | le joueur est-il en combat (`true`/`false`), combien de secondes, avec qui |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` | le joueur est-il en duel, adversaire, sa santé, mise, temps |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | type de duel et kit |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` | duels gagnés et perdus |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` | ce qui se passe et quand vient le suivant ; pareil avec `trader`, `contest`, `boss`, `deathchest` |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` | concours : points, place, les trois premiers |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` | boss : nom, santé, santé totale, vos dégâts |
+| `%ibeco_boss_tier%` (1.6.2) | niveau du boss |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` | les meilleurs aux dégâts |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` | coursier : mètres jusqu'au destinataire, temps, colis restants aujourd'hui |
 

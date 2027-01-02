@@ -84,6 +84,10 @@ public final class ActivityTops extends Feature implements Listener {
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
+        if (killer == null) { // 1.6.2: вышел через несколько секунд после удара — убийство того, с кем дрался / left a few seconds after a hit — the kill goes to the one he fought
+            UUID by = this.plugin.extras().combat().killer(victim);
+            killer = by == null ? null : org.bukkit.Bukkit.getPlayer(by);
+        }
         if (!this.enabled || killer == null || killer.getUniqueId().equals(victim.getUniqueId()) || this.plugin.extras().arenas().counts(victim)) {
             return; // 1.6.0: убийства на арене записывает сама арена, в оба топа / arena kills are written by the arena itself, into both tops
         }

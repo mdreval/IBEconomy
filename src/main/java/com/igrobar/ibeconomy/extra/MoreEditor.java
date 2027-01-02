@@ -89,10 +89,11 @@ final class MoreEditor {
         all.put(22, at(Material.GOLD_NUGGET, "me2-casino", this.list(MoreBooks.casino())));
         all.put(23, at(Material.WHITE_BANNER, "me2-clans", this::clans));
         all.put(24, at(Material.EMERALD_BLOCK, "me2-stores", this.stores::shops));
+        all.put(25, at(Material.BLAST_FURNACE, "me2-powerblocks", this.list(MoreBooks.powerBlocks())));
         all.put(28, at(Material.CHEST, "me2-airdrop", this.list(MoreBooks.airdrop())));
         all.put(29, at(Material.WANDERING_TRADER_SPAWN_EGG, "me2-trader", this::trader));
         all.put(30, at(Material.GOLDEN_HELMET, "me2-contest", this::contest));
-        all.put(31, at(Material.WITHER_SKELETON_SKULL, "me2-boss", this::boss));
+        all.put(31, at(Material.WITHER_SKELETON_SKULL, "me2-boss", this.list(MoreBooks.boss())));
         all.put(32, at(Material.LEATHER_BOOTS, "me2-courier", this.card(MoreBooks.courier())));
         all.put(37, at(Material.IRON_SWORD, "me2-arenas", this.list(MoreBooks.arenas())));
         all.put(38, at(Material.GOLDEN_SWORD, "me2-duels", this.card(MoreBooks.duels())));
@@ -125,10 +126,6 @@ final class MoreEditor {
 
     private void contest(Player player, Consumer<Player> back) {
         this.window(player, "me2-contest-title", 4, new LinkedHashMap<>(Map.of(12, at(Material.COMPARATOR, "me2-contest-list", this.list(MoreBooks.contests())), 14, at(Material.GOLD_BLOCK, "me2-prizes", this.list(MoreBooks.places("contest-prizes", "contests.yml"))))), 27, back);
-    }
-
-    private void boss(Player player, Consumer<Player> back) {
-        this.window(player, "me2-boss-title", 4, new LinkedHashMap<>(Map.of(12, at(Material.WITHER_SKELETON_SKULL, "me2-boss-list", this.list(MoreBooks.boss())), 14, at(Material.GOLD_BLOCK, "me2-prizes", this.list(MoreBooks.places("boss-prizes", "boss.yml"))))), 27, back);
     }
 
     private void drinks(Player player, Consumer<Player> back) {

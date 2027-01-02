@@ -428,6 +428,9 @@ final class YamlCards {
             raw = group == null ? id : this.plugin.groupDisplayName(group, player);
         }
         raw = raw.isBlank() ? id : raw;
+        if (book.id().equals("boss") && one != null && one.getString("color", "").startsWith("&")) {
+            raw = one.getString("color") + Text.strip(Text.color(this.tags(player, raw)));
+        }
         return Text.color("&f") + Text.color(this.tags(player, raw).replace("{target}", one == null ? "" : String.valueOf(one.get("target", ""))).replace("%target%", one == null ? "" : String.valueOf(one.get("target", ""))));
     }
 
@@ -632,6 +635,56 @@ final class YamlCards {
         return all;
     }
 
+    /** Название новой кнопки ещё не меняли. / A new button's name hasn't been changed yet. */
+    private boolean justMade(Player player, String name) {
+        return name.equals("&fНовая кнопка / New button") || name.equals(this.local(player, MenuEditor.NEW_NAME));
+    }
+
+    /** {new:boss} — «Новый босс» на языке того, кто создаёт. / {new:boss} — "New boss" in the language of the one who creates. */
+    Object local(Player player, Object value) {
+        if (!(value instanceof String text) || !text.contains("{new:")) {
+            return value;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\\{new:([a-z-]+)}").matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            matcher.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(this.text(player, "new-" + matcher.group(1))));
+        }
+        return matcher.appendTail(out).toString();
+    }
+
+    /** Что написал админ, то и название; цвет — готовый, если не указал своего. / What the admin typed is the name; the colour is the ready one unless he gave his own. */
+    private static String title(String ready, String typed) {
+        String text = typed.strip();
+        if (ready.contains("{target}")) {
+            return ready; // имя задания собирается само / a quest's name is put together by itself
+        }
+        java.util.regex.Matcher colour = java.util.regex.Pattern.compile("^(?:&[0-9a-fk-or])+").matcher(ready);
+        return text.startsWith("&") || !colour.find() ? text : colour.group() + text;
+    }
+
+    private static final String CYRILLIC = "абвгдеёжзийклмнопрстуфхцчшщъыьэюяіїєґ";
+    private static final String[] LATIN = {"a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "ts", "ch", "sh", "sch", "", "y", "", "e", "yu", "ya", "i", "yi", "ye", "g"};
+
+    /** 1.6.2: внутреннее имя из названия на любом языке: «Ледяной король» → ledyanoy-korol; занято — ledyanoy-korol-2. / The inner name out of a name in any language; taken — with a number. */
+    static String slug(String typed, String other, java.util.Collection<String> taken) {
+        StringBuilder out = new StringBuilder();
+        for (char c : java.text.Normalizer.normalize(Text.strip(Text.color(typed)).toLowerCase(Locale.ROOT).replace('ł', 'l').replace('ı', 'i').replace("ß", "ss"), java.text.Normalizer.Form.NFC).toCharArray()) {
+            int at = CYRILLIC.indexOf(c);
+            out.append(at >= 0 ? LATIN[at] : java.text.Normalizer.normalize(String.valueOf(c), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", ""));
+        }
+        String id = out.toString().replaceAll("[^a-z0-9_]+", "-").replaceAll("^-+|-+$", "");
+        id = id.length() > 32 ? id.substring(0, 32).replaceAll("-+$", "") : id;
+        if (id.length() < 2) {
+            id = id.isEmpty() ? other : other + "-" + id; // иероглифы и знаки: boss, boss-2… / hieroglyphs and signs
+        }
+        String free = id;
+        for (int i = 2; taken.contains(free); i++) {
+            free = id + "-" + i;
+        }
+        return free;
+    }
+
     private void create(Player player, Book book, int page, Consumer<Player> back) {
         if (this.numbered(book)) {
             List<String> ids = this.ids(book);
@@ -639,16 +692,25 @@ final class YamlCards {
             this.fresh(player, book, String.valueOf(next), Map.of(), who -> this.list(who, book, 999, back));
             return;
         }
-        this.editor.ask(player, "cd-ask-id", typed -> {
-            String id = typed.strip().toLowerCase(Locale.ROOT).replace(' ', '-');
-            if (!id.matches("[a-z0-9_-]{2,32}")) {
+        // имя привилегии — группа LuckPerms, она только латиницей; остальное можно назвать на любом языке
+        // a privilege's name is a LuckPerms group, Latin only; anything else may be named in any language
+        boolean strict = book.id().equals("ranks");
+        boolean named = !strict && book.fresh().get("name") instanceof String;
+        this.editor.ask(player, named ? "cd-ask-name" : "cd-ask-id", typed -> {
+            String id = strict ? typed.strip().toLowerCase(Locale.ROOT).replace(' ', '-') : slug(typed, book.id(), this.ids(book));
+            if (!id.matches("[a-z0-9_-]{2,48}")) {
                 this.plugin.lang().send(player, "cd-bad-id");
             } else if (this.ids(book).contains(id)) {
                 this.plugin.lang().send(player, "cd-taken", "%name%", id);
             } else {
                 Map<List<String>, Object> all = new LinkedHashMap<>();
+                Map<String, Object> ready = new LinkedHashMap<>(book.fresh());
+                ready.replaceAll((key, value) -> this.local(player, value));
+                if (named) {
+                    ready.put("name", title(String.valueOf(ready.get("name")), typed));
+                }
                 // новая привилегия — своя группа LuckPerms, а не newrank / a new privilege has its own LuckPerms group, not newrank
-                book.fresh().forEach((key, value) -> {
+                ready.forEach((key, value) -> {
                     if (value instanceof Map<?, ?> inner && !inner.isEmpty() && !book.id().equals("ranks") && !book.id().equals("quests") && !book.id().equals("path")) {
                         flat(Map.of(key, value), this.full(book, id), all);
                         return;
@@ -674,6 +736,7 @@ final class YamlCards {
         }
         String key = own;
         Map<String, Object> values = new LinkedHashMap<>(book.fresh());
+        values.replaceAll((name, value) -> this.local(player, value));
         values.putAll(more);
         Map<List<String>, Object> all = new LinkedHashMap<>();
         if (this.yaml(book.file()).get(String.join(".", book.base())) instanceof List<?>) {
@@ -1152,7 +1215,7 @@ final class YamlCards {
         if (one == null || one.getString("permission", "").isBlank()) {
             changes.put(this.full(book, id, "permission"), "ibeconomy.menu.admin");
         }
-        if (one != null && one.getString("name", "").equals(MenuEditor.NEW_NAME)) {
+        if (one != null && this.justMade(player, one.getString("name", ""))) {
             changes.put(this.full(book, id, "name"), "{t:cd-editor}");
             changes.put(this.full(book, id, "material"), "CRAFTING_TABLE");
         }
@@ -1312,7 +1375,7 @@ final class YamlCards {
         String name = one.getString("name", one.getString("display-name", "")).trim();
         // {t:…} — название от плагина: его кнопка меняет дело, меняется и вид / {t:…} — a name from the plugin: its button gets another job and another look
         boolean stock = name.contains("{t:");
-        if (all || name.isBlank() || stock || name.contains("{action-name:") || name.equals(MenuEditor.NEW_NAME)) {
+        if (all || name.isBlank() || stock || name.contains("{action-name:") || this.justMade(player, name)) {
             changes.put(this.full(book, id, "name"), "&e{action-name:" + action + "}");
         }
         List<String> lore = CustomMenus.strings(one, "lore");
@@ -1732,7 +1795,7 @@ final class YamlCards {
                 new Field("period", Kind.CHOICE, Material.CLOCK, 1, List.of("daily", "weekly")), new Field("type", Kind.CHOICE, Material.COMPASS, 1, EVENTS), new Field("target", Material.TARGET, 5),
                 new Field("filter", Kind.TEXT, Material.HOPPER), new Field("maps", Kind.LIST, Material.MAP)), with(rewards(), List.of(new Field("reward.xp", Material.EXPERIENCE_BOTTLE, 5)))),
                 List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("daily-count", Material.SUNFLOWER, 1), new Field("weekly-count", Material.GOLD_BLOCK, 1), new Field("disabled-maps", Kind.LIST, Material.BARRIER)),
-                List.of("quests"), map("period", "daily", "type", "mine", "target", 50, "name", "&fНовое задание / New quest: {target}", "icon", "PAPER", "reward", map("money", 100, "xp", 10)), false, false);
+                List.of("quests"), map("period", "daily", "type", "mine", "target", 50, "name", "&f{new:quest}: {target}", "icon", "PAPER", "reward", map("money", 100, "xp", 10)), false, false);
     }
 
     static Book jobs() {
@@ -1742,7 +1805,7 @@ final class YamlCards {
         return new Book("jobs", "config.yml", List.of("jobs", "list"), Material.IRON_PICKAXE, List.copyOf(fields),
                 List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("max-jobs", Material.CHEST, 1), new Field("max-level", Material.EXPERIENCE_BOTTLE, 5), new Field("level-bonus-percent", Material.GOLD_INGOT, 1),
                         new Field("rejoin-cooldown-minutes", Material.CLOCK, 5), new Field("xp-base", Material.LAPIS_LAZULI, 10), new Field("currency", Kind.CURRENCY, Material.EMERALD), new Field("disabled-maps", Kind.LIST, Material.BARRIER)),
-                List.of("jobs"), map("name", "Новая работа / New job", "description", "", "icon", "IRON_PICKAXE", "break", map("STONE", 0.1)), false, false);
+                List.of("jobs"), map("name", "{new:job}", "description", "", "icon", "IRON_PICKAXE", "break", map("STONE", 0.1)), false, false);
     }
 
     /** 1.5.8: рамка, заливка и надписи окна «Привилегии». / The frame, the fill and the texts of the "Privileges" window. */
@@ -1769,7 +1832,7 @@ final class YamlCards {
                 new Field("slot", Kind.NUMBER, Material.HOPPER, 1, List.of("0", "35")), new Field("worlds", Kind.LIST, Material.MAP), new Field("open", Kind.CHOICE, Material.BOOK, 1, List.of("#menus"))),
                 List.of(new Field("enabled", Kind.BOOL, Material.LEVER), new Field("held-slot", Kind.NUMBER, Material.STICK, 1, List.of("-1", "8")), new Field("protect", Kind.BOOL, Material.SHIELD), new Field("movable", Kind.BOOL, Material.PISTON),
                         new Field("hide-on-drop", Kind.BOOL, Material.HOPPER_MINECART), new Field("hidden-until", Kind.CHOICE, Material.CLOCK, 1, List.of("world-change", "join")), new Field("left-click", Kind.BOOL, Material.LEVER)),
-                List.of("menu-items"), map("worlds", List.of("world"), "slot", 8, "material", "CLOCK", "name", "&e&lМеню / Menu", "lore", List.of("{t:mi-click}"), "open", "hub"), false, false);
+                List.of("menu-items"), map("worlds", List.of("world"), "slot", 8, "material", "CLOCK", "name", "&e&l{new:menu}", "lore", List.of("{t:mi-click}"), "open", "hub"), false, false);
     }
 
     /** Кнопка меню из папки menus. / A button of a menu from the menus folder. */
@@ -1849,6 +1912,6 @@ final class YamlCards {
                 new Field("type", Kind.CHOICE, Material.COMPASS, 1, EVENTS), new Field("target", Material.TARGET, 1), new Field("filter", Kind.TEXT, Material.HOPPER), new Field("open", Kind.ACTION, Material.OAK_BUTTON)), rewards()),
                 List.of(new Field("finish.money", Material.GOLD_BLOCK, 100), new Field("finish.currency", Kind.CURRENCY, Material.EMERALD), new Field("finish.commands", Kind.LIST, Material.COMMAND_BLOCK), new Field("maps", Kind.LIST, Material.MAP),
                         new Field("name", Kind.TEXT, Material.NAME_TAG), new Field("icon", Kind.ICON, Material.ITEM_FRAME), new Field("go", Kind.ACTION, Material.ENDER_PEARL)),
-                List.of("paths", path), map("type", "mine", "target", 10, "icon", "PAPER", "name", "&fНовый шаг / New step", "hint", "", "reward", map("money", 100)), false, true);
+                List.of("paths", path), map("type", "mine", "target", 10, "icon", "PAPER", "name", "&f{new:step}", "hint", "", "reward", map("money", 100)), false, true);
     }
 }

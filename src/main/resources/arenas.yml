@@ -32,9 +32,9 @@ count-same-ip: false
 
 # Табло справа, пока игрок на арене: само появляется и само убирается, прежнее возвращается. mode: own — своё, off — нет (например, если строки
 # показывает TAB). Строки: %arena% %fighters% %kills% %deaths% %streak% %earned% %combat% %place% %total% %leader% %leader_kills% %site%,
-# в дуэли ещё %enemy% %enemy_health% %stake% %time%. Можно и %любые плейсхолдеры%.
+# в дуэли ещё %enemy% %enemy_hearts% %enemy_health% %ping% %enemy_ping% %stake% %time%. Можно и %любые плейсхолдеры%.
 # The sidebar while a player is in an arena: it appears and goes away by itself, the former one comes back. mode: own or off (say, when TAB shows
-# the lines). The lines: see above; in a duel also %enemy% %enemy_health% %stake% %time%. %Any placeholders% work too.
+# the lines). The lines: see above; in a duel also %enemy% %enemy_hearts% %enemy_health% %ping% %enemy_ping% %stake% %time%. %Any placeholders% work too.
 board:
   enabled: true
   mode: own
@@ -55,11 +55,15 @@ board:
     - "&e%site%"
   duel-title: "&b&l⚔ {t:ar-b-duel} ⚔"
   duel-lines:
-    - "&7{t:ar-b-enemy}: &f%enemy%"
-    - "&7{t:ar-b-health}: &c%enemy_health% ❤"
+    - "&7{t:ar-b-enemy}:"
+    - "&f%enemy% &c%enemy_hearts%"
+    - ""
+    - "&7{t:ar-b-ping}:"
+    - "&7{t:ar-b-ping-you}: &a%ping% ms"
+    - "&7{t:ar-b-ping-enemy}: &a%enemy_ping% ms"
     - ""
     - "&7{t:ar-b-stake}: &6%stake%"
-    - "&7{t:ar-b-time}: &e%time%"
+    - "&7{t:ar-b-ends}: &e%time%"
     - ""
     - "&e%site%"
 
@@ -81,7 +85,7 @@ board:
 #    exit: ""                 # куда выходить; "" — туда, откуда пришёл / where to go out; "" — back to where he came from
 #    protect-seconds: 5       # защита после входа / protection after entering
 #    leave-seconds: 0         # постоять перед выходом, 0 — сразу / stand still before leaving, 0 — at once
-#    keep-items: false        # вещи достаются тому, кто убил; от босса, мобов и падения остаются. true — остаются всегда / the killer gets the items; a boss, mobs and falls don't take them. true — they always stay
+#    keep-items: false        # вещи выпадают при любой смерти: от игрока, босса, мобов, падения. true — остаются всегда / the items drop on any death: from a player, a boss, mobs, a fall. true — they always stay
 #    keep-levels: true
 #    heal-on-kill: false
 #    max-players: 0

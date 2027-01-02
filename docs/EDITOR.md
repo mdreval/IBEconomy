@@ -58,7 +58,7 @@ A list: click an entry to open its card, "Add" makes a new one.
 | **Points of appearing** | Click — places on the map | `[]` | `points` |
 | **Protection after entering, seconds** | from 0 to 600 | `5` | `protect-seconds` |
 | **Stand still to leave, seconds**<br>0 — the exit works at once. Never during a fight | from 0 to 600 | `0` | `leave-seconds` |
-| **Items stay after death**<br>Off — the items go to the one who killed. Killed by a boss, mobs or a fall — they stay anyway | on or off | `false` | `keep-items` |
+| **Items stay after death**<br>Off — the items drop on any death: from a player, a boss, mobs or a fall | on or off | `false` | `keep-items` |
 | **Levels stay after death** | on or off | `true` | `keep-levels` |
 | **A kill restores health** | on or off | `false` | `heal-on-kill` |
 | **Players at most** | from 0 to 1000 | `0` | `max-players` |
@@ -100,9 +100,9 @@ File: `plugins/IBEconomy/pvp/duels.yml`
 | **Works** | on or off | `true` | `enabled` |
 | **Where it works**<br>No map — works nowhere | Click to choose the maps | `[]` | `maps` |
 | **Currency** | pick a currency from the list | `""` | `currency` |
-| **The smallest stake** | a number | `0` | `min-stake` |
+| **The smallest stake**<br>For duels for money. 0 (no stake) can always be chosen | a number | `0` | `min-stake` |
 | **The biggest stake** | a number | `100000` | `max-stake` |
-| **The stake at first**<br>What the /duel window shows first | a number | `1000` | `default-stake` |
+| **The stake at first**<br>What the /duel window shows first | a number | `0` | `default-stake` |
 | **The step of the buttons**<br>How much one click on "more" or "less" changes the stake | a number | `500` | `step` |
 | **To the treasury, %** | from 0 to 100 | `5` | `tax-percent` |
 | **Time to answer, seconds** | from 10 to 3600 | `60` | `accept-seconds` |
@@ -114,6 +114,20 @@ File: `plugins/IBEconomy/pvp/duels.yml`
 | **No duel arena — fight in a common one**<br>No duel arena is free — the fight goes on in a PvP arena | on or off | `true` | `on-common-arena` |
 | **Strangers can't interfere**<br>In a PvP arena the two duelists hurt only each other. The others can't hurt them, and they can't hurt the others | on or off | `true` | `protect` |
 | **Allow the same address**<br>Off — two accounts from one address cannot pass money to each other through a duel | on or off | `false` | `allow-same-ip` |
+| **Duels with server kits**<br>Own things are put away and come back | on or off | `true` | `modes.kit` |
+| **Duels for money**<br>Own gear, both keep the inventory | on or off | `true` | `modes.money` |
+| **Duels for everything**<br>The loser drops the whole inventory | on or off | `true` | `modes.all` |
+| **Reward for a win with kits**<br>Paid by the server, 0 — none | a number | `0` | `kit-reward` |
+| **Rewards a day, at most** | from 0 to 10000 | `10` | `kit-reward-per-day` |
+| **Commands allowed with a kit** | Click — the lines one by one | `[duel, duels, arena, arenas, msg, m, tell, w, r, reply]` | `kit-commands` |
+
+**Duel kits** (`plugins/IBEconomy/pvp/duel-kits.yml`): Put the things on and into their places: armour, the second hand, potions, food. The same will be handed out in a duel, your own things stay with you. [GUIDE](GUIDE.md#duel-kits)
+
+**Amounts and items by mouse.** Open the kit's card and click "What is in the kit" (the book). The window shows the kit by slots: armour and the second hand on top, the hotbar at the bottom.
+
+- Click an item: one more. Right click: one less. With Shift: by 16. At 0 the item is gone from the kit.
+- Up to 99 of an item fit into one slot, potions too. Armour and weapons are always one by one.
+- Click a thing in your own inventory below: a copy is added to the kit, yours stays with you.
 
 <a id="combat"></a>
 ## Combat mode
@@ -130,17 +144,43 @@ File: `plugins/IBEconomy/pvp/combat.yml`
 | **No flying in a fight** | on or off | `true` | `no-flight` |
 | **No elytra in a fight** | on or off | `false` | `no-elytra` |
 | **Time above the hotbar** | on or off | `true` | `action-bar` |
-| **The rival's health at the top** | on or off | `true` | `health-bar` |
+| **The rival's health after a hit** | on or off | `true` | `health-bar` |
+| **How long to show it, seconds** | from 1 to 30 | `2` | `hit-seconds` |
+| **The rival's health as a bar at the top** | on or off | `false` | `top-bar` |
 | **Leaving the game is death** | on or off | `true` | `quit-is-death` |
+| **A player's kill always drops items**<br>Even when the world keeps the inventory (keepInventory). Arenas and duels are not affected: they have their own rules | on or off | `false` | `always-drop` |
 | **Own kill messages** | on or off | `true` | `kill-messages` |
 | **Kill messages**<br>%killer%, %victim%, %weapon%, %health% | Click — the lines one by one | `[{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | `messages` |
 | **Newcomer protection, minutes** | from 0 to 100000 | `30` | `newbie-minutes` |
 | **Pause of the enchanted apple, seconds** | from 0 to 3600 | `20` | `cooldowns.enchanted-apple` |
 | **Pause of the golden apple, seconds** | from 0 to 3600 | `0` | `cooldowns.golden-apple` |
 | **The pause is only in a fight and in arenas** | on or off | `true` | `cooldowns.only-in-combat` |
+| **The pause works in a fight with a boss too** | on or off | `false` | `cooldowns.at-boss` |
 | **A recipe of the enchanted apple**<br>An apple and 8 gold blocks around | on or off | `false` | `enchanted-apple-recipe` |
-| **Players turn PvP off: /pvp**<br>Needs the permission ibeconomy.pvp.toggle too | on or off | `false` | `toggle.enabled` |
+| **Players turn PvP off: /pvpmode**<br>Needs the permission ibeconomy.pvp.toggle too | on or off | `false` | `toggle.enabled` |
 | **Switch again after, minutes** | from 0 to 100000 | `30` | `toggle.cooldown-minutes` |
+
+<a id="powerblocks"></a>
+## Upgraded blocks
+
+File: `plugins/IBEconomy/game/power-blocks.yml` → `blocks`
+
+A list: click an entry to open its card, "Add" makes a new one.
+
+| Button | How to change | At first | In the file |
+|---|---|---|---|
+| **Name** | type in the chat | `{t:pb-super-furnace}` | `name` |
+| **The block** | click an item in your inventory below | `FURNACE` | `item` |
+| **Times faster** | from 1 to 100 | `3` | `speed` |
+| **Times more items** | from 1 to 16 | `2` | `luck` |
+| **Fuel lasts times longer** | from 1 to 100 | `3` | `fuel` |
+| **Radius, chunks** | from 0 to 8 | `4` | `radius` |
+| **Works after a click, hours** | from 1 to 100000 | `24` | `hours` |
+| **Chunk loaders per player** | from 0 to 1000 | `2` | `loaders.per-player` |
+| **Chunk loaders on the server** | from 0 to 10000 | `20` | `loaders.per-server` |
+| **What luck doesn't multiply** | Click — the lines one by one | `[WET_SPONGE]` | `no-luck` |
+
+[GUIDE](GUIDE.md#power-blocks)
 
 <a id="battle"></a>
 ## Battle items
@@ -330,7 +370,7 @@ For the entry from the file, for example `fishing`:
 | **Starts at**<br>Server time: 18:00 | type in the chat | `00:00` | `from` |
 | **Ends at**<br>Server time: 22:00 | type in the chat | `23:59` | `to` |
 | **In which world (optional)**<br>None — in all worlds of the map | Click to choose the maps | `[]` | `worlds` |
-| **A bar at the top**<br>Health or the score at the top of the screen | on or off | `true` | `boss-bar` |
+| **A bar at the top**<br>Health or the score at the top of the screen | on or off | `false` | `boss-bar` |
 | **The bar's colour** | a click picks from the list: `PINK`; `BLUE`; `RED`; `GREEN`; `YELLOW`; `PURPLE`; `WHITE` | `YELLOW` | `bar-color` |
 | **Points for a prize, at least**<br>Whoever has fewer points gets no prize even in first place | from 1 to 100000 | `1` | `min-score` |
 
@@ -348,21 +388,26 @@ For the entry from the file, for example `wither-king`:
 | Button | How to change | At first | In the file |
 |---|---|---|---|
 | **Name** | type in the chat | `{t:bon-wither-king}` | `name` |
+| **Colour of the name**<br>Nothing chosen — as in the name itself | a click picks from the list | — | `color` |
 | **Icon** | click an item in your inventory below | `WITHER_SKELETON_SKULL` | `icon` |
 | **Works** | on or off | `true` | `enabled` |
+| **Tier**<br>Seen in the name and the bar's colour. The strength is set separately | a click picks from the list: `common` — Common; `rare` — Rare; `epic` — Epic; `legendary` — Legendary; `mythic` — Mythic | `mythic` | `tier` |
+| **Chance to come out**<br>Every time a random boss comes out. Twice the number — twice as often, 0 — only with the "Start now" button | from 0 to 1000 | `10` | `chance` |
 | **Which mob** | a click picks from the list: `ZOMBIE`; `HUSK`; `SKELETON`; `STRAY`; `WITHER_SKELETON` — Wither skeleton; `PIGLIN_BRUTE` — Piglin brute; `VINDICATOR`; `IRON_GOLEM` — Iron golem; `RAVAGER`; `BLAZE`; `SPIDER`; `ZOGLIN`; `WARDEN` | `WITHER_SKELETON` | `mob` |
-| **Health** | from 1 to 1000000 | `600` | `health` |
-| **Damage of a hit** | from 0 to 1000 | `9` | `damage` |
+| **Health** | from 1 to 1000000 | `2000` | `health` |
+| **Damage of a hit** | from 0 to 1000 | `40` | `damage` |
 | **Speed, a zombie's is 0.23** | from 0.05 to 1 | `0.28` | `speed` |
 | **Size, 1 — normal** | from 0.3 to 8 | `2` | `size` |
 | **Glows** | on or off | `true` | `glow` |
-| **Minutes** | from 1 to 10000 | `10` | `minutes` |
-| **Money for everyone, by damage**<br>The common pool. Half of the damage — half of the money. Prizes for places are given on top | a number | `20000` | `money` |
+| **Minutes** | from 1 to 10000 | `12` | `minutes` |
+| **Money for everyone, by damage**<br>The common pool. Half of the damage — half of the money. Prizes for places are given on top | a number | `40000` | `money` |
 | **Currency** | pick a currency from the list | `""` | `currency` |
-| **Abilities** | open, a click switches each one: `lightning`; `shockwave` — Throws back; `pull` — Pulls; `fire` — Sets on fire; `poison`; `minions` — Calls helpers; `rage` — Rage at the end | `[lightning, shockwave, minions, rage]` | `abilities` |
-| **An ability once in, seconds**<br>The smaller the number, the more often he does a trick | from 3 to 600 | `10` | `ability-seconds` |
+| **Abilities** | open, a click switches each one: `lightning` — Lightning; `shockwave` — Throws back; `pull` — Pulls; `fire` — Sets on fire; `poison` — Poison; `minions` — Calls helpers; `rage` — Rage at the end; `leap` — Jumps and hits the ground; `dash` — Dashes at a player; `freeze` — Freezes, 3 s; `blind` — Blinds, 4 s; `heal` — Heals itself by 5%; `shield` — Shield, 4 s; `fireballs` — Fireballs; `blink` — Appears behind the back | `[lightning, shockwave, fireballs, blink, shield, heal, minions, rage]` | `abilities` |
+| **An ability once in, seconds**<br>The smaller the number, the more often he does a trick | from 3 to 600 | `8` | `ability-seconds` |
 | **Helpers: which mob** | a click picks from the list: `ZOMBIE`; `HUSK`; `SKELETON`; `STRAY`; `WITHER_SKELETON` — Wither skeleton; `PIGLIN_BRUTE` — Piglin brute; `VINDICATOR`; `IRON_GOLEM` — Iron golem; `RAVAGER`; `BLAZE`; `SPIDER`; `ZOGLIN`; `WARDEN` | `SKELETON` | `minions.mob` |
 | **Helpers: how many** | from 0 to 20 | `3` | `minions.count` |
+| **What is in the hand**<br>Looks only, the damage doesn't change | a click picks from the list: `AIR`, `IRON_SWORD`, `IRON_AXE`, `MACE`… | `AIR` | `weapon` |
+| **Prizes for three places**<br>[GUIDE](GUIDE.md#boss-prizes) | open | — | `prizes` |
 
 **General settings**
 
@@ -378,7 +423,7 @@ For the entry from the file, for example `wither-king`:
 | **Days**<br>Nothing chosen — every day | open, a click switches each one: `MON` — Monday; `TUE` — Tuesday; `WED` — Wednesday; `THU` — Thursday; `FRI` — Friday; `SAT` — Saturday; `SUN` — Sunday | `[]` | `days` |
 | **Starts at**<br>Server time: 18:00 | type in the chat | `00:00` | `from` |
 | **Ends at**<br>Server time: 22:00 | type in the chat | `23:59` | `to` |
-| **Players don't hit each other meanwhile** | on or off | `true` | `no-pvp` |
+| **Players don't hit each other meanwhile** | on or off | `false` | `no-pvp` |
 | **A bar at the top**<br>Health or the score at the top of the screen | on or off | `true` | `boss-bar` |
 | **The bar's colour** | a click picks from the list: `PINK`; `BLUE`; `RED`; `GREEN`; `YELLOW`; `PURPLE`; `WHITE` | `PURPLE` | `bar-color` |
 | **Damage for a prize, at least, %**<br>Whoever dealt less gets neither a share nor a prize | from 0 to 100 | `1` | `min-damage-percent` |
@@ -388,7 +433,7 @@ For the entry from the file, for example `wither-king`:
 
 File: `plugins/IBEconomy/events/contests.yml` → `prizes`
 
-For the boss — the same buttons, the file is `plugins/IBEconomy/events/boss.yml` → `prizes`. [How it works, examples](GUIDE.md#boss-prizes), [words for commands](GUIDE.md#command-words).
+For the boss — the same buttons, the file is `plugins/IBEconomy/events/boss.yml` → `list.<id>.prizes`. [How it works, examples](GUIDE.md#boss-prizes), [words for commands](GUIDE.md#command-words).
 
 For the entry from the file, for example `1`:
 

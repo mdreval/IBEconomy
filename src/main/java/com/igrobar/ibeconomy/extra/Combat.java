@@ -198,12 +198,21 @@ public final class Combat extends Feature implements Listener {
             return;
         }
         Player attacker = attacker(event.getDamager());
-        if (attacker == null || attacker.equals(victim) || event.getFinalDamage() <= 0 && !(event.getDamager() instanceof Projectile)) {
-            return;
+        if (attacker == null || attacker.equals(victim) || event.getDamage() <= 0 && !(event.getDamager() instanceof Projectile)) {
+            return; // удар в золотые сердца или в щит — тоже бой / a hit into golden hearts or a shield is a fight too
         }
         this.mark(victim, attacker.getUniqueId(), true);
         this.mark(attacker, victim.getUniqueId(), false);
-        this.healthBar(attacker, victim, Math.max(0, victim.getHealth() - event.getFinalDamage()));
+        // сразу после удара — настоящее здоровье: частые удары игра засчитывает не целиком
+        // right after the hit — the real health: the game doesn't count quick hits in full
+        double before = victim.getHealth() + victim.getAbsorptionAmount();
+        double wanted = event.getFinalDamage();
+        this.plugin.tasks().locationLater(victim.getLocation(), () -> {
+            double health = victim.isDead() ? 0 : victim.getHealth();
+            double gold = victim.isDead() ? 0 : victim.getAbsorptionAmount();
+            this.hitLine(attacker, victim, health, gold, before - health - gold > 0 ? before - health - gold : wanted);
+            this.healthBar(attacker, victim, health);
+        }, 1);
     }
 
     /** 1.6.0: можно ли сейчас вредить этому игроку: новички и мирные защищены. / Whether this player may be harmed now: newbies and peaceful ones are protected. */
@@ -246,7 +255,45 @@ public final class Combat extends Feature implements Listener {
         }
     }
 
+    private final Map<UUID, Object[]> hitLines = new ConcurrentHashMap<>();
+
+    /** 1.6.2: над панелью на пару секунд: «Steve ❤❤❤❤❤ (-3.5)»; не бьёшь — строки нет. / Above the hotbar for a couple of seconds: "Steve ❤❤❤❤❤ (-3.5)"; no hits — no line. */
+    private void hitLine(Player viewer, Player victim, double health, double gold, double damage) {
+        if (!this.config.getBoolean("health-bar", true)) {
+            return;
+        }
+        int full = (int) Math.max(0, Math.min(10, Math.ceil(health / Math.max(1, MapEvent.health(victim)) * 10)));
+        int extra = (int) Math.min(10, Math.ceil(Math.max(0, gold) / 2));
+        String hearts = Text.color("&c" + "❤".repeat(full) + "&8" + "❤".repeat(10 - full) + (extra > 0 ? "&e" + "❤".repeat(extra) : ""));
+        String line = this.plugin.lang().get(viewer, "cb-hit", "%player%", victim.getName(), "%hearts%", hearts, "%damage%", String.format(Locale.ROOT, "%.1f", Math.max(0, damage)));
+        this.hitLines.put(viewer.getUniqueId(), new Object[] {line, System.currentTimeMillis() + Math.max(1, this.config.getInt("hit-seconds", 2)) * 1000L});
+        this.bar(viewer, line);
+    }
+
+    /** Строка удара ещё на экране: время боя подождёт. / The hit's line is still on the screen: the fight's time waits. */
+    private String hitLine(UUID uuid) {
+        Object[] line = this.hitLines.get(uuid);
+        if (line != null && System.currentTimeMillis() < (long) line[1]) {
+            return (String) line[0];
+        }
+        if (line != null) {
+            this.hitLines.remove(uuid);
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) {
+                this.bar(player, "");
+            }
+        }
+        return null;
+    }
+
     private void tick() {
+        for (UUID uuid : this.hitLines.keySet()) {
+            String line = this.hitLine(uuid);
+            Player player = line == null ? null : Bukkit.getPlayer(uuid);
+            if (player != null) {
+                this.bar(player, line);
+            }
+        }
         long now = System.currentTimeMillis();
         for (Map.Entry<UUID, Fight> entry : this.fights.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
@@ -259,10 +306,30 @@ public final class Combat extends Feature implements Listener {
                 this.fights.remove(entry.getKey());
                 this.bar(player, this.plugin.lang().get(player, "cb-end-bar"));
                 this.send(player, "cb-end");
-            } else if (this.config.getBoolean("action-bar", true)) {
+            } else if (this.config.getBoolean("action-bar", true) && !this.hitLines.containsKey(entry.getKey())) {
                 int all = this.seconds();
                 int lit = Math.max(0, Math.min(20, left * 20 / all));
                 this.bar(player, this.plugin.lang().get(player, "cb-bar", "%bar%", Text.color("&c" + "|".repeat(lit) + "&8" + "|".repeat(20 - lit)), "%seconds%", String.valueOf(left)));
+            }
+        }
+        for (UUID uuid : this.cooldowns.keySet()) { // вышел босс — начатая пауза тоже снимается / a boss has come out — a pause already running ends too
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null && this.atBoss(player)) {
+                this.cooldowns.remove(uuid);
+                try {
+                    player.setCooldown(Material.ENCHANTED_GOLDEN_APPLE, 0);
+                    player.setCooldown(Material.GOLDEN_APPLE, 0);
+                } catch (RuntimeException exception) {
+                    // без шторки на предмете / no sweep on the item
+                }
+            }
+        }
+        for (Player player : this.topBar() ? Bukkit.getOnlinePlayers() : List.<Player>of()) { // 1.6.2: в дуэли здоровье соперника видно всё время и обоим / in a duel both see the rival's health all the time
+            UUID rival = this.plugin.extras().duels().rival(player.getUniqueId());
+            Player other = rival == null ? null : Bukkit.getPlayer(rival);
+            if (other != null && !other.isDead()) {
+                this.healthBar(player, other, other.getHealth());
+                this.barUntil.computeIfPresent(player.getUniqueId(), (key, until) -> now + 1500L);
             }
         }
         this.barUntil.forEach((uuid, until) -> {
@@ -284,9 +351,14 @@ public final class Combat extends Feature implements Listener {
         }
     }
 
+    /** Полоса вверху экрана: сначала выключена, верх — для босса. / The bar at the top: off at first, the top is for the boss. */
+    private boolean topBar() {
+        return this.config.getBoolean("top-bar", false);
+    }
+
     /** Вверху экрана — кого бьёшь и сколько у него здоровья. / At the top — who you hit and how much health he has. */
     private void healthBar(Player viewer, Player victim, double health) {
-        if (!this.config.getBoolean("health-bar", true)) {
+        if (!this.topBar()) {
             return;
         }
         double max = Math.max(1, MapEvent.health(victim));
@@ -299,7 +371,8 @@ public final class Combat extends Feature implements Listener {
             bar.addPlayer(viewer);
             this.bars.put(viewer.getUniqueId(), bar);
         }
-        bar.setTitle(this.plugin.lang().get(viewer, "cb-health", "%player%", victim.getName(), "%health%", String.valueOf((int) Math.ceil(health)), "%max%", String.valueOf((int) Math.round(max))));
+        bar.setTitle(this.plugin.lang().get(viewer, "cb-health", "%player%", victim.getName(), "%health%", String.valueOf((int) Math.ceil(health)), "%max%", String.valueOf((int) Math.round(max)))
+                + (victim.getAbsorptionAmount() >= 0.5 && health > 0 ? Text.color(" &e+" + (int) Math.ceil(victim.getAbsorptionAmount())) : "")); // золотые сердца / golden hearts
         bar.setProgress(Math.max(0, Math.min(1, health / max)));
         this.barUntil.put(viewer.getUniqueId(), System.currentTimeMillis() + 8000L);
     }
@@ -343,7 +416,7 @@ public final class Combat extends Feature implements Listener {
         Material type = event.getItem().getType();
         String key = type == Material.ENCHANTED_GOLDEN_APPLE ? "enchanted-apple" : type == Material.GOLDEN_APPLE ? "golden-apple" : null;
         Player player = event.getPlayer();
-        if (key == null || !this.works(player)) {
+        if (key == null || !this.works(player) || this.atBoss(player)) {
             return;
         }
         int pause = this.config.getInt("cooldowns." + key, key.equals("enchanted-apple") ? 20 : 0);
@@ -363,6 +436,13 @@ public final class Combat extends Feature implements Listener {
         } catch (RuntimeException exception) {
             // без шторки на предмете / no sweep on the item
         }
+    }
+
+    /** 1.6.2: на арене босс, а с игроками он не дерётся: паузы между яблоками нет. / A boss is in the arena and there is no fight with players: no pause between apples. */
+    private boolean atBoss(Player player) {
+        Arenas.Arena arena = this.plugin.extras().arenas().inside(player);
+        return arena != null && !this.config.getBoolean("cooldowns.at-boss", false) && !this.plugin.extras().duels().busy(player.getUniqueId()) && this.plugin.extras().boss().inArena(arena.id)
+                && (this.plugin.extras().boss().noPvp(arena.id) || this.left(player.getUniqueId()) <= 0);
     }
 
     // ------------------------------------------------------------------ leaving and death
@@ -397,6 +477,7 @@ public final class Combat extends Feature implements Listener {
         this.fights.remove(uuid);
         this.kicked.remove(uuid);
         this.cooldowns.remove(uuid);
+        this.hitLines.remove(uuid);
         this.hinted.remove(uuid);
         BossBar bar = this.bars.remove(uuid);
         if (bar != null) {
@@ -414,6 +495,17 @@ public final class Combat extends Feature implements Listener {
         UUID by = this.killer(victim);
         Player killer = by == null ? null : Bukkit.getPlayer(by);
         this.plugin.tasks().playerLater(victim, () -> this.calm(victim.getUniqueId()), 2L);
+        if (by != null && event.getKeepInventory() && this.config.getBoolean("always-drop", false) && !this.plugin.extras().arenas().counts(victim)) {
+            // 1.6.2: убил игрок — вещи выпадают, даже если в мире keepInventory / killed by a player — items drop even with keepInventory in the world
+            event.setKeepInventory(false);
+            if (event.getDrops().isEmpty()) {
+                for (ItemStack item : victim.getInventory().getContents()) {
+                    if (item != null && !item.getType().isAir() && !item.containsEnchantment(org.bukkit.enchantments.Enchantment.VANISHING_CURSE) && !this.plugin.extras().menuItems().ours(item)) {
+                        event.getDrops().add(item.clone());
+                    }
+                }
+            }
+        }
         if (killer == null || !this.config.getBoolean("kill-messages", true)) {
             return;
         }
@@ -469,7 +561,7 @@ public final class Combat extends Feature implements Listener {
         });
     }
 
-    private void command(Player player, String[] args) {
+    void command(Player player, String[] args) {
         UUID uuid = player.getUniqueId();
         if (!this.works(player)) {
             this.plugin.extras().liveEvents().notHere(player, this.enabled && !this.other ? this.workNames(this.list("maps")) : List.of());
@@ -487,7 +579,7 @@ public final class Combat extends Feature implements Listener {
             return;
         }
         if (!this.toggle() || !player.hasPermission("ibeconomy.pvp.toggle")) {
-            this.send(player, "cb-status", "%seconds%", String.valueOf(this.left(uuid)));
+            this.send(player, this.left(uuid) > 0 ? "cb-status" : "cb-status-free", "%seconds%", String.valueOf(this.left(uuid)));
             return;
         }
         if (this.stop(player)) {
@@ -511,7 +603,21 @@ public final class Combat extends Feature implements Listener {
 
     @Override
     public List<BaseCommand> commands() {
-        return List.of(new BaseCommand(this.plugin, this.commandName("pvp"), this.commandAliases(List.of()), "ibeconomy.pvp") {
+        List<BaseCommand> all = new java.util.ArrayList<>(List.of(this.mode(this.ownName() ? "pvpmode" : this.commandName("pvpmode"), this.commandAliases(List.of()))));
+        if (this.ownName() && !this.plugin.extras().arenas().enabled()) {
+            all.add(this.mode("pvp", List.of())); // арен нет — /pvp как раньше / no arenas — /pvp as before
+        }
+        return all;
+    }
+
+    /** 1.6.2: /pvp ведёт на арену, а режим зовётся /pvpmode; старое «command: pvp» — то же самое. Своё имя в настройках — /pvp не занимаем. / /pvp leads to the arena and the mode is /pvpmode; the old "command: pvp" means the same. An own name in the settings — /pvp isn't taken. */
+    boolean ownName() {
+        String name = this.commandName("pvpmode");
+        return name.equals("pvp") || name.equals("pvpmode");
+    }
+
+    private BaseCommand mode(String name, List<String> aliases) {
+        return new BaseCommand(this.plugin, name, aliases, "ibeconomy.pvp") {
             @Override
             protected void run(CommandSender sender, String label, String[] args) {
                 if (sender instanceof Player player) {
@@ -525,7 +631,7 @@ public final class Combat extends Feature implements Listener {
             protected List<String> complete(CommandSender sender, String[] args) {
                 return args.length == 1 ? List.of("on", "off") : List.of();
             }
-        });
+        };
     }
 
     // ------------------------------------------------------------------ the enchanted apple

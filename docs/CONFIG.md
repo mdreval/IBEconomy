@@ -252,7 +252,7 @@ Files: `admin/web-panel.yml`
 | `backups.full-keep` | `5` | how many of them to keep |
 | `backups.history-days` | `30` | how many days of the operation history to take, 0 — all |
 | `backups.files-in-mysql` | `true` | keep a copy of the plugin's files in the MySQL database itself (1.6.0). [→](GUIDE.md#mysql-files) |
-| `admin-menu.step` | `100` | `/ibe menu`: amount of one click; Shift — ×10. |
+| `admin-menu.step` | `100` | `/ibe players`: amount of one click; Shift — ×10. |
 | `shared-accounts.enabled` | `true` | `/account` — an account for a clan, town or team; members deposit and withdraw. |
 | `shared-accounts.max-per-player` | `3` | How many accounts one player can own. |
 | `protection.enabled` | `true` | Watches players who receive too much money too fast and warns admins (`ibeconomy.protection.alerts`) and Discord. |
@@ -1427,7 +1427,7 @@ Every file starts with an explanation and examples in English and Russian. In ea
 | `pvp/arenas.yml` | `same-victim-per-day / count-same-ip` | `10 / false` | protection from boosting: the same victim counts 10 times a day, players from one address don't count at all |
 | `pvp/arenas.yml` | `board.enabled / mode / title / lines / duel-title / duel-lines` | `true / own / …` | The arena's sidebar and TAB. [→](GUIDE.md#arena-board) |
 | `pvp/duels.yml` | `enabled / command / maps` | `true / duel / []` | Duels for a stake; `maps` — Where it works (1.6.0). [→](GUIDE.md#duels) |
-| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 1000 / 500 / 5` | The smallest stake; The biggest stake; The stake at first; The step of the buttons; To the treasury, % |
+| `pvp/duels.yml` | `currency / min-stake / max-stake / default-stake / step / tax-percent` | `"" / 0 / 100000 / 0 / 500 / 5` | The smallest stake; The biggest stake; The stake at first; The step of the buttons; To the treasury, % |
 | `pvp/duels.yml` | `accept-seconds / start-seconds / max-minutes / return-seconds / on-common-arena / allow-same-ip / protect` | `60 / 5 / 5 / 10 / true / false / true` | Time to answer, seconds; Countdown before the fight, seconds; The longest fight, minutes; Back from the arena after, seconds; No duel arena — fight in a common one; Allow the same address; Strangers can't interfere |
 | `pvp/duels.yml` | `idle-minutes / leave-seconds` | `2 / 5` | Nobody hits: a draw after, minutes; Seconds to leave before the fight |
 | `pvp/trap.yml` | `enabled / command` | `true / trap` | Trap: an obsidian cube (1.6.0). [→](GUIDE.md#trap) |
@@ -1444,12 +1444,14 @@ Every file starts with an explanation and examples in English and Russian. In ea
 | `pvp/combat.yml` | `seconds` | `15` | how many seconds a fight lasts |
 | `pvp/combat.yml` | `block-commands / allowed-commands` | `true / [msg, m, r, reply, tell, w, pm]` | forbid commands; which are allowed |
 | `pvp/combat.yml` | `no-flight / no-elytra` | `true / false` | turn flying off; forbid elytra |
-| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | the time above the hotbar; the rival's health at the top |
+| `pvp/combat.yml` | `action-bar / health-bar` | `true / true` | the time above the hotbar; after your hit for `hit-seconds` seconds: the name, hearts and damage, `Steve ❤❤❤❤❤ (-3.5)` |
+| `pvp/combat.yml` | `hit-seconds` | `2` | How long to show it, seconds |
+| `pvp/combat.yml` | `top-bar` | `false` | the rival's health also as a bar at the top; off at first, the top is for the boss |
 | `pvp/combat.yml` | `quit-is-death` | `true` | left during a fight — dead |
 | `pvp/combat.yml` | `kill-messages / messages` | `true / [{t:cb-kill-1}, {t:cb-kill-2}, {t:cb-kill-3}]` | your own kill messages: `%killer%`, `%victim%`, `%weapon%`, `%health%` |
-| `pvp/combat.yml` | `newbie-minutes` | `30` | a newbie can't be hit for the first 30 minutes of his play time; he takes the protection off with `/pvp on`; 0 — off |
+| `pvp/combat.yml` | `newbie-minutes` | `30` | a newbie can't be hit for the first 30 minutes of his play time; he takes the protection off with `/pvpmode on`; 0 — off |
 | `pvp/combat.yml` | `cooldowns` | `only-in-combat: true · enchanted-apple: 20 · golden-apple: 0` | the pause between enchanted apples is 20 seconds, between golden ones there is none |
-| `pvp/combat.yml` | `toggle.enabled` | `false` | a player turns PvP off for himself with `/pvp off`. It is off, and the permission `ibeconomy.pvp.toggle` is needed too |
+| `pvp/combat.yml` | `toggle.enabled` | `false` | a player turns PvP off for himself with `/pvpmode off`. It is off, and the permission `ibeconomy.pvp.toggle` is needed too |
 | `pvp/combat.yml` | `enchanted-apple-recipe` | `false` | a recipe of the enchanted golden apple: an apple and 8 gold blocks. The game has no such recipe, so it is off at first |
 | `events/airdrop.yml` | `enabled / maps` | `true / []` | Events: airdrop; `maps` — Where it works (1.6.0). [→](GUIDE.md#airdrop) |
 | `events/airdrop.yml` | `schedule` | `true` | come by itself; `false` — only with the admin's button and command |
@@ -1475,14 +1477,14 @@ Every file starts with an explanation and examples in English and Russian. In ea
 | `events/contests.yml` | `list.<id>.type: wood` | | felled wood |
 | `events/contests.yml` | `list.<id>.type: mobs` | | killed mobs |
 | `events/contests.yml` | `list.<id>.type: harvest` | | harvested ripe crops |
-| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `true / YELLOW / 1 / …` | A bar at the top; Prizes for three places |
+| `events/contests.yml` | `boss-bar / bar-color / min-score / prizes` | `false / YELLOW / 1 / …` | A bar at the top; Prizes for three places |
 | `events/boss.yml` | `enabled / min-players` | `true / 0` | Events: boss; Players online, at least. [→](GUIDE.md#boss) |
 | `events/boss.yml` | `arenas` | `[all]` | in which arenas: `[all]` — in all, `[pvp-1, pvp-2]` — in these, empty — nowhere |
 | `events/boss.yml` | `list.<id>.mob / health / damage / speed / size` | `WITHER_SKELETON / 600 / 9 / 0.28 / 2` | which mob, how much health, how hard it hits, how fast it walks and how big it is |
 | `events/boss.yml` | `list.<id>.money` | `20000` | the money for everyone, shared by damage |
 | `events/boss.yml` | `min-damage-percent` | `1` | whoever dealt less than this percent gets no reward |
 | `events/boss.yml` | `start-on` | `all` | `all` — in all the marked ones at once, `random` — in one of them each time |
-| `events/boss.yml` | `no-pvp` | `true` | while the boss is alive, players in the arena can't hit each other, so that they fight it together |
+| `events/boss.yml` | `no-pvp` | `false` | while the boss is alive, players in the arena can't hit each other, so that they fight it together; `false` — they can, as always |
 | `events/boss.yml` | `list.<id>.abilities` | `[lightning, shockwave, minions, rage]` | tricks: lightning, throw back, pull in, set on fire, poison, call minions, rage at the end of the fight |
 | `events/boss.yml` | `list.<id>.ability-seconds` | `10` | once in how many seconds it does a trick |
 | `events/death-chest.yml` | `enabled / arenas / start-on / min-players` | `true / [all] / random / 2` | Death chest; Which arenas (1.6.0). [→](GUIDE.md#death-chest) |

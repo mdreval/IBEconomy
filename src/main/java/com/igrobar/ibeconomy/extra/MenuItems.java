@@ -183,8 +183,8 @@ public final class MenuItems extends Feature implements Listener {
 
     /** Убрать наши предметы и выдать нужные для текущего мира. / Remove ours and give the current world's items. */
     public void refresh(Player player) {
-        if (!this.enabled || !player.isOnline()) {
-            return;
+        if (!this.enabled || !player.isOnline() || this.plugin.extras().duels().kitted(player.getUniqueId())) {
+            return; // с китом дуэли — только кит; предмет меню вернётся вместе со своими вещами / a duel kit only; the menu item comes back with own things
         }
         PlayerInventory inventory = player.getInventory();
         // 1.5.5: предмет уже есть — новый не выдаётся, он остаётся там, куда его положил игрок / the item is there already — it stays where the player put it

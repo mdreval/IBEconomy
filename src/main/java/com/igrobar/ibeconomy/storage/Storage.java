@@ -860,21 +860,75 @@ public final class Storage implements AutoCloseable {
 
     /** История с номерами операций (для /eco history и /eco undo). / History with operation ids. */
     public List<Rows.TxEntry> historyWithIds(UUID uuid, String currency, int limit, int offset) throws SQLException {
+        return this.historyWithIds(uuid, currency, "all", 0, BigDecimal.ZERO, limit, offset);
+    }
+
+    /** 1.6.2: uuid = null — все игроки; kind — вид из TxType.KINDS; since — с какого времени; least — от какой суммы. / uuid = null — every player; kind — one of TxType.KINDS; since — from when; least — from what amount. */
+    public List<Rows.TxEntry> historyWithIds(UUID uuid, String currency, String kind, long since, BigDecimal least, int limit, int offset) throws SQLException {
+        String types = types(type -> type.kind().equals(kind));
+        List<Object> values = new ArrayList<>();
+        StringBuilder where = new StringBuilder("1 = 1");
+        if (uuid != null) {
+            where.append(" AND uuid = ?");
+            values.add(uuid.toString());
+        }
+        if (currency != null) {
+            where.append(" AND currency = ?");
+            values.add(currency);
+        }
+        if (since > 0) {
+            where.append(" AND time >= ?");
+            values.add(since);
+        }
+        if (least.signum() > 0) {
+            where.append(" AND amount >= ?");
+            values.add(least);
+        }
+        if (!types.isEmpty()) {
+            where.append(" AND type IN (").append(types).append(")");
+        }
         return this.database.with(connection -> {
             List<Rows.TxEntry> rows = new ArrayList<>();
-            String sql = "SELECT " + TX_COLUMNS + " FROM " + this.p + "transactions WHERE uuid = ?"
-                    + (currency == null ? "" : " AND currency = ?") + " ORDER BY id DESC LIMIT ? OFFSET ?";
+            String sql = "SELECT " + TX_COLUMNS + " FROM " + this.p + "transactions WHERE " + where + " ORDER BY id DESC LIMIT ? OFFSET ?";
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
-                statement.setString(index++, uuid.toString());
-                if (currency != null) {
-                    statement.setString(index++, currency);
+                for (Object value : values) {
+                    if (value instanceof BigDecimal number) {
+                        statement.setBigDecimal(index++, number);
+                    } else {
+                        statement.setObject(index++, value);
+                    }
                 }
                 statement.setInt(index++, limit);
                 statement.setInt(index, offset);
                 try (ResultSet result = statement.executeQuery()) {
                     while (result.next()) {
                         rows.add(entry(result));
+                    }
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** Типы операций для запроса: это наши константы, в запрос можно вписать прямо. / Operation types for a query: our own constants, safe to put into it. */
+    private static String types(java.util.function.Predicate<com.igrobar.ibeconomy.account.TxType> which) {
+        return java.util.Arrays.stream(com.igrobar.ibeconomy.account.TxType.values()).filter(which).map(type -> "'" + type.name() + "'").collect(java.util.stream.Collectors.joining(","));
+    }
+
+    /** 1.6.2: кто сколько получил от сервера и других плагинов с момента since. / Who has received how much from the server and other plugins since then. */
+    public List<Rows.Top> receivedSince(String currency, long since, int limit) throws SQLException {
+        String types = types(type -> type.isSource() || type == com.igrobar.ibeconomy.account.TxType.DEPOSIT);
+        return this.database.with(connection -> {
+            List<Rows.Top> rows = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement("SELECT uuid, SUM(amount) AS total FROM " + this.p + "transactions WHERE time >= ? AND currency = ? AND type IN (" + types
+                    + ") GROUP BY uuid ORDER BY total DESC LIMIT ?")) {
+                statement.setLong(1, since);
+                statement.setString(2, currency);
+                statement.setInt(3, limit);
+                try (ResultSet result = statement.executeQuery()) {
+                    while (result.next()) {
+                        rows.add(new Rows.Top(UUID.fromString(result.getString(1)), "", result.getBigDecimal(2)));
                     }
                 }
             }

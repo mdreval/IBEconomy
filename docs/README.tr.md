@@ -31,6 +31,7 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 
 | Bölüm | İçindekiler |
 |---|---|
+| **[1.6.2'de yeni: üç tür düello ve beş boss](GUIDE.tr.md#duel-modes)** | [Üç düello](GUIDE.tr.md#duel-modes) · [Düello kitleri](GUIDE.tr.md#duel-kits) · [Boss'lar](GUIDE.tr.md#boss) · [İki can çubuğu](GUIDE.tr.md#boss-cmi-bar) |
 | **[1.6.1 yenilikleri: ayarlar kendi dosyalarında](GUIDE.tr.md#settings-files)** | [Ne nerede](GUIDE.tr.md#settings-files) · [Her bölüm ve dosyası](CONFIG.tr.md#config-files) |
 | **[1.6.0'daki yenilikler: nereden başlamalı](GUIDE.tr.md#v160)** | [Önce haritaları işaretleyin](GUIDE.tr.md#work-maps) · [PvP arenaları](GUIDE.tr.md#pvp-arena) · [Bahisli düellolar](GUIDE.tr.md#duels) · [Savaş modu](GUIDE.tr.md#combat-mode) · [Olaylar: hava yardımı](GUIDE.tr.md#airdrop) · [Olaylar: gizli tüccar](GUIDE.tr.md#secret-trader) · [Olaylar: yarışmalar](GUIDE.tr.md#contests) · [Olaylar: boss](GUIDE.tr.md#boss) · [Kurye](GUIDE.tr.md#courier) · [Tam yedek](GUIDE.tr.md#full-backup) · [Düzenleyici, sayfa 2](GUIDE.tr.md#editor-page-2) · [1.6.0: komutlar, izinler, yer tutucular, hologramlar ve köylüler](GUIDE.tr.md#v160-lists) |
 | **[1.5.8 yeniliği: Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer)** | [Anarşiler arasında eşya taşıma](GUIDE.tr.md#item-transfer) · [Örnek: baştan sona 4 Anarşi](GUIDE.tr.md#item-transfer-example) · [Eklentinin altın baltası: nasıl alınır](GUIDE.tr.md#golden-axe) · [Adı ve simgesi hazır menü düğmeleri](GUIDE.tr.md#menu-buttons) |
@@ -88,6 +89,15 @@ Her özelliğin `config.yml` içinde kendi `enabled: true/false` ayarı vardır.
 <summary><b>113 ekran görüntüsünü göster</b></summary>
 
 <table>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-modes.png"><img src="images/gallery/1.6.2-duel-modes.png" width="560"></a><br><sub>Üç düello türü ve dövüş tablosu (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-bosses.png"><img src="images/gallery/1.6.2-bosses.png" width="560"></a><br><sub>Beş boss: her birinin rütbesi, canı ve hasarı (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-shop-gear.png"><img src="images/gallery/1.6.2-shop-gear.png" width="560"></a><br><sub>Anarşi mağazasında ekipman: kalkanlar, rünler ve totemler, özel ürünler (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-power-blocks.png"><img src="images/gallery/1.6.2-power-blocks.png" width="560"></a><br><sub>Geliştirilmiş bloklar: mağazadaki kategori, chunk yükleyici ve süper fırın (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-multi-tool.png"><img src="images/gallery/1.6.2-multi-tool.png" width="560"></a><br><sub>3×3 çoklu alet: dört alet bir arada (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-history.png"><img src="images/gallery/1.6.2-history.png" width="560"></a><br><sub>Sohbette /eco history ve filtreleri: mağazalar, transferler, banka, işler, oyunlar, admin, vergiler (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-audit.png"><img src="images/gallery/1.6.2-audit.png" width="560"></a><br><sub>/eco audit: tüm oyuncuların son işlemleri (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-duel-kit.png"><img src="images/gallery/1.6.2-duel-kit.png" width="380"></a><br><sub>Kitin içindekiler: tık — bir fazla, sağ tık — bir eksik (1.6.2)</sub></td></tr>
+<tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.2-boss-card.png"><img src="images/gallery/1.6.2-boss-card.png" width="380"></a><br><sub>Boss kartı: her şey fareyle değiştirilir (1.6.2)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena.png"><img src="images/gallery/1.6.0-arena.png" width="560"></a><br><sub>PvP arenası: kubbeli görünmez çit, giriş ve çıkış köylüleri, skor tablosu ve sıralama (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-arena-editor.png"><img src="images/gallery/1.6.0-arena-editor.png" width="560"></a><br><sub>Düzenleyicide arenalar: liste, PvP arenasının ve düello arenasının düğmeleri (1.6.0)</sub></td></tr>
 <tr><td align="center" width="33%" colspan="3"><a href="images/gallery/1.6.0-duels.png"><img src="images/gallery/1.6.0-duels.png" width="560"></a><br><sub>Düellolar: kubbe altında arena, köylü, dövüşün başlangıcı, skor tablosu ve pencere (1.6.0)</sub></td></tr>
@@ -212,7 +222,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/bank [deposit\|withdraw <miktar\|all>\|upgrade\|info]` | | Banka; argümansız menüyü açar | `ibeconomy.bank` |
 | `/exchange <kaynak> <hedef> <miktar> [harita]` | `convert` | Para birimi değiştir | `ibeconomy.exchange` |
 | `/payrequest <oyuncu> <miktar> [para birimi]` | `requestmoney` | Ödeme iste (tıklanabilir Öde / Reddet) | `ibeconomy.payrequest` |
-| `/history [para birimi] [sayfa] [pay\|bank\|shop\|earn\|game\|admin\|other]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
+| `/history [para birimi] [sayfa] [pay\|bank\|shop\|earn\|game\|admin\|other] [chat]` | `transactions` | Kendi geçmişin bir menüde | `ibeconomy.history` |
 | `/account ...` | `sharedaccount` | Ortak hesaplar: `create`, `deposit`, `withdraw`, `add`, `remove`, `delete`, `list` | `ibeconomy.account` |
 | `/rubies [pay\|top]` | `ruby` | Ek para biriminin komutu (dosyasında ayarlanır) | `ibeconomy.balance` |
 | `/withdraw <miktar> [para birimi] <oyuncu>` | | Kişiye özel çek: yalnızca o oyuncu bozdurabilir | `ibeconomy.banknote.personal` |
@@ -293,11 +303,15 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/arena [id]` (1.6.0) | | arenalar penceresi; `/arena pvp-1` — doğrudan buna | `ibeconomy.arena` |
 | `/arena leave` (1.6.0) | | arenadan çık | `ibeconomy.arena` |
 | `/arena top [day\|week\|wipe\|all]` (1.6.0) | | arena dövüşçüleri sıralaması | `ibeconomy.arena` |
-| `/duel [player] [stake]` (1.6.0) | | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/pvp [id]` (1.6.2) | | `/arena` ile aynı: arenalar penceresi; `/pvp pvp-1` — doğrudan buna, `/pvp leave` — çıkış | `ibeconomy.arena` |
+| `/duel [player] [kit\|money\|all] [kit] [stake]` (1.6.0) | | düellolar: pencere ya da doğrudan meydan okuma | `ibeconomy.duel` |
+| `/duel <player> kit [kit] [stake]` (1.6.2) | | sunucu kitiyle düello: kendi eşyaların saklanır ve geri gelir | `ibeconomy.duel` |
+| `/duel <player> money [stake]` (1.6.2) | | kendi eşyalarınla parasına düello, envanter ikinizde de kalır | `ibeconomy.duel` |
+| `/duel <player> all [stake]` (1.6.2) | | her şeyine düello: bahis ve kaybedenin tüm envanteri | `ibeconomy.duel` |
 | `/duel accept` · `/duel deny` (1.6.0) | | meydan okumayı kabul et, reddet | `ibeconomy.duel` |
 | `/duel test [arena]` (1.6.0) | | yönetici düello arenasını tek başına dener: noktalar ve tablo, bahissiz; çıkış: `/arena leave` | `ibeconomy.admin` |
-| `/pvp` (1.6.0) | | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
-| `/pvp on` · `/pvp off` (1.6.0) | | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
+| `/pvpmode` (1.6.0) | | savaşta mısınız, yeni oyuncu koruması | `ibeconomy.pvp` |
+| `/pvpmode on` · `/pvpmode off` (1.6.0) | | PvP'yi kendiniz için kapatıp açmak | `ibeconomy.pvp.toggle` |
 | `/mapevents` (1.6.0) | | harita olayları: şimdi ne var, sıradaki ne zaman | `ibeconomy.mapevents` |
 | `/mapevents start\|stop <airdrop\|trader\|contest\|boss\|deathchest> [map] [id]` (1.6.0) | | olayı başlat ya da durdur | `ibeconomy.mapevents.admin` |
 | `/mapevents tp <airdrop\|trader> [map]` · `/mapevents tp courier [player]` (1.6.0) | | yere ışınlanma, yaklaşık 10 blok yakınına | `ibeconomy.mapevents.admin` |
@@ -323,7 +337,9 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 |---|---|
 | `/eco give\|take\|set <oyuncu> <miktar> [para birimi] [harita]` | Bakiyeyi değiştir. Bağış mağazaları için `order:<id>` ekle: aynı sipariş asla iki kez teslim edilmez |
 | `/eco reset <oyuncu> [para birimi] [harita]` | Başlangıç bakiyesine döndür |
-| `/eco history <oyuncu> [sayfa] [para birimi]` | İşlem geçmişi |
+| `/eco history <oyuncu> [pay\|bank\|shop\|earn\|game\|admin] [sayfa] [para birimi]` | İşlem geçmişi |
+| `/eco audit [24h] [pay\|bank\|shop\|earn\|game\|admin\|other] [>sum] [currency] [page]` (1.6.2) | **Tüm oyuncuların** son işlemleri: süreye, türe (`pay` `bank` `shop` `earn` `game` `admin` `other`) ve tutara göre. Tıklama oyuncunun geçmişini açar |
+| `/eco audit top [24h] [currency]` (1.6.2) | Sunucudan en çok para alanlar |
 | `/rubies give\|take\|set <oyuncu> <miktar>` | Ek para birimi için aynısı |
 | `/ibeconomy reload` | Yapılandırmayı, para birimlerini ve metinleri yeniden yükle |
 | `/ibeconomy info` · `currencies` · `groups` | Durum, para birimi listesi, harita listesi |
@@ -335,7 +351,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `/contracts start <preset\|random> [map]` · `/contracts stop <id>` · `/bid start <lot\|random> [map]` · `/bid stop` · `/achievements reset <player> [map]` | Kontrat veya canlı müzayede başlat/durdur; başarımları sıfırla |
 | `/ibeconomy doctor` · `/ibeconomy report [discord]` · `/ibeconomy import shopgui\|economyshopgui` | Ayarları denetle; ekonomi raporu; mağaza aktar |
 | `/ibeconomy hide\|unhide <oyuncu>` | Oyuncuyu sıralamada gizle |
-| `/ibeconomy menu` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner; harita düğmesi dolarların nereye gideceğini seçer (asla hub değil) |
+| `/ibeconomy players` | Yönetici menüsü: oyuncular → bakiyeler, tıkla ver veya al; «← Geri» oyuncu listesine döner; harita düğmesi dolarların nereye gideceğini seçer (asla hub değil) |
+| `/ibeconomy menu` (1.6.2) | Bulunduğunuz haritanın menüsünü açar, `/ibm` ile aynı |
 | `/ibeconomy update` | Yeni sürümü hemen kontrol et |
 | `/ibeconomy welcome [oyuncu]` | Giriş karşılamasını göster |
 | `/ibeconomy backup` · `backups` · `restore <dosya>` | Yedekler |
@@ -399,6 +416,7 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.pay.all` | op | `/pay *` |
 | `ibeconomy.eco` | op | `/eco` ve para birimi komutlarının yönetici alt komutları |
 | `ibeconomy.eco.history` | op | `/eco history` |
+| `ibeconomy.eco.audit` | op | `/eco audit` (1.6.2) |
 | `ibeconomy.admin` | op | `/ibeconomy` ve yukarıdaki her şey |
 | `ibeconomy.protection.alerts` | op | Koruma uyarılarını al |
 | `ibeconomy.protection.bypass` | kimse | Asla otomatik dondurulmaz |
@@ -470,8 +488,8 @@ Başka bir ekonomi eklentisi kuruluysa (CMI, EssentialsX, EasyEco...), önce [Uy
 | `ibeconomy.arena` | herkes | arenalar: giriş, çıkış, sıralama |
 | `ibeconomy.arena.bypass` | hiç kimse | kapalı arenaya girişsiz girmek |
 | `ibeconomy.duel` | herkes | bahisli düellolar |
-| `ibeconomy.pvp` | herkes | `/pvp`: savaş ve yeni oyuncu koruması |
-| `ibeconomy.pvp.toggle` | hiç kimse | `/pvp on` ve `/pvp off`, `toggle.enabled` da gerekir |
+| `ibeconomy.pvp` | herkes | `/pvpmode`: savaş ve yeni oyuncu koruması |
+| `ibeconomy.pvp.toggle` | hiç kimse | `/pvpmode on` ve `/pvpmode off`, `toggle.enabled` da gerekir |
 | `ibeconomy.combat.bypass` | yöneticiler | komutlar savaşta da çalışır |
 | `ibeconomy.mapevents` | herkes | olaylar penceresi |
 | `ibeconomy.mapevents.admin` | yöneticiler | `/mapevents start`, `stop` ve `tp`, sohbetteki ışınlanma düğmesi |
@@ -602,10 +620,12 @@ Sıradan oyuncular başkalarının bakiyesini değiştiremez: bunu yapan her kom
 | `%ibeco_duelkills_week%` · `%ibeco_topduels_week_1_name%` · `%ibeco_topduels_week_1_value%` (1.6.0) | düello galibiyetleri: `day`, `week`, `wipe`, `all`; düello sıralamasındaki yer |
 | `%ibeco_combat%` · `%ibeco_combat_left%` · `%ibeco_combat_enemy%` (1.6.0) | oyuncu savaşta mı (`true`/`false`), kaç saniye, kiminle |
 | `%ibeco_duel%` · `%ibeco_duel_enemy%` · `%ibeco_duel_enemy_health%` · `%ibeco_duel_stake%` · `%ibeco_duel_time%` (1.6.0) | oyuncu düelloda mı, rakip, canı, bahis, süre |
+| `%ibeco_duel_mode%` · `%ibeco_duel_kit%` (1.6.2) | düello türü ve kit |
 | `%ibeco_duel_wins%` · `%ibeco_duel_losses%` (1.6.0) | kazanılan ve kaybedilen düellolar |
 | `%ibeco_airdrop_now%` · `%ibeco_airdrop_next%` (1.6.0) | şimdi ne var ve sıradaki ne zaman; `trader`, `contest`, `boss`, `deathchest` için de aynı |
 | `%ibeco_contest_score%` · `%ibeco_contest_place%` · `%ibeco_contest_top_1_name%` · `%ibeco_contest_top_1_score%` (1.6.0) | yarışma: puan, yer, ilk üç |
 | `%ibeco_boss_name%` · `%ibeco_boss_health%` · `%ibeco_boss_max_health%` · `%ibeco_boss_damage%` (1.6.0) | boss: adı, canı, tam canı, hasarınız |
+| `%ibeco_boss_tier%` (1.6.2) | boss seviyesi |
 | `%ibeco_boss_top_1_name%` · `%ibeco_boss_top_1_damage%` (1.6.0) | en çok hasar verenler |
 | `%ibeco_courier_distance%` · `%ibeco_courier_time%` · `%ibeco_courier_left%` (1.6.0) | kurye: alıcıya metre, süre, bugün kalan paket |
 | `%ibeco_buyer_today%` · `%ibeco_buyer_limit%` · `%ibeco_buyer_auto%` | bugün satılan, sınır, otomatik satış açık mı |
@@ -633,7 +653,7 @@ Jar `build/libs/` içinde oluşur. Sürüm tek bir yerde ayarlanır: `gradle.pro
 
 ## Lisans
 
-Copyright © 2026 Igrobar. Tüm hakları saklıdır. IB Economy ücretsizdir ve kaynak kodu herkese açıktır: okuyun, kontrol edin, öğrenin. Değiştirip kendi eklentiniz olarak yayımlayamazsınız. Tam metin: [LICENSE](../LICENSE).
+Copyright © 2026–2027 Igrobar. Tüm hakları saklıdır. IB Economy ücretsizdir ve kaynak kodu herkese açıktır: okuyun, kontrol edin, öğrenin. Değiştirip kendi eklentiniz olarak yayımlayamazsınız. Tam metin: [LICENSE](../LICENSE).
 
 - **İzin verilenler:** eklentiyi GitHub, SpigotMC veya Hangar'dan indirip ücretli olanlar dahil istediğiniz kadar sunucuda kullanmak; yapılandırma, dil ve para birimi dosyalarını değiştirmek; [API](API.md), Vault veya PlaceholderAPI üzerinden onu kullanan kendi eklentilerinizi yazmak ve satmak; değişiklik önermek için GitHub'da fork oluşturup pull request göndermek.
 - **Yazarın yazılı izni olmadan yasak olanlar:** eklentiyi, kodunu veya değiştirilmiş sürümleri başka yerlerde yayımlamak, kendi eseriniz gibi göstermek, satmak veya ücretli paketlere eklemek, yazarın adını kaldırmak.
